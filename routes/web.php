@@ -26,6 +26,21 @@ Route::get('/demo/wedding-elegance', function () {
 Route::get('/u/{slug}', function (string $slug) {
     $invitation = \App\Models\Invitation::where('slug', $slug)->first();
 
+    if ($invitation && ! empty($invitation->published_html)) {
+        $html = $invitation->published_html;
+        $guestName = request()->query('to');
+        if ($guestName) {
+            $safeGuest = e($guestName);
+            $html = str_replace('Tamu Undangan Yang Berbahagia', $safeGuest, $html);
+        }
+
+        return view('invitations.published', [
+            'title' => $invitation->title,
+            'html' => $html,
+            'css' => $invitation->published_css ?? '',
+        ]);
+    }
+
     return view('invitations.template-royal-elegance', [
         'title' => $invitation ? $invitation->title : 'Undangan Pernikahan',
         'invitation' => $invitation,

@@ -5,6 +5,26 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.2] - 2026-11-27
+
+### Changed
+- **Overhaul Total Editor menjadi Custom 3-Column Figma Studio:**
+  - **Panel Kiri (`270px`):** Tab `📂 Lapisan` (Layer Tree ala Figma dengan nama ramah untuk setiap bagian, kartu, judul, paragraf, tombol, dan foto), tab `🧩 Tambah` (katalog blok siap pakai), dan tab `🖼️ Galeri` (upload langsung & tombol 1-klik *Pakai* / *BG*).
+  - **Tengah (Canvas):** Bar navigasi posisi (*Breadcrumbs*) di atas kanvas + preview responsif HP/Desktop tanpa UI bawaan GrapesJS yang membingungkan.
+  - **Panel Kanan (`300px`):** Inspector kustom per-elemen (*Pengaturan Foto + 1-Step Upload, Tautan Tombol, Tipografi 8 font + slider ukuran, Latar Belakang + Overlay Gelap, Jarak/Sudut/Garis*).
+  - Menghapus panel *Global Theme Customizer* agar pengeditan fokus sepenuhnya per-elemen secara presisi.
+- Merombak template [WeddingTemplateSeeder.php](file:///e:/undangan/database/seeders/WeddingTemplateSeeder.php) tanpa CSS shorthand `background:` dan tanpa variabel tema global yang menghalangi color picker/font dropdown, dilengkapi atribut `data-gjs-custom-name` pada seluruh lapisan.
+- Menghubungkan rute publik `/u/{slug}` dengan hasil simpanan editor (`published_html` & `published_css`) beserta personalisasi nama tamu `?to=...` melalui view [published.blade.php](file:///e:/undangan/resources/views/invitations/published.blade.php).
+
+### Fixed
+- Memperbaiki URL upload media di `InvitationMedia` dari `http://localhost/storage/...` menjadi *root-relative* `/storage/...` sehingga gambar tampil di semua host dan port (`127.0.0.1:8000`, dll.).
+- Memperbaiki callback Asset Manager GrapesJS `v0.23.9` dari `onSelect` menjadi `select(asset)` agar pemilihan foto dari galeri langsung mengganti gambar/background di kanvas.
+- Memperbaiki bug font, warna, dan background yang gagal berubah dengan membaca *computed style* dari iframe DOM (konversi `rgb()` → `#hex`) serta menghapus shorthand `background` sebelum menerapkan warna/gambar latar baru.
+- Menghapus `<style>` inline duplikat di `editor.blade.php` dan script Tailwind CDN yang salah tempat di `canvas.styles`.
+- Menambahkan pengujian otomatis baru sehingga total **27 tests (91 assertions)** lulus 100%.
+
+---
+
 ## [0.3.1] - 2026-11-27
 
 ### Added

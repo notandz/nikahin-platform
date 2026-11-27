@@ -148,6 +148,10 @@ class EditorTest extends TestCase
             ]
         ]);
 
+        // Pastikan URL bersifat root-relative (/storage/...) agar tampil di semua port/host
+        $uploadedSrc = $response->json('data.0.src');
+        $this->assertStringStartsWith('/storage/invitations/' . $this->invitation->id . '/', $uploadedSrc);
+
         $this->assertDatabaseHas('invitation_media', [
             'invitation_id' => $this->invitation->id,
             'original_name' => 'wedding-cover.webp',

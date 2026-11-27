@@ -38,10 +38,14 @@ class InvitationMedia extends Model
     }
 
     /**
-     * URL publik untuk file media.
+     * URL publik untuk file media (root-relative untuk disk public agar kompatibel di semua port/host).
      */
     public function getUrlAttribute(): string
     {
+        if ($this->storage_disk === 'public') {
+            return '/storage/' . ltrim($this->file_path, '/');
+        }
+
         return Storage::disk($this->storage_disk)->url($this->file_path);
     }
 }

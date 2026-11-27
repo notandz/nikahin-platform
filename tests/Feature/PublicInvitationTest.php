@@ -52,4 +52,29 @@ class PublicInvitationTest extends TestCase
         $response->assertSuccessful();
         $response->assertSee('Dimas &amp; Anisa', false);
     }
+
+    public function test_public_invitation_renders_saved_editor_html_and_css_with_guest_name(): void
+    {
+        $package = Package::create(['name' => 'Gold', 'slug' => 'gold-2', 'price' => 150000]);
+        $template = Template::create(['name' => 'Royal', 'slug' => 'royal-2', 'category' => 'Tradisional']);
+        $order = Order::create([
+            'template_id' => $template->id,
+            'package_id' => $package->id,
+            'customer_name' => 'Raka & Nadia',
+            'customer_whatsapp' => '081234567890',
+            'total_amount' => 150000,
+        ]);
+        $invitation = $order->createWorkingCopyInvitation();
+        $invitation->update([
+            'published_html' => '<h1>Raka &amp; Nadia</h1><div>Tamu Undangan Yang Berbahagia</div>',
+            'published_css' => 'h1 { color: #debc78; }',
+        ]);
+
+        $response = $this->get('/u/' . $invitation->slug . '?to=Ibu+Siti+Aminah');
+
+        $response->assertSuccessful();
+        $response->assertSee('Raka &amp; Nadia', false);
+        $response->assertSee('Ibu Siti Aminah');
+        $response->assertSee('h1 { color: #debc78; }', false);
+    }
 }
