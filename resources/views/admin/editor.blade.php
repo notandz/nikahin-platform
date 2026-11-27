@@ -215,18 +215,105 @@
                 <!-- Panel 1: Blok / Bagian Undangan -->
                 <div id="panel-blocks" class="tab-panel p-2"></div>
 
-                <!-- Panel 2: Pengaturan Gaya / Tampilan -->
-                <div id="panel-styles" class="tab-panel hidden p-2">
+                <!-- Panel 2: Pengaturan Gaya & Tema Keseluruhan -->
+                <div id="panel-styles" class="tab-panel hidden p-2 space-y-3">
+
+                    <!-- WIDGET 1: PRESET TEMA & WARNA 1-KLIK JADI -->
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                <span>🎨</span> Tema Keseluruhan (1-Klik)
+                            </span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-semibold border border-rose-500/30">Cepat</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mb-2.5 leading-relaxed">
+                            Ganti warna tema, latar belakang, dan suasana satu undangan sekaligus:
+                        </p>
+                        
+                        <!-- Pilihan 5 Preset Tema Cepat -->
+                        <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+                            <!-- Preset 1: Royal Navy Gold -->
+                            <button onclick="applyPresetTheme('royal_gold')" class="p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-amber-400 text-left transition flex items-center gap-2 group">
+                                <div class="w-4 h-4 rounded-full bg-[#060a17] border border-amber-400 shrink-0 shadow-sm flex items-center justify-center text-[8px]">👑</div>
+                                <div>
+                                    <div class="font-semibold text-[11px] text-slate-200 group-hover:text-amber-400">Navy Gold</div>
+                                    <div class="text-[9px] text-slate-400">Mewah & Klasik</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 2: Romantic Rose -->
+                            <button onclick="applyPresetTheme('rose_gold')" class="p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-rose-400 text-left transition flex items-center gap-2 group">
+                                <div class="w-4 h-4 rounded-full bg-[#1c0f18] border border-rose-400 shrink-0 shadow-sm flex items-center justify-center text-[8px]">🌸</div>
+                                <div>
+                                    <div class="font-semibold text-[11px] text-slate-200 group-hover:text-rose-400">Rose Gold</div>
+                                    <div class="text-[9px] text-slate-400">Romantis Anggun</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 3: Emerald Botanical -->
+                            <button onclick="applyPresetTheme('emerald_botanical')" class="p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-emerald-400 text-left transition flex items-center gap-2 group">
+                                <div class="w-4 h-4 rounded-full bg-[#051912] border border-emerald-400 shrink-0 shadow-sm flex items-center justify-center text-[8px]">🌿</div>
+                                <div>
+                                    <div class="font-semibold text-[11px] text-slate-200 group-hover:text-emerald-400">Emerald Sage</div>
+                                    <div class="text-[9px] text-slate-400">Nuansa Alam</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 4: Pure Ivory (Light) -->
+                            <button onclick="applyPresetTheme('pure_ivory')" class="p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-amber-300 text-left transition flex items-center gap-2 group">
+                                <div class="w-4 h-4 rounded-full bg-[#fdfbf7] border border-amber-500 shrink-0 shadow-sm flex items-center justify-center text-[8px]">🤍</div>
+                                <div>
+                                    <div class="font-semibold text-[11px] text-slate-200 group-hover:text-amber-300">Pure Ivory</div>
+                                    <div class="text-[9px] text-slate-400">Putih & Cerah</div>
+                                </div>
+                            </button>
+
+                            <!-- Preset 5: Majestic Lilac -->
+                            <button onclick="applyPresetTheme('majestic_lilac')" class="col-span-2 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-purple-400 text-left transition flex items-center gap-2 group">
+                                <div class="w-4 h-4 rounded-full bg-[#13091e] border border-purple-400 shrink-0 shadow-sm flex items-center justify-center text-[8px]">💜</div>
+                                <div>
+                                    <div class="font-semibold text-[11px] text-slate-200 group-hover:text-purple-400">Majestic Lilac</div>
+                                    <div class="text-[9px] text-slate-400">Ungu Anggun & Modern</div>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Kustom Warna Cepat (Aksen & Background) -->
+                        <div class="border-t border-slate-800/80 pt-2.5 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-300 font-medium">Warna Aksen / Tombol:</span>
+                                <input type="color" id="themeAccentPicker" value="#c59b43" onchange="onCustomAccentChange(this.value)" class="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer">
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-300 font-medium">Warna Latar (BG):</span>
+                                <input type="color" id="themeBgPicker" value="#060a17" onchange="onCustomBgChange(this.value)" class="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer">
+                            </div>
+                            <div class="pt-1">
+                                <span class="block text-slate-300 text-xs font-medium mb-1">Model Huruf Tema:</span>
+                                <select id="themeFontPairing" onchange="onCustomFontPairingChange(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-200 text-xs focus:ring-1 focus:ring-rose-500">
+                                    <option value="royal">👑 Mewah Kerajaan (Cinzel + Playfair)</option>
+                                    <option value="modern">✨ Modern Bersih (Plus Jakarta Sans)</option>
+                                    <option value="romantic">💖 Romantis Manis (Playfair + Great Vibes)</option>
+                                    <option value="minimalist">🌿 Simpel Minimalis (Inter)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Tombol Cepat Ganti Foto saat Gambar Dipilih -->
-                    <div id="quickChangePhotoBtn" class="hidden mb-3 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-center">
+                    <div id="quickChangePhotoBtn" class="hidden p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-center">
                         <p class="text-xs text-rose-300 font-semibold mb-2">📸 Foto Sedang Dipilih</p>
                         <button onclick="editor.runCommand('open-assets')" class="w-full py-2 px-3 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold shadow transition">
                             Pilih / Ganti Foto dari Galeri
                         </button>
                     </div>
 
-                    <div class="p-2 mb-2 text-center text-xs text-slate-400 bg-slate-800/60 rounded-xl border border-slate-700/50">
-                        👆 Klik tulisan, tombol, atau latar mana saja di layar untuk mengatur tampilannya.
+                    <!-- WIDGET 2: PENGATURAN ELEMEN INDIVIDUAL -->
+                    <div class="border-t border-slate-800 pt-2">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <span>✏️</span> Penyesuaian Elemen yang Dipilih
+                        </div>
+                        <div id="panel-styles-gjs"></div>
                     </div>
                 </div>
             </div>
@@ -267,6 +354,192 @@
             }
         }
         window.switchTab = switchTab;
+
+        // ==========================================
+        // THEME PRESETS & 1-CLICK GLOBAL CUSTOMIZER
+        // ==========================================
+        const THEME_PRESETS = {
+            royal_gold: {
+                bg: '#060a17',
+                cardBg: '#0b1329',
+                cardBorder: 'rgba(197, 155, 67, 0.3)',
+                accent: '#c59b43',
+                accentLight: '#debc78',
+                textPrimary: '#ffffff',
+                textSecondary: '#cbd5e1',
+                textMuted: '#94a3b8',
+                fontHeading: "'Playfair Display', serif",
+                fontBody: "'Plus Jakarta Sans', sans-serif",
+                fontScript: "'Great Vibes', cursive",
+                isLight: false
+            },
+            rose_gold: {
+                bg: '#1c0f18',
+                cardBg: '#2d1424',
+                cardBorder: 'rgba(244, 63, 94, 0.35)',
+                accent: '#f43f5e',
+                accentLight: '#fb7185',
+                textPrimary: '#ffffff',
+                textSecondary: '#fce7f3',
+                textMuted: '#f472b6',
+                fontHeading: "'Playfair Display', serif",
+                fontBody: "'Plus Jakarta Sans', sans-serif",
+                fontScript: "'Great Vibes', cursive",
+                isLight: false
+            },
+            emerald_botanical: {
+                bg: '#051912',
+                cardBg: '#0a2c20',
+                cardBorder: 'rgba(16, 185, 129, 0.35)',
+                accent: '#10b981',
+                accentLight: '#6ee7b7',
+                textPrimary: '#ffffff',
+                textSecondary: '#d1fae5',
+                textMuted: '#6ee7b7',
+                fontHeading: "'Playfair Display', serif",
+                fontBody: "'Plus Jakarta Sans', sans-serif",
+                fontScript: "'Great Vibes', cursive",
+                isLight: false
+            },
+            pure_ivory: {
+                bg: '#fdfbf7',
+                cardBg: '#ffffff',
+                cardBorder: 'rgba(0, 0, 0, 0.08)',
+                accent: '#b48c36',
+                accentLight: '#c59b43',
+                textPrimary: '#1e293b',
+                textSecondary: '#475569',
+                textMuted: '#64748b',
+                fontHeading: "'Playfair Display', serif",
+                fontBody: "'Plus Jakarta Sans', sans-serif",
+                fontScript: "'Great Vibes', cursive",
+                isLight: true
+            },
+            majestic_lilac: {
+                bg: '#13091e',
+                cardBg: '#211033',
+                cardBorder: 'rgba(168, 85, 247, 0.35)',
+                accent: '#a855f7',
+                accentLight: '#d8b4fe',
+                textPrimary: '#ffffff',
+                textSecondary: '#f3e8ff',
+                textMuted: '#c084fc',
+                fontHeading: "'Playfair Display', serif",
+                fontBody: "'Plus Jakarta Sans', sans-serif",
+                fontScript: "'Great Vibes', cursive",
+                isLight: false
+            }
+        };
+
+        function applyPresetTheme(key) {
+            const preset = THEME_PRESETS[key];
+            if (!preset) return;
+            
+            const accentPicker = document.getElementById('themeAccentPicker');
+            if (accentPicker) accentPicker.value = preset.accent;
+            const bgPicker = document.getElementById('themeBgPicker');
+            if (bgPicker) bgPicker.value = preset.bg;
+
+            applyGlobalTheme(preset);
+        }
+
+        function onCustomAccentChange(accentColor) {
+            applyGlobalTheme({
+                accent: accentColor,
+                accentLight: accentColor
+            });
+        }
+
+        function onCustomBgChange(bgColor) {
+            const isLight = isColorLight(bgColor);
+            applyGlobalTheme({
+                bg: bgColor,
+                cardBg: isLight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(11, 19, 41, 0.85)',
+                cardBorder: isLight ? 'rgba(0,0,0,0.1)' : 'rgba(197, 155, 67, 0.3)',
+                textPrimary: isLight ? '#0f172a' : '#ffffff',
+                textSecondary: isLight ? '#334155' : '#cbd5e1',
+                textMuted: isLight ? '#64748b' : '#94a3b8'
+            });
+        }
+
+        function onCustomFontPairingChange(pairing) {
+            if (pairing === 'royal') {
+                applyGlobalTheme({
+                    fontHeading: "'Playfair Display', serif",
+                    fontBody: "'Plus Jakarta Sans', sans-serif"
+                });
+            } else if (pairing === 'modern') {
+                applyGlobalTheme({
+                    fontHeading: "'Plus Jakarta Sans', sans-serif",
+                    fontBody: "'Plus Jakarta Sans', sans-serif"
+                });
+            } else if (pairing === 'romantic') {
+                applyGlobalTheme({
+                    fontHeading: "'Playfair Display', serif",
+                    fontBody: "'Great Vibes', cursive"
+                });
+            } else if (pairing === 'minimalist') {
+                applyGlobalTheme({
+                    fontHeading: "'Inter', sans-serif",
+                    fontBody: "'Inter', sans-serif"
+                });
+            }
+        }
+
+        function isColorLight(hex) {
+            let c = hex.replace('#', '');
+            if (c.length === 3) c = c.split('').map(x => x + x).join('');
+            const r = parseInt(c.substr(0, 2), 16);
+            const g = parseInt(c.substr(2, 2), 16);
+            const b = parseInt(c.substr(4, 2), 16);
+            const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            return luminance > 0.5;
+        }
+
+        function applyGlobalTheme(theme) {
+            if (!window.editor) return;
+            const iframeDoc = window.editor.Canvas.getDocument();
+            if (!iframeDoc) return;
+            const rootEl = iframeDoc.getElementById('wedding-invitation') || iframeDoc.body;
+            if (!rootEl) return;
+
+            // Live DOM update
+            if (theme.accent) {
+                rootEl.style.setProperty('--theme-accent', theme.accent);
+                rootEl.style.setProperty('--theme-accent-light', theme.accentLight || theme.accent);
+            }
+            if (theme.bg) rootEl.style.setProperty('--theme-bg', theme.bg);
+            if (theme.cardBg) rootEl.style.setProperty('--theme-card-bg', theme.cardBg);
+            if (theme.cardBorder) rootEl.style.setProperty('--theme-card-border', theme.cardBorder);
+            if (theme.textPrimary) rootEl.style.setProperty('--theme-text-primary', theme.textPrimary);
+            if (theme.textSecondary) rootEl.style.setProperty('--theme-text-secondary', theme.textSecondary);
+            if (theme.textMuted) rootEl.style.setProperty('--theme-text-muted', theme.textMuted);
+            if (theme.fontHeading) rootEl.style.setProperty('--theme-font-heading', theme.fontHeading);
+            if (theme.fontBody) rootEl.style.setProperty('--theme-font-body', theme.fontBody);
+            if (theme.fontScript) rootEl.style.setProperty('--theme-font-script', theme.fontScript);
+
+            // Persist to GrapesJS Component Style Model
+            const wrapper = window.editor.getWrapper();
+            const rootComponent = wrapper.find('#wedding-invitation')[0] || wrapper;
+            if (rootComponent) {
+                const curStyle = rootComponent.getStyle() || {};
+                const newStyle = Object.assign({}, curStyle);
+                if (theme.accent) {
+                    newStyle['--theme-accent'] = theme.accent;
+                    newStyle['--theme-accent-light'] = theme.accentLight || theme.accent;
+                }
+                if (theme.bg) newStyle['--theme-bg'] = theme.bg;
+                if (theme.cardBg) newStyle['--theme-card-bg'] = theme.cardBg;
+                if (theme.cardBorder) newStyle['--theme-card-border'] = theme.cardBorder;
+                if (theme.textPrimary) newStyle['--theme-text-primary'] = theme.textPrimary;
+                if (theme.textSecondary) newStyle['--theme-text-secondary'] = theme.textSecondary;
+                if (theme.textMuted) newStyle['--theme-text-muted'] = theme.textMuted;
+                if (theme.fontHeading) newStyle['--theme-font-heading'] = theme.fontHeading;
+                if (theme.fontBody) newStyle['--theme-font-body'] = theme.fontBody;
+                if (theme.fontScript) newStyle['--theme-font-script'] = theme.fontScript;
+                rootComponent.setStyle(newStyle);
+            }
+        }
 
         // Inisialisasi Wedding Visual Editor via Bundle Vite
         let editor = null;

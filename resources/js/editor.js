@@ -25,7 +25,7 @@ window.initWeddingEditor = function (config) {
         storageManager: false,
         canvas: {
             styles: [
-                'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap',
+                'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap',
                 'https://cdn.tailwindcss.com',
             ],
         },
@@ -39,9 +39,9 @@ window.initWeddingEditor = function (config) {
         blockManager: {
             appendTo: '#panel-blocks',
         },
-        // Style Manager disederhanakan khusus untuk pengguna awam (tanpa istilah teknis web/CSS rumit)
+        // Style Manager disederhanakan khusus untuk pengguna awam
         styleManager: {
-            appendTo: '#panel-styles',
+            appendTo: '#panel-styles-gjs',
             sectors: [
                 {
                     name: '📝 Model & Ukuran Tulisan',
@@ -57,7 +57,7 @@ window.initWeddingEditor = function (config) {
                                 { id: 'Playfair Display, serif', label: 'Anggun & Romantis (Playfair)' },
                                 { id: 'Cinzel, serif', label: 'Mewah Kerajaan (Cinzel)' },
                                 { id: 'Great Vibes, cursive', label: 'Tulisan Indah / Kaligrafi' },
-                                { id: 'sans-serif', label: 'Standar Sistem' },
+                                { id: 'Inter, sans-serif', label: 'Simpel Minimalis (Inter)' },
                             ]
                         },
                         {
@@ -190,7 +190,7 @@ window.initWeddingEditor = function (config) {
         },
     });
 
-    // Otomatis atur ke mode tampilan HP (karena 95% undangan digital dibuka di smartphone)
+    // Otomatis atur ke mode tampilan HP
     editor.setDevice('Mobile');
 
     // Load data awal ke Canvas
@@ -214,14 +214,12 @@ window.initWeddingEditor = function (config) {
         }
     }
 
-    // Ketika elemen di canvas diklik/dipilih:
+    // Ketika elemen di canvas dipilih:
     editor.on('component:selected', (model) => {
-        // Otomatis buka tab pengaturan tampilan
         if (window.switchTab) {
             window.switchTab('styles');
         }
 
-        // Tampilkan/sembunyikan tombol "Ganti Foto Langsung" jika yang dipilih adalah gambar/foto
         const btnChangePhoto = document.getElementById('quickChangePhotoBtn');
         const selectedIsImage = model && (model.get('type') === 'image' || model.get('tagName') === 'img');
         if (btnChangePhoto) {
@@ -233,7 +231,7 @@ window.initWeddingEditor = function (config) {
         }
     });
 
-    // Fitur Ramah Awam: Klik dua kali pada foto/gambar langsung membuka Galeri Media untuk mengganti foto
+    // Klik dua kali pada foto langsung buka galeri media
     editor.on('component:dblclick', (model) => {
         if (model && (model.get('type') === 'image' || model.get('tagName') === 'img')) {
             editor.runCommand('open-assets', {
@@ -249,7 +247,7 @@ window.initWeddingEditor = function (config) {
     });
 
     // ==========================================
-    // REGISTER WEDDING BLOCKS DENGAN NAMA RAMAH AWAM
+    // WEDDING BLOCKS DENGAN CSS THEME VARIABLES
     // ==========================================
     const bm = editor.BlockManager;
 
@@ -258,52 +256,49 @@ window.initWeddingEditor = function (config) {
         label: '<div class="text-xl mb-1">👰</div><div>Sampul Pembuka</div>',
         category: 'Bagian Utama Undangan',
         content: `
-            <section class="cover-section" style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: linear-gradient(rgba(6, 10, 23, 0.78), rgba(6, 10, 23, 0.92)), url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=80') center/cover; padding: 60px 20px; color: #ffffff;">
-                <div style="width: 60px; height: 60px; border-radius: 50%; border: 1px solid rgba(222, 188, 120, 0.5); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: #debc78; font-family: 'Cinzel', serif; font-size: 18px; letter-spacing: 2px;">
+            <section class="cover-section" style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: linear-gradient(rgba(6, 10, 23, 0.78), rgba(6, 10, 23, 0.92)), url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=80') center/cover; padding: 60px 20px; color: var(--theme-text-primary, #ffffff);">
+                <div style="width: 60px; height: 60px; border-radius: 50%; border: 1px solid var(--theme-card-border, rgba(222, 188, 120, 0.5)); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: var(--theme-accent-light, #debc78); font-family: 'Cinzel', serif; font-size: 18px; letter-spacing: 2px;">
                     D &amp; A
                 </div>
-                <p style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: #debc78; margin: 0 0 10px 0;">
+                <p style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: var(--theme-accent-light, #debc78); margin: 0 0 10px 0;">
                     The Wedding Celebration Of
                 </p>
-                <h1 style="font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 700; color: #ffffff; margin: 0 0 10px 0;">
+                <h1 style="font-family: var(--theme-font-heading, 'Playfair Display', serif); font-size: 40px; font-weight: 700; color: var(--theme-text-primary, #ffffff); margin: 0 0 10px 0;">
                     Dimas &amp; Anisa
                 </h1>
-                <p style="font-size: 14px; color: #cbd5e1; font-weight: 300; margin: 0 0 30px 0;">
+                <p style="font-size: 14px; color: var(--theme-text-secondary, #cbd5e1); font-weight: 300; margin: 0 0 30px 0;">
                     Minggu, 15 Desember 2026 &bull; Surabaya, Jawa Timur
                 </p>
-                <a href="#mempelai" style="display: inline-flex; align-items: center; gap: 8px; padding: 14px 36px; border-radius: 9999px; background: linear-gradient(135deg, #c59b43, #debc78); color: #060a17; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; box-shadow: 0 4px 20px rgba(197, 155, 67, 0.4);">
+                <a href="#mempelai" style="display: inline-flex; align-items: center; gap: 8px; padding: 14px 36px; border-radius: 9999px; background: linear-gradient(135deg, var(--theme-accent, #c59b43), var(--theme-accent-light, #debc78)); color: var(--theme-bg, #060a17); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; box-shadow: 0 4px 20px rgba(197, 155, 67, 0.4);">
                     💌 Buka Undangan
                 </a>
             </section>
         `
     });
 
-    // 2. Profil Pasangan Mempelai
+    // 2. Profil Pengantin
     bm.add('section-couple', {
         label: '<div class="text-xl mb-1">💑</div><div>Profil Pengantin</div>',
         category: 'Bagian Utama Undangan',
         content: `
-            <section id="mempelai" style="padding: 60px 20px; background-color: #060a17; text-align: center;">
+            <section id="mempelai" style="padding: 60px 20px; background-color: var(--theme-bg, #060a17); text-align: center;">
                 <div style="max-width: 600px; margin: 0 auto;">
-                    <p style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Mempelai Yang Berbahagia</p>
-                    <h2 style="font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #ffffff; margin-bottom: 30px;">Dua Hati Menjadi Satu Janji</h2>
+                    <p style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--theme-accent-light, #debc78); margin-bottom: 8px;">Mempelai Yang Berbahagia</p>
+                    <h2 style="font-family: var(--theme-font-heading, 'Playfair Display', serif); font-size: 28px; font-weight: 700; color: var(--theme-text-primary, #ffffff); margin-bottom: 30px;">Dua Hati Menjadi Satu Janji</h2>
                     
                     <div style="display: flex; flex-direction: column; gap: 24px;">
-                        <!-- Mempelai Pria -->
-                        <div style="background: rgba(11, 19, 41, 0.85); border: 1px solid rgba(197, 155, 67, 0.3); border-radius: 20px; padding: 28px 20px;">
-                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Mempelai Pria" style="width: 130px; height: 130px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px auto; border: 3px solid #debc78;">
-                            <h3 style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #f3e8cf; margin: 0 0 4px 0;">Dimas Prasetyo, S.T.</h3>
-                            <p style="font-size: 12px; color: #debc78; font-weight: 600; margin: 0 0 10px 0;">Mempelai Pria</p>
-                            <p style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin: 0;">Putra dari Bpk. Ir. Bambang Soediro &amp; Ibu Hj. Sri Utami</p>
+                        <div style="background: var(--theme-card-bg, #0b1329); border: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.3)); border-radius: 20px; padding: 28px 20px;">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Mempelai Pria" style="width: 130px; height: 130px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px auto; border: 3px solid var(--theme-accent-light, #debc78);">
+                            <h3 style="font-family: var(--theme-font-heading, 'Playfair Display', serif); font-size: 20px; font-weight: 700; color: var(--theme-text-primary, #ffffff); margin: 0 0 4px 0;">Dimas Prasetyo, S.T.</h3>
+                            <p style="font-size: 12px; color: var(--theme-accent-light, #debc78); font-weight: 600; margin: 0 0 10px 0;">Mempelai Pria</p>
+                            <p style="font-size: 13px; color: var(--theme-text-secondary, #cbd5e1); line-height: 1.6; margin: 0;">Putra dari Bpk. Ir. Bambang Soediro &amp; Ibu Hj. Sri Utami</p>
                         </div>
-                        <!-- Simbol Cinta -->
-                        <div style="font-family: 'Great Vibes', cursive; font-size: 36px; color: #debc78;">&amp;</div>
-                        <!-- Mempelai Wanita -->
-                        <div style="background: rgba(11, 19, 41, 0.85); border: 1px solid rgba(197, 155, 67, 0.3); border-radius: 20px; padding: 28px 20px;">
-                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Mempelai Wanita" style="width: 130px; height: 130px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px auto; border: 3px solid #debc78;">
-                            <h3 style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #f3e8cf; margin: 0 0 4px 0;">dr. Anisa Rahmawati</h3>
-                            <p style="font-size: 12px; color: #debc78; font-weight: 600; margin: 0 0 10px 0;">Mempelai Wanita</p>
-                            <p style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin: 0;">Putri dari Bpk. Dr. H. Suryono, Sp.A &amp; Ibu Hj. Fatimah Zahra</p>
+                        <div style="font-family: var(--theme-font-script, 'Great Vibes', cursive); font-size: 36px; color: var(--theme-accent-light, #debc78);">&amp;</div>
+                        <div style="background: var(--theme-card-bg, #0b1329); border: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.3)); border-radius: 20px; padding: 28px 20px;">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Mempelai Wanita" style="width: 130px; height: 130px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px auto; border: 3px solid var(--theme-accent-light, #debc78);">
+                            <h3 style="font-family: var(--theme-font-heading, 'Playfair Display', serif); font-size: 20px; font-weight: 700; color: var(--theme-text-primary, #ffffff); margin: 0 0 4px 0;">dr. Anisa Rahmawati</h3>
+                            <p style="font-size: 12px; color: var(--theme-accent-light, #debc78); font-weight: 600; margin: 0 0 10px 0;">Mempelai Wanita</p>
+                            <p style="font-size: 13px; color: var(--theme-text-secondary, #cbd5e1); line-height: 1.6; margin: 0;">Putri dari Bpk. Dr. H. Suryono, Sp.A &amp; Ibu Hj. Fatimah Zahra</p>
                         </div>
                     </div>
                 </div>
@@ -311,32 +306,30 @@ window.initWeddingEditor = function (config) {
         `
     });
 
-    // 3. Rangkaian Acara (Akad & Resepsi)
+    // 3. Rangkaian Acara (Jadwal)
     bm.add('section-events', {
         label: '<div class="text-xl mb-1">📅</div><div>Jadwal Acara</div>',
         category: 'Bagian Utama Undangan',
         content: `
-            <section style="padding: 60px 20px; background-color: #0b1329; text-align: center;">
+            <section style="padding: 60px 20px; background-color: var(--theme-card-bg, #0b1329); text-align: center;">
                 <div style="max-width: 600px; margin: 0 auto;">
-                    <p style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Agenda Pernikahan</p>
-                    <h2 style="font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #ffffff; margin-bottom: 30px;">Waktu &amp; Tempat</h2>
+                    <p style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--theme-accent-light, #debc78); margin-bottom: 8px;">Agenda Pernikahan</p>
+                    <h2 style="font-family: var(--theme-font-heading, 'Playfair Display', serif); font-size: 28px; font-weight: 700; color: var(--theme-text-primary, #ffffff); margin-bottom: 30px;">Waktu &amp; Tempat</h2>
                     
                     <div style="display: flex; flex-direction: column; gap: 20px;">
-                        <!-- Akad Nikah -->
-                        <div style="background: #060a17; border: 1px solid rgba(197, 155, 67, 0.35); border-radius: 20px; padding: 26px 20px;">
+                        <div style="background: var(--theme-bg, #060a17); border: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.35)); border-radius: 20px; padding: 26px 20px;">
                             <div style="font-size: 28px; margin-bottom: 8px;">💍</div>
-                            <h3 style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #debc78; margin: 0 0 6px 0;">Akad Nikah</h3>
-                            <p style="font-size: 13px; color: #ffffff; font-weight: 600; margin: 0 0 8px 0;">Minggu, 15 Desember 2026</p>
-                            <p style="font-size: 13px; color: #94a3b8; margin: 0 0 12px 0;">Pukul 08.00 - 10.00 WIB</p>
-                            <p style="font-size: 13px; color: #cbd5e1; margin: 0;">Masjid Nasional Al-Akbar Surabaya</p>
+                            <h3 style="font-family: var(--theme-font-heading, 'Playfair Display', serif); font-size: 20px; font-weight: 700; color: var(--theme-accent-light, #debc78); margin: 0 0 6px 0;">Akad Nikah</h3>
+                            <p style="font-size: 13px; color: var(--theme-text-primary, #ffffff); font-weight: 600; margin: 0 0 8px 0;">Minggu, 15 Desember 2026</p>
+                            <p style="font-size: 13px; color: var(--theme-text-muted, #94a3b8); margin: 0 0 12px 0;">Pukul 08.00 - 10.00 WIB</p>
+                            <p style="font-size: 13px; color: var(--theme-text-secondary, #cbd5e1); margin: 0;">Masjid Nasional Al-Akbar Surabaya</p>
                         </div>
-                        <!-- Resepsi -->
-                        <div style="background: #060a17; border: 1px solid rgba(197, 155, 67, 0.35); border-radius: 20px; padding: 26px 20px;">
+                        <div style="background: var(--theme-bg, #060a17); border: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.35)); border-radius: 20px; padding: 26px 20px;">
                             <div style="font-size: 28px; margin-bottom: 8px;">🥂</div>
-                            <h3 style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #debc78; margin: 0 0 6px 0;">Resepsi Pernikahan</h3>
-                            <p style="font-size: 13px; color: #ffffff; font-weight: 600; margin: 0 0 8px 0;">Minggu, 15 Desember 2026</p>
-                            <p style="font-size: 13px; color: #94a3b8; margin: 0 0 12px 0;">Pukul 11.00 - 14.00 WIB</p>
-                            <p style="font-size: 13px; color: #cbd5e1; margin: 0;">Grand Ballroom Hotel Majapahit Surabaya</p>
+                            <h3 style="font-family: var(--theme-font-heading, 'Playfair Display', serif); font-size: 20px; font-weight: 700; color: var(--theme-accent-light, #debc78); margin: 0 0 6px 0;">Resepsi Pernikahan</h3>
+                            <p style="font-size: 13px; color: var(--theme-text-primary, #ffffff); font-weight: 600; margin: 0 0 8px 0;">Minggu, 15 Desember 2026</p>
+                            <p style="font-size: 13px; color: var(--theme-text-muted, #94a3b8); margin: 0 0 12px 0;">Pukul 11.00 - 14.00 WIB</p>
+                            <p style="font-size: 13px; color: var(--theme-text-secondary, #cbd5e1); margin: 0;">Grand Ballroom Hotel Majapahit Surabaya</p>
                         </div>
                     </div>
                 </div>
@@ -344,26 +337,26 @@ window.initWeddingEditor = function (config) {
         `
     });
 
-    // 4. Hitung Mundur (Countdown Hari H)
+    // 4. Hitung Mundur (Countdown)
     bm.add('section-countdown', {
         label: '<div class="text-xl mb-1">⏳</div><div>Hitung Mundur</div>',
         category: 'Bagian Utama Undangan',
         content: `
-            <section style="padding: 40px 20px; background: #060a17; text-align: center; border-top: 1px solid rgba(197, 155, 67, 0.2); border-bottom: 1px solid rgba(197, 155, 67, 0.2);">
-                <p style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #debc78; margin-bottom: 6px;">Menghitung Hari</p>
-                <h3 style="font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #ffffff; margin-bottom: 20px;">Menuju Hari Bahagia</h3>
+            <section style="padding: 40px 20px; background: var(--theme-bg, #060a17); text-align: center; border-top: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.2)); border-bottom: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.2));">
+                <p style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--theme-accent-light, #debc78); margin-bottom: 6px;">Menghitung Hari</p>
+                <h3 style="font-family: var(--theme-font-heading, 'Playfair Display', serif); font-size: 22px; font-weight: 700; color: var(--theme-text-primary, #ffffff); margin-bottom: 20px;">Menuju Hari Bahagia</h3>
                 <div style="display: flex; justify-content: center; gap: 10px; max-width: 360px; margin: 0 auto;">
-                    <div style="background: rgba(197, 155, 67, 0.15); border: 1px solid #debc78; padding: 12px 8px; border-radius: 12px; flex: 1;">
-                        <div style="font-size: 22px; font-weight: 700; color: #f3e8cf;">18</div>
-                        <div style="font-size: 10px; color: #94a3b8; text-transform: uppercase;">Hari</div>
+                    <div style="background: var(--theme-card-bg, #0b1329); border: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.3)); padding: 12px 8px; border-radius: 12px; flex: 1;">
+                        <div style="font-size: 22px; font-weight: 700; color: var(--theme-accent-light, #f3e8cf);">18</div>
+                        <div style="font-size: 10px; color: var(--theme-text-muted, #94a3b8); text-transform: uppercase;">Hari</div>
                     </div>
-                    <div style="background: rgba(197, 155, 67, 0.15); border: 1px solid #debc78; padding: 12px 8px; border-radius: 12px; flex: 1;">
-                        <div style="font-size: 22px; font-weight: 700; color: #f3e8cf;">06</div>
-                        <div style="font-size: 10px; color: #94a3b8; text-transform: uppercase;">Jam</div>
+                    <div style="background: var(--theme-card-bg, #0b1329); border: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.3)); padding: 12px 8px; border-radius: 12px; flex: 1;">
+                        <div style="font-size: 22px; font-weight: 700; color: var(--theme-accent-light, #f3e8cf);">06</div>
+                        <div style="font-size: 10px; color: var(--theme-text-muted, #94a3b8); text-transform: uppercase;">Jam</div>
                     </div>
-                    <div style="background: rgba(197, 155, 67, 0.15); border: 1px solid #debc78; padding: 12px 8px; border-radius: 12px; flex: 1;">
-                        <div style="font-size: 22px; font-weight: 700; color: #f3e8cf;">45</div>
-                        <div style="font-size: 10px; color: #94a3b8; text-transform: uppercase;">Menit</div>
+                    <div style="background: var(--theme-card-bg, #0b1329); border: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.3)); padding: 12px 8px; border-radius: 12px; flex: 1;">
+                        <div style="font-size: 22px; font-weight: 700; color: var(--theme-accent-light, #f3e8cf);">45</div>
+                        <div style="font-size: 10px; color: var(--theme-text-muted, #94a3b8); text-transform: uppercase;">Menit</div>
                     </div>
                 </div>
             </section>
@@ -375,58 +368,58 @@ window.initWeddingEditor = function (config) {
         label: '<div class="text-xl mb-1">📍</div><div>Lokasi & Peta</div>',
         category: 'Bagian Tambahan',
         content: `
-            <section style="padding: 50px 20px; background-color: #0b1329; text-align: center;">
-                <h3 style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 8px;">Peta Lokasi Acara</h3>
-                <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 24px;">Klik tombol di bawah untuk petunjuk arah via Google Maps</p>
-                <a href="https://maps.google.com" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; border-radius: 9999px; background: #2563eb; color: #ffffff; font-weight: 600; font-size: 13px; text-decoration: none;">
+            <section style="padding: 50px 20px; background-color: var(--theme-card-bg, #0b1329); text-align: center;">
+                <h3 style="font-family: var(--theme-font-heading, 'Playfair Display', serif); font-size: 24px; font-weight: 700; color: var(--theme-text-primary, #ffffff); margin-bottom: 8px;">Peta Lokasi Acara</h3>
+                <p style="font-size: 13px; color: var(--theme-text-secondary, #cbd5e1); margin-bottom: 24px;">Klik tombol di bawah untuk petunjuk arah via Google Maps</p>
+                <a href="https://maps.google.com" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; border-radius: 9999px; background: var(--theme-accent, #c59b43); color: var(--theme-bg, #060a17); font-weight: 700; font-size: 13px; text-decoration: none;">
                     🗺️ Buka di Google Maps
                 </a>
             </section>
         `
     });
 
-    // 6. Amplop Digital (Hadiah & Rekening)
+    // 6. Amplop Digital (Rekening)
     bm.add('section-gift', {
         label: '<div class="text-xl mb-1">💳</div><div>Amplop / Rekening</div>',
         category: 'Bagian Tambahan',
         content: `
-            <section style="padding: 60px 20px; background-color: #060a17; text-align: center;">
-                <p style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #debc78; margin-bottom: 6px;">Tanda Kasih</p>
-                <h3 style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 12px;">Amplop Digital</h3>
-                <p style="font-size: 13px; color: #cbd5e1; max-width: 400px; margin: 0 auto 24px auto;">Doa restu Anda adalah karunia terindah bagi kami. Bagi yang berkenan memberikan tanda kasih secara digital:</p>
+            <section style="padding: 60px 20px; background-color: var(--theme-bg, #060a17); text-align: center;">
+                <p style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--theme-accent-light, #debc78); margin-bottom: 6px;">Tanda Kasih</p>
+                <h3 style="font-family: var(--theme-font-heading, 'Playfair Display', serif); font-size: 24px; font-weight: 700; color: var(--theme-text-primary, #ffffff); margin-bottom: 12px;">Amplop Digital</h3>
+                <p style="font-size: 13px; color: var(--theme-text-muted, #94a3b8); max-width: 400px; margin: 0 auto 24px auto;">Doa restu Anda adalah karunia terindah bagi kami. Bagi yang berkenan memberikan tanda kasih secara digital:</p>
                 
-                <div style="background: linear-gradient(135deg, #0b1329, #1e293b); border: 1px solid rgba(197, 155, 67, 0.4); border-radius: 20px; padding: 22px; max-width: 360px; margin: 0 auto; text-align: left;">
+                <div style="background: var(--theme-card-bg, #0b1329); border: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.4)); border-radius: 20px; padding: 22px; max-width: 360px; margin: 0 auto; text-align: left;">
                     <div style="font-size: 15px; font-weight: 800; color: #60a5fa; margin-bottom: 10px;">BANK BCA</div>
-                    <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Nomor Rekening:</div>
-                    <div style="font-family: monospace; font-size: 19px; font-weight: 700; color: #ffffff; margin-bottom: 6px;">8290-1234-56</div>
-                    <div style="font-size: 12px; color: #cbd5e1;">Atas Nama: <strong style="color: #ffffff;">Dimas Prasetyo</strong></div>
+                    <div style="font-size: 11px; color: var(--theme-text-muted, #94a3b8); text-transform: uppercase;">Nomor Rekening:</div>
+                    <div style="font-family: monospace; font-size: 19px; font-weight: 700; color: var(--theme-text-primary, #ffffff); margin-bottom: 6px;">8290-1234-56</div>
+                    <div style="font-size: 12px; color: var(--theme-text-secondary, #cbd5e1);">Atas Nama: <strong style="color: var(--theme-text-primary, #ffffff);">Dimas Prasetyo</strong></div>
                 </div>
             </section>
         `
     });
 
-    // 7. Galeri Foto Sederhana
+    // 7. Galeri Foto
     bm.add('section-gallery', {
         label: '<div class="text-xl mb-1">📸</div><div>Galeri Foto</div>',
         category: 'Bagian Tambahan',
         content: `
-            <section style="padding: 60px 20px; background-color: #0b1329; text-align: center;">
-                <h3 style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 24px;">Momen Bahagia Kami</h3>
+            <section style="padding: 60px 20px; background-color: var(--theme-card-bg, #0b1329); text-align: center;">
+                <h3 style="font-family: var(--theme-font-heading, 'Playfair Display', serif); font-size: 24px; font-weight: 700; color: var(--theme-text-primary, #ffffff); margin-bottom: 24px;">Momen Bahagia Kami</h3>
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 460px; margin: 0 auto;">
-                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Foto 1" style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px;">
-                    <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80" alt="Foto 2" style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px;">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Foto 1" style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px; border: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.25));">
+                    <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80" alt="Foto 2" style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px; border: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.25));">
                 </div>
             </section>
         `
     });
 
-    // 8. Teks Bebas / Paragraf
+    // 8. Teks Bebas
     bm.add('basic-text', {
         label: '<div class="text-xl mb-1">✍️</div><div>Tulisan Bebas</div>',
         category: 'Elemen Dasar',
         content: `
             <div style="padding: 20px; text-align: center;">
-                <p style="font-size: 14px; color: #cbd5e1; line-height: 1.6; margin: 0;">
+                <p style="font-size: 14px; color: var(--theme-text-secondary, #cbd5e1); line-height: 1.6; margin: 0;">
                     Ketik teks atau doa Anda di sini. Klik dua kali untuk mengubah tulisan secara langsung.
                 </p>
             </div>
@@ -439,7 +432,7 @@ window.initWeddingEditor = function (config) {
         category: 'Elemen Dasar',
         content: `
             <div style="padding: 16px; text-align: center;">
-                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Foto" style="max-width: 100%; border-radius: 16px; margin: 0 auto;">
+                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Foto" style="max-width: 100%; border-radius: 16px; margin: 0 auto; border: 1px solid var(--theme-card-border, rgba(197, 155, 67, 0.25));">
             </div>
         `
     });

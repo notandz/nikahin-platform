@@ -8,6 +8,20 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 ## [0.3.1] - 2026-11-27
 
 ### Added
+- Sinkronisasi arsitektur template undangan dengan visual editor berbasis **Design Tokens & CSS Theme Variables**:
+  - Root container `#wedding-invitation` kini menggunakan variabel CSS (`--theme-bg`, `--theme-card-bg`, `--theme-card-border`, `--theme-accent`, `--theme-accent-light`, `--theme-text-primary`, `--theme-font-heading`, `--theme-font-body`, dll).
+  - Seluruh bagian template dan 10 blok siap pakai otomatis mengikuti variabel tema aktif.
+  - Widget **🎨 Tema Keseluruhan (1-Klik Jadi)** di sidebar editor:
+    - 👑 *Royal Navy Gold* (Mewah Biru & Emas)
+    - 🌸 *Romantic Rose Gold* (Romantis Velvet & Pink Rose)
+    - 🌿 *Emerald Botanical* (Alam Hijau Botani & Sage)
+    - 🤍 *Pure Ivory* (Tema Terang Putih Gading & Champagne)
+    - 💜 *Majestic Lilac* (Modern Ungu Anggun)
+  - Color Picker instan untuk *Warna Aksen / Tombol* dan *Warna Latar Belakang (BG)* yang memperbarui seluruh undangan secara *real-time*.
+  - Pemilih *Font Pairing* instan (Mewah Kerajaan, Modern Bersih, Romantis Manis, Simpel Minimalis).
+  - State tema global disimpan langsung ke model GrapesJS sehingga tersimpan permanen saat klik *Simpan Perubahan*.
+
+### Changed
 - Antarmuka (UI/UX) Visual Editor yang disederhanakan khusus untuk admin non-teknis / awam:
   - Sidebar disederhanakan menjadi 2 tab intuitif: `🧩 Tambah Bagian` dan `🎨 Atur Tampilan` (menghilangkan tab teknis seperti *Layer DOM* dan *HTML Traits*).
   - Penghapusan pengaturan CSS tingkat lanjut yang membingungkan (*Flexbox, display, complex margin/padding box, float, z-index*).
