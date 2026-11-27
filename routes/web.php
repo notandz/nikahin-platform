@@ -15,6 +15,23 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+// Demo Langsung Template Wedding Elegan
+Route::get('/demo/wedding-elegance', function () {
+    return view('invitations.template-royal-elegance', [
+        'title' => 'Walimatul Ursy: Dimas & Anisa',
+    ]);
+})->name('demo.wedding');
+
+// Rute Publik Undangan (/u/{slug})
+Route::get('/u/{slug}', function (string $slug) {
+    $invitation = \App\Models\Invitation::where('slug', $slug)->first();
+
+    return view('invitations.template-royal-elegance', [
+        'title' => $invitation ? $invitation->title : 'Undangan Pernikahan',
+        'invitation' => $invitation,
+    ]);
+})->name('invitation.public');
+
 // Rute Autentikasi Tamu (Guest)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
