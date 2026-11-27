@@ -110,18 +110,18 @@
 
             <!-- Left Panel Content -->
             <div class="flex-1 overflow-y-auto">
-                <!-- TAB 1: FIGMA LAYER TREE (DEFAULT ACTIVE) -->
+                <!-- TAB 1: FIGMA LAYER TREE -->
                 <div id="left-panel-layers-wrap" class="left-tab-panel p-2">
                     <div class="px-2 py-1.5 mb-2 rounded-lg bg-slate-950/70 border border-slate-800 text-[10.5px] text-slate-400 leading-relaxed">
-                        Klik lapisan di bawah untuk memilih elemen &amp; mengatur desainnya di panel kanan.
+                        Klik lapisan di bawah untuk memilih elemen &amp; atur desainnya di panel kanan.
                     </div>
                     <div id="left-panel-layers"></div>
                 </div>
 
-                <!-- TAB 2: ADD WEDDING BLOCKS -->
+                <!-- TAB 2: ADD BLOCKS (DEKORASI, SHAPE, KONTEN, SECTION) -->
                 <div id="left-panel-blocks-wrap" class="left-tab-panel hidden p-2.5">
                     <div class="px-2 py-1.5 mb-2 rounded-lg bg-slate-950/70 border border-slate-800 text-[10.5px] text-slate-400">
-                        Seret (drag) blok ke layar untuk menambah bagian baru.
+                        Seret (drag) elemen ke dalam Bagian atau Kartu di layar.
                     </div>
                     <div id="left-panel-blocks"></div>
                 </div>
@@ -129,11 +129,11 @@
                 <!-- TAB 3: MEDIA GALLERY & DIRECT UPLOAD -->
                 <div id="left-panel-gallery-wrap" class="left-tab-panel hidden p-2.5 space-y-3">
                     <label class="block w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold text-center cursor-pointer shadow transition">
-                        <span>⬆️ Upload Foto / Musik Baru</span>
+                        <span>⬆️ Upload Foto / PNG Dekorasi</span>
                         <input id="left-gallery-upload-input" type="file" accept=".jpg,.jpeg,.png,.webp,.mp3" multiple class="hidden">
                     </label>
                     <p class="text-[10.5px] text-slate-400 leading-relaxed">
-                        Pilih elemen foto atau bagian di layar, lalu klik <strong>Pakai</strong> atau <strong>BG</strong> pada foto di bawah.
+                        Klik <strong>Foto</strong> untuk ganti gambar, <strong>BG</strong> untuk latar, atau <strong>✨Dekor</strong> untuk tempel PNG melayang.
                     </p>
                     <div id="left-gallery-grid" class="grid grid-cols-2 gap-2"></div>
                 </div>
@@ -144,7 +144,6 @@
         <!-- COLUMN 2 (CENTER): BREADCRUMBS + LIVE CANVAS                       -->
         <!-- ================================================================== -->
         <main class="flex-1 h-full bg-slate-950 flex flex-col relative overflow-hidden" id="canvas-area">
-            <!-- Top Breadcrumbs Bar -->
             <div id="editor-breadcrumbs" class="h-9 bg-slate-900/95 border-b border-slate-800 px-3.5 flex items-center gap-2 text-xs text-slate-400 overflow-x-auto shrink-0">
                 <span class="text-[11px] font-semibold text-slate-500 shrink-0">Posisi:</span>
                 <div id="breadcrumb-items" class="flex items-center gap-1.5 overflow-x-auto">
@@ -152,41 +151,40 @@
                 </div>
             </div>
 
-            <!-- Canvas Mount Point -->
             <div class="flex-1 relative overflow-hidden">
                 <div id="gjs-canvas" class="h-full w-full"></div>
             </div>
         </main>
 
         <!-- ================================================================== -->
-        <!-- COLUMN 3 (RIGHT): CUSTOM FIGMA ELEMENT INSPECTOR                   -->
+        <!-- COLUMN 3 (RIGHT): ROLE-BASED CONTEXTUAL FIGMA INSPECTOR            -->
         <!-- ================================================================== -->
-        <aside id="studio-right-sidebar" class="w-[300px] bg-slate-900 border-l border-slate-800 flex flex-col h-full shrink-0 z-20">
-            <!-- Inspector Title -->
+        <aside id="studio-right-sidebar" class="w-[310px] bg-slate-900 border-l border-slate-800 flex flex-col h-full shrink-0 z-20">
             <div class="h-9 px-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">🎨 Pengaturan Elemen</span>
-                <span class="text-[10px] text-slate-500">Per-Elemen</span>
+                <span id="insp-role-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold border"></span>
             </div>
 
             <div class="flex-1 overflow-y-auto p-3">
-                <!-- EMPTY STATE (No Element Selected) -->
+                <!-- EMPTY STATE -->
                 <div id="inspector-empty" class="h-full flex flex-col items-center justify-center text-center px-4 py-12">
                     <div class="w-12 h-12 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-2xl mb-3">
                         👆
                     </div>
-                    <h3 class="text-xs font-bold text-slate-200 mb-1.5">Belum Ada Elemen Dipilih</h3>
+                    <h3 class="text-xs font-bold text-slate-200 mb-1.5">Pilih Elemen untuk Diedit</h3>
                     <p class="text-[11px] text-slate-400 leading-relaxed mb-4">
-                        Klik teks, foto, kartu, atau bagian mana saja di layar (atau pilih dari <strong>Lapisan</strong> di kiri) untuk mengubah font, warna, gambar, dan jaraknya.
+                        Panel kanan otomatis menyesuaikan pengaturan sesuai jenis elemen yang dipilih:
                     </p>
                     <div class="w-full p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[10.5px] text-slate-400 text-left space-y-1.5">
-                        <div>💡 <strong>Edit Teks:</strong> Klik 2x pada tulisan di layar.</div>
-                        <div>🖼️ <strong>Ganti Foto:</strong> Klik 2x pada foto di layar.</div>
-                        <div>💾 <strong>Simpan Cepat:</strong> Tekan <kbd class="px-1 py-0.5 bg-slate-800 rounded text-slate-200">Ctrl+S</kbd>.</div>
+                        <div>📦 <strong>Bagian / Kartu:</strong> Ganti BG &amp; tambah dekorasi PNG.</div>
+                        <div>🔤 <strong>Teks:</strong> Ganti font, ukuran, warna &amp; posisi teks.</div>
+                        <div>🖼️ <strong>Foto:</strong> Ganti foto dari galeri / upload.</div>
+                        <div>✨ <strong>Dekorasi PNG:</strong> Atur posisi, rotasi, ukuran &amp; lapisan.</div>
                     </div>
                 </div>
 
                 <!-- ACTIVE ELEMENT INSPECTOR -->
-                <div id="inspector-active" class="hidden space-y-3.5">
+                <div id="inspector-active" class="hidden space-y-3">
 
                     <!-- Element Header & Quick Actions -->
                     <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
@@ -206,7 +204,114 @@
                         </div>
                     </div>
 
-                    <!-- SECTION 1: IMAGE CONTROLS (Visible when <img> is selected) -->
+                    <!-- SECTION A: CONTAINER TOOLS (ONLY for section & card — NO Typography!) -->
+                    <div id="insp-sec-container" class="hidden p-3 rounded-xl bg-fuchsia-950/25 border border-fuchsia-500/30 space-y-2">
+                        <div class="text-[11px] font-bold text-fuchsia-300 flex items-center gap-1.5">
+                            <span>✨</span> Tambah Dekorasi PNG ke Wadah Ini
+                        </div>
+                        <p class="text-[10.5px] text-slate-400 leading-relaxed">
+                            Wadah induk hanya mengatur latar &amp; dekorasi. Untuk ubah font, klik langsung teks di dalamnya.
+                        </p>
+                        <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                            <button type="button" id="insp-btn-add-deco-gallery" class="py-2 px-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-[11px] font-bold transition text-center">
+                                🖼️ Pilih PNG
+                            </button>
+                            <label class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] font-bold transition text-center cursor-pointer">
+                                ⬆️ Upload PNG
+                                <input id="insp-upload-deco-new-input" type="file" accept=".png,.webp,.jpg,.jpeg" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- SECTION B: DECORATION PNG CONTROLS (ONLY for decoration) -->
+                    <div id="insp-sec-decoration" class="hidden p-3 rounded-xl bg-slate-950 border border-fuchsia-500/30 space-y-3">
+                        <div class="text-[11px] font-bold text-fuchsia-300 uppercase tracking-wider">✨ Pengaturan Dekorasi PNG</div>
+
+                        <!-- Checkerboard Preview -->
+                        <div class="rounded-xl overflow-hidden border border-slate-800 h-24 flex items-center justify-center p-2" style="background-color: #111827; background-image: linear-gradient(45deg, #1f2937 25%, transparent 25%), linear-gradient(-45deg, #1f2937 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1f2937 75%), linear-gradient(-45deg, transparent 75%, #1f2937 75%); background-size: 12px 12px; background-position: 0 0, 0 6px, 6px -6px, -6px 0px;">
+                            <img id="insp-deco-preview" src="" alt="PNG" class="max-h-full max-w-full object-contain">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" id="insp-deco-btn-pick" class="py-1.5 px-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-[11px] font-bold transition">
+                                🖼️ Ganti PNG
+                            </button>
+                            <label class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition text-center cursor-pointer">
+                                ⬆️ Upload PNG
+                                <input id="insp-deco-upload-input" type="file" accept=".png,.webp,.jpg,.jpeg" class="hidden">
+                            </label>
+                        </div>
+
+                        <!-- 9-Point Quick Position Presets -->
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1.5">Posisi Cepat (9 Titik):</label>
+                            <div class="grid grid-cols-3 gap-1 bg-slate-900 p-1.5 rounded-lg border border-slate-800 text-[11px]">
+                                <button type="button" data-deco-preset="0,0" class="py-1 rounded hover:bg-fuchsia-600 text-slate-300 hover:text-white transition" title="Pojok Kiri Atas">↖</button>
+                                <button type="button" data-deco-preset="35,0" class="py-1 rounded hover:bg-fuchsia-600 text-slate-300 hover:text-white transition" title="Tengah Atas">↑</button>
+                                <button type="button" data-deco-preset="68,0" class="py-1 rounded hover:bg-fuchsia-600 text-slate-300 hover:text-white transition" title="Pojok Kanan Atas">↗</button>
+                                <button type="button" data-deco-preset="0,40" class="py-1 rounded hover:bg-fuchsia-600 text-slate-300 hover:text-white transition" title="Kiri Tengah">←</button>
+                                <button type="button" data-deco-preset="35,40" class="py-1 rounded hover:bg-fuchsia-600 text-slate-300 hover:text-white transition" title="Tengah">●</button>
+                                <button type="button" data-deco-preset="68,40" class="py-1 rounded hover:bg-fuchsia-600 text-slate-300 hover:text-white transition" title="Kanan Tengah">→</button>
+                                <button type="button" data-deco-preset="0,78" class="py-1 rounded hover:bg-fuchsia-600 text-slate-300 hover:text-white transition" title="Pojok Kiri Bawah">↙</button>
+                                <button type="button" data-deco-preset="35,78" class="py-1 rounded hover:bg-fuchsia-600 text-slate-300 hover:text-white transition" title="Tengah Bawah">↓</button>
+                                <button type="button" data-deco-preset="68,78" class="py-1 rounded hover:bg-fuchsia-600 text-slate-300 hover:text-white transition" title="Pojok Kanan Bawah">↘</button>
+                            </div>
+                        </div>
+
+                        <!-- Sliders: X, Y, Width, Rotate, Opacity -->
+                        <div class="space-y-2">
+                            <div>
+                                <div class="flex justify-between text-[10.5px] text-slate-400 mb-0.5">
+                                    <span>Geser Kiri / Kanan (X):</span>
+                                    <span id="insp-deco-x-val" class="font-mono text-slate-200">0%</span>
+                                </div>
+                                <input id="insp-deco-x" type="range" min="-20" max="95" value="0" class="figma-range w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10.5px] text-slate-400 mb-0.5">
+                                    <span>Geser Atas / Bawah (Y):</span>
+                                    <span id="insp-deco-y-val" class="font-mono text-slate-200">0%</span>
+                                </div>
+                                <input id="insp-deco-y" type="range" min="-20" max="95" value="0" class="figma-range w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10.5px] text-slate-400 mb-0.5">
+                                    <span>Ukuran Lebar:</span>
+                                    <span id="insp-deco-width-val" class="font-mono text-slate-200">120px</span>
+                                </div>
+                                <input id="insp-deco-width" type="range" min="30" max="420" value="120" class="figma-range w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10.5px] text-slate-400 mb-0.5">
+                                    <span>Putar (Rotasi):</span>
+                                    <span id="insp-deco-rotate-val" class="font-mono text-slate-200">0°</span>
+                                </div>
+                                <input id="insp-deco-rotate" type="range" min="-180" max="180" value="0" class="figma-range w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10.5px] text-slate-400 mb-0.5">
+                                    <span>Transparansi (Opacity):</span>
+                                    <span id="insp-deco-opacity-val" class="font-mono text-slate-200">90%</span>
+                                </div>
+                                <input id="insp-deco-opacity" type="range" min="10" max="100" value="90" class="figma-range w-full">
+                            </div>
+                        </div>
+
+                        <!-- Flip & Layering Z-Index -->
+                        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800">
+                            <button type="button" id="insp-deco-flip-x" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-fuchsia-500 text-[10.5px] text-slate-200">⇄ Balik Kiri/Kanan</button>
+                            <button type="button" id="insp-deco-flip-y" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-fuchsia-500 text-[10.5px] text-slate-200">⇅ Balik Atas/Bawah</button>
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1">Urutan Lapisan (Layer):</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" id="insp-deco-z-back" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[10.5px] font-semibold text-slate-300 transition">⬇️ Belakang Teks</button>
+                                <button type="button" id="insp-deco-z-front" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[10.5px] font-semibold text-slate-300 transition">⬆️ Depan Teks</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION C: IMAGE CONTROLS (ONLY for image) -->
                     <div id="insp-sec-image" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
                         <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">🖼️ Pengaturan Foto</div>
 
@@ -249,7 +354,44 @@
                         </div>
                     </div>
 
-                    <!-- SECTION 2: LINK CONTROLS (Visible when <a> is selected) -->
+                    <!-- SECTION D: SHAPE CONTROLS (ONLY for shape) -->
+                    <div id="insp-sec-shape" class="hidden p-3 rounded-xl bg-slate-950 border border-violet-500/30 space-y-2.5">
+                        <div class="text-[11px] font-bold text-violet-300 uppercase tracking-wider">🔷 Pengaturan Bentuk (Shape)</div>
+
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1">Warna Bentuk:</label>
+                            <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1">
+                                <input id="insp-shape-color" type="color" value="#debc78" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer shrink-0">
+                                <input id="insp-shape-color-hex" type="text" value="#debc78" class="flex-1 bg-transparent text-xs font-mono text-slate-200 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10.5px] text-slate-400 mb-1">Lebar (px / %):</label>
+                                <input id="insp-shape-width" type="text" placeholder="80px / 100%" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200">
+                            </div>
+                            <div>
+                                <label class="block text-[10.5px] text-slate-400 mb-1">Tinggi (px):</label>
+                                <input id="insp-shape-height" type="number" min="1" max="300" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1">Lengkungan Sudut:</label>
+                            <input id="insp-shape-radius" type="range" min="0" max="100" value="0" class="figma-range w-full">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10.5px] text-slate-400 mb-0.5">
+                                <span>Transparansi:</span>
+                                <span id="insp-shape-opacity-val" class="font-mono text-slate-200">100%</span>
+                            </div>
+                            <input id="insp-shape-opacity" type="range" min="10" max="100" value="100" class="figma-range w-full">
+                        </div>
+                    </div>
+
+                    <!-- SECTION E: LINK CONTROLS (ONLY for button) -->
                     <div id="insp-sec-link" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
                         <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">🔗 Tautan Tombol</div>
                         <div>
@@ -258,11 +400,10 @@
                         </div>
                     </div>
 
-                    <!-- SECTION 3: TYPOGRAPHY (Visible for all non-image elements) -->
-                    <div id="insp-sec-typography" class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                    <!-- SECTION F: TYPOGRAPHY (ONLY for text & button — NEVER shown on parent containers!) -->
+                    <div id="insp-sec-typography" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
                         <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">🔤 Tipografi &amp; Tulisan</div>
 
-                        <!-- Font Family -->
                         <div>
                             <label class="block text-[10.5px] text-slate-400 mb-1">Model Huruf (Font):</label>
                             <select id="insp-font-family" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-rose-500">
@@ -278,7 +419,6 @@
                             </select>
                         </div>
 
-                        <!-- Font Size Slider + Number -->
                         <div>
                             <div class="flex items-center justify-between text-[10.5px] text-slate-400 mb-1">
                                 <span>Ukuran Huruf (px):</span>
@@ -287,7 +427,6 @@
                             <input id="insp-font-size-slider" type="range" min="10" max="72" value="16" class="figma-range w-full">
                         </div>
 
-                        <!-- Weight & Line Height -->
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-[10.5px] text-slate-400 mb-1">Ketebalan:</label>
@@ -313,7 +452,6 @@
                             </div>
                         </div>
 
-                        <!-- Text Color -->
                         <div>
                             <label class="block text-[10.5px] text-slate-400 mb-1">Warna Tulisan:</label>
                             <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1">
@@ -322,22 +460,20 @@
                             </div>
                         </div>
 
-                        <!-- Alignment & Italic -->
                         <div class="flex items-center justify-between gap-2 pt-0.5">
                             <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg p-0.5 flex-1">
-                                <button type="button" data-align-btn="left" class="flex-1 py-1 rounded text-[11px] font-semibold transition" title="Rata Kiri">Kiri</button>
-                                <button type="button" data-align-btn="center" class="flex-1 py-1 rounded text-[11px] font-semibold transition" title="Rata Tengah">Tengah</button>
-                                <button type="button" data-align-btn="right" class="flex-1 py-1 rounded text-[11px] font-semibold transition" title="Rata Kanan">Kanan</button>
+                                <button type="button" data-align-btn="left" class="flex-1 py-1 rounded text-[11px] font-semibold transition">Kiri</button>
+                                <button type="button" data-align-btn="center" class="flex-1 py-1 rounded text-[11px] font-semibold transition">Tengah</button>
+                                <button type="button" data-align-btn="right" class="flex-1 py-1 rounded text-[11px] font-semibold transition">Kanan</button>
                             </div>
                             <button type="button" id="insp-btn-italic" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs italic font-serif text-slate-300 transition" title="Huruf Miring">I</button>
                         </div>
                     </div>
 
-                    <!-- SECTION 4: BACKGROUND & OVERLAY -->
-                    <div id="insp-sec-background" class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                    <!-- SECTION G: BACKGROUND (for root, section, card, button) -->
+                    <div id="insp-sec-background" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
                         <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">🎨 Latar Belakang (BG)</div>
 
-                        <!-- Solid Background Color -->
                         <div>
                             <div class="flex items-center justify-between text-[10.5px] text-slate-400 mb-1">
                                 <span>Warna Latar:</span>
@@ -349,8 +485,8 @@
                             </div>
                         </div>
 
-                        <!-- Background Image Picker & 1-Step Upload -->
-                        <div class="pt-1 border-t border-slate-800/80 space-y-2">
+                        <!-- Background Image Block (ONLY for section & card) -->
+                        <div id="insp-bg-image-block" class="pt-1 border-t border-slate-800/80 space-y-2">
                             <label class="block text-[10.5px] text-slate-400">Gambar Latar (Background Image):</label>
                             <div class="grid grid-cols-2 gap-1.5">
                                 <button type="button" id="insp-btn-pick-bg" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition">
@@ -362,7 +498,6 @@
                                 </label>
                             </div>
 
-                            <!-- Active Background Image Preview + Overlay Darkness Slider -->
                             <div id="insp-bg-img-active" class="hidden space-y-2 p-2 rounded-lg bg-slate-900 border border-slate-800">
                                 <div class="flex items-center gap-2">
                                     <img id="insp-bg-img-thumb" src="" alt="BG" class="w-10 h-10 rounded object-cover border border-slate-700 shrink-0">
@@ -382,8 +517,8 @@
                         </div>
                     </div>
 
-                    <!-- SECTION 5: SPACING, RADIUS & BORDER -->
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                    <!-- SECTION H: SPACING, RADIUS & BORDER -->
+                    <div id="insp-sec-spacing" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
                         <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">📐 Jarak, Sudut &amp; Garis</div>
 
                         <div>

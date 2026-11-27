@@ -3,10 +3,8 @@ import grapesjs from 'grapesjs';
 window.grapesjs = grapesjs;
 
 /**
- * Custom Figma-Style Visual Wedding Editor (Engine: GrapesJS 0.23.x)
- * - Left Panel: Layers Tree, Add Blocks, Media Gallery (Upload & 1-Click Apply)
- * - Center: Breadcrumbs + Live Mobile/Desktop Canvas
- * - Right Panel: Per-Element Figma Inspector (Typography, Image, Link, Background + Overlay, Spacing & Border)
+ * Custom Figma-Style Visual Wedding Editor with Strict Builder Rules (`data-el-type`)
+ * Roles: root | section | card | text | button | image | decoration | shape
  */
 window.initWeddingEditor = function (config) {
     const {
@@ -19,8 +17,21 @@ window.initWeddingEditor = function (config) {
         initialAssets = [],
     } = config;
 
-    // Local media state for Left Gallery tab
     let mediaAssets = Array.isArray(initialAssets) ? [...initialAssets] : [];
+
+    const DEFAULT_ORNAMENT_SVG =
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none'%3E%3Cpath d='M12 188V28C12 19.163 19.163 12 28 12H188' stroke='%23debc78' stroke-width='2.5' stroke-opacity='0.8'/%3E%3Cpath d='M24 160V36C24 29.373 29.373 24 36 24H160' stroke='%23debc78' stroke-width='1.2' stroke-opacity='0.5'/%3E%3Ccircle cx='28' cy='28' r='5' fill='%23debc78'/%3E%3Cpath d='M48 24C58 40 72 44 84 44C72 48 58 58 48 76C44 58 34 48 24 44C36 44 44 38 48 24Z' fill='%23debc78' fill-opacity='0.4'/%3E%3C/svg%3E";
+
+    const ROLE_META = {
+        root: { label: 'Halaman Utama', badge: '💌 Halaman', badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40' },
+        section: { label: 'Bagian (Induk)', badge: '📦 Bagian', badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
+        card: { label: 'Kartu / Wadah', badge: '🗂️ Kartu', badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' },
+        text: { label: 'Teks / Tulisan', badge: '🔤 Teks', badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+        button: { label: 'Tombol Link', badge: '🔘 Tombol', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
+        image: { label: 'Foto Konten', badge: '🖼️ Foto', badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40' },
+        decoration: { label: 'Dekorasi PNG', badge: '✨ Dekorasi', badgeClass: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40' },
+        shape: { label: 'Bentuk / Garis', badge: '🔷 Shape', badgeClass: 'bg-violet-500/20 text-violet-300 border-violet-500/40' },
+    };
 
     // ==========================================
     // TOAST NOTIFICATION HELPER
@@ -41,17 +52,105 @@ window.initWeddingEditor = function (config) {
         window.__editorToastTimer = setTimeout(() => {
             toast.classList.add('opacity-0');
             setTimeout(() => toast.classList.add('hidden'), 200);
-        }, 2400);
+        }, 2500);
     }
     window.showEditorToast = showToast;
+
+    // ==========================================
+    // ELEMENT ROLE DETECTION & STRICT RULES ENGINE
+    // ==========================================
+    function resolveElementRole(comp) {
+        if (!comp) return 'card';
+        const attrs = comp.getAttributes() || {};
+        if (attrs['data-el-type'] && ROLE_META[attrs['data-el-type']]) {
+            return attrs['data-el-type'];
+        }
+        if (comp.getId() === 'wedding-invitation') return 'root';
+
+        const tag = (comp.get('tagName') || '').toLowerCase();
+        if (comp.is('image') || tag === 'img') return 'image';
+        if (tag === 'a' || tag === 'button') return 'button';
+        if (tag === 'section' || tag === 'footer') return 'section';
+
+        // Deteksi otomatis apakah div ini induk dari beberapa blok/div anak
+        const children = comp.components();
+        if (children && children.length > 0) {
+            const hasBlockChildren = children.some((c) => {
+                const ct = (c.get('tagName') || '').toLowerCase();
+                return c.get('type') !== 'textnode' && !['br', 'strong', 'b', 'i', 'em', 'span'].includes(ct);
+            });
+            if (hasBlockChildren) return 'card';
+        }
+
+        if (['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'blockquote', 'cite', 'div'].includes(tag)) {
+            return 'text';
+        }
+        return 'card';
+    }
+
+    function enforceElementRules(comp) {
+        if (!comp || comp === editor.getWrapper()) return;
+        const role = resolveElementRole(comp);
+
+        // Pastikan atribut data-el-type selalu sinkron
+        if (comp.getAttributes()?.['data-el-type'] !== role) {
+            comp.addAttributes({ 'data-el-type': role });
+        }
+
+        // Nama ramah di panel Lapisan (kiri)
+        const attrName = comp.getAttributes()?.['data-gjs-custom-name'];
+        if (attrName && !comp.get('custom-name')) {
+            comp.set('custom-name', attrName);
+        } else if (!comp.get('custom-name')) {
+            comp.set('custom-name', getFriendlyName(comp, role));
+        }
+
+        // Aturan Drop Zone & Proteksi Struktur (Anti Acak-Adul!)
+        if (role === 'root') {
+            comp.set({
+                removable: false,
+                draggable: false,
+                copyable: false,
+                droppable: '[data-el-type="section"], section, footer',
+            });
+        } else if (role === 'section') {
+            comp.set({
+                draggable: '#wedding-invitation',
+                droppable: '[data-el-type="card"], [data-el-type="text"], [data-el-type="image"], [data-el-type="button"], [data-el-type="shape"], [data-el-type="decoration"]',
+            });
+        } else if (role === 'card') {
+            comp.set({
+                droppable: '[data-el-type="card"], [data-el-type="text"], [data-el-type="image"], [data-el-type="button"], [data-el-type="shape"], [data-el-type="decoration"]',
+            });
+        } else {
+            // text, button, image, decoration, shape TIDAK boleh menampung blok lain
+            comp.set({ droppable: false });
+        }
+
+        const children = comp.components();
+        if (children) children.forEach(enforceElementRules);
+    }
+
+    function findEnclosingContainer(comp) {
+        if (!comp) return null;
+        let curr = comp;
+        while (curr && curr !== editor.getWrapper()) {
+            const role = resolveElementRole(curr);
+            if (role === 'section' || role === 'card') {
+                return curr;
+            }
+            curr = curr.parent();
+        }
+        // Fallback: ambil section pertama di dalam root
+        const sections = editor.getWrapper().find('[data-el-type="section"]');
+        return sections[0] || null;
+    }
 
     // ==========================================
     // COLOR & CSS PARSING HELPERS
     // ==========================================
     function rgbToHex(colorStr) {
-        if (!colorStr || colorStr === 'transparent' || colorStr === 'rgba(0, 0, 0, 0)') {
-            return null;
-        }
+        if (!colorStr || colorStr === 'transparent' || colorStr === 'rgba(0, 0, 0, 0)') return null;
         if (colorStr.startsWith('#')) {
             if (colorStr.length === 4) {
                 return '#' + colorStr[1] + colorStr[1] + colorStr[2] + colorStr[2] + colorStr[3] + colorStr[3];
@@ -65,67 +164,44 @@ window.initWeddingEditor = function (config) {
         return `#${hex(match[1])}${hex(match[2])}${hex(match[3])}`;
     }
 
-    function extractBgImageUrl(comp, computedStyle) {
+    function extractBgImageUrl(comp, cs) {
         const dataBg = comp.getAttributes()?.['data-bg-url'];
         if (dataBg) return dataBg;
-
-        const raw =
-            comp.getStyle()?.['background-image'] ||
-            comp.getStyle()?.['background'] ||
-            computedStyle?.backgroundImage ||
-            '';
+        const raw = comp.getStyle()?.['background-image'] || comp.getStyle()?.['background'] || cs?.backgroundImage || '';
         const match = raw.match(/url\(["']?([^"')]+)["']?\)/i);
         return match ? match[1] : '';
     }
 
-    function extractOverlayOpacity(comp, computedStyle) {
+    function extractOverlayOpacity(comp, cs) {
         const attrOp = comp.getAttributes()?.['data-overlay-opacity'];
         if (attrOp !== undefined && attrOp !== '') {
             const parsed = parseFloat(attrOp);
             if (!Number.isNaN(parsed)) return parsed;
         }
-        const raw =
-            comp.getStyle()?.['background-image'] ||
-            comp.getStyle()?.['background'] ||
-            computedStyle?.backgroundImage ||
-            '';
+        const raw = comp.getStyle()?.['background-image'] || comp.getStyle()?.['background'] || cs?.backgroundImage || '';
         const match = raw.match(/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*([\d.]+)\s*\)/i);
         return match ? parseFloat(match[1]) : 0;
     }
 
-    function getFriendlyName(comp) {
+    function getFriendlyName(comp, roleOverride) {
         if (!comp) return 'Elemen';
         const customName = comp.get('custom-name') || comp.getAttributes()?.['data-gjs-custom-name'];
         if (customName) return customName;
-
-        const tag = (comp.get('tagName') || '').toLowerCase();
-        if (comp.is('image') || tag === 'img') return '🖼️ Foto / Gambar';
-        if (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(tag)) {
-            const text = (comp.getEl()?.innerText || '').trim().slice(0, 18);
-            return text ? `🔤 ${text}` : `🔤 Judul (${tag.toUpperCase()})`;
+        const role = roleOverride || resolveElementRole(comp);
+        if (role === 'text') {
+            const txt = (comp.getEl()?.innerText || '').trim().slice(0, 18);
+            return txt ? `🔤 ${txt}` : '🔤 Teks';
         }
-        if (tag === 'p' || tag === 'span' || tag === 'blockquote' || tag === 'cite') return '📝 Teks';
-        if (tag === 'a' || tag === 'button') return '🔘 Tombol';
-        if (tag === 'section') return '📦 Bagian';
-        if (tag === 'footer') return '💌 Penutup';
-        return '📐 Wadah';
+        return ROLE_META[role]?.badge || '📐 Elemen';
     }
 
-    // ==========================================
-    // RELIABLE STYLE APPLICATION HELPER
-    // ==========================================
     function applyStyle(comp, props, removeKeys = []) {
         if (!comp) return;
         const current = { ...(comp.getStyle() || {}) };
-        removeKeys.forEach((key) => {
-            delete current[key];
-        });
+        removeKeys.forEach((key) => delete current[key]);
         Object.entries(props).forEach(([key, val]) => {
-            if (val === null || val === undefined || val === '') {
-                delete current[key];
-            } else {
-                current[key] = val;
-            }
+            if (val === null || val === undefined || val === '') delete current[key];
+            else current[key] = val;
         });
         comp.setStyle(current);
     }
@@ -139,7 +215,7 @@ window.initWeddingEditor = function (config) {
         width: 'auto',
         fromElement: false,
         storageManager: false,
-        panels: { defaults: [] }, // Strip ALL default GrapesJS panels
+        panels: { defaults: [] },
         canvas: {
             styles: [
                 'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap',
@@ -165,7 +241,7 @@ window.initWeddingEditor = function (config) {
             headers: { 'X-CSRF-TOKEN': csrfToken },
             autoAdd: 1,
             assets: mediaAssets,
-            uploadText: 'Klik atau seret foto ke sini untuk mengunggah (JPG, PNG, WEBP, maks 5MB)',
+            uploadText: 'Klik atau seret foto / PNG transparan ke sini (JPG, PNG, WEBP, maks 5MB)',
             addBtnText: 'Tambah URL',
             modalTitle: 'Galeri Media Undangan',
         },
@@ -173,7 +249,6 @@ window.initWeddingEditor = function (config) {
 
     editor.setDevice('Mobile');
 
-    // Inject base CSS inside iframe canvas so padding/box-sizing match public view
     editor.on('load', () => {
         const doc = editor.Canvas.getDocument();
         if (doc && !doc.getElementById('studio-base-css')) {
@@ -186,12 +261,10 @@ window.initWeddingEditor = function (config) {
             `;
             doc.head.appendChild(style);
         }
-        syncFriendlyNames(editor.getWrapper());
+        enforceElementRules(editor.getWrapper());
     });
 
-    // ==========================================
-    // LOAD INITIAL DESIGN DATA
-    // ==========================================
+    // Load initial design data
     if (initialDesignData) {
         let parsedData = initialDesignData;
         if (typeof initialDesignData === 'string') {
@@ -212,72 +285,104 @@ window.initWeddingEditor = function (config) {
         }
     }
 
-    function syncFriendlyNames(comp) {
+    // ==========================================
+    // DECORATION (PNG / ORNAMENT) ENGINE
+    // ==========================================
+    function addDecorationToContainer(src, displayName = 'Dekorasi PNG', targetOverride = null) {
+        const containerComp = targetOverride || findEnclosingContainer(editor.getSelected());
+        if (!containerComp) {
+            showToast('Pilih salah satu Bagian/Kartu terlebih dahulu', 'info');
+            return;
+        }
+
+        // Pastikan wadah memiliki position: relative agar posisi absolute dekorasi terkunci rapi di dalamnya
+        const curStyle = containerComp.getStyle() || {};
+        if (!curStyle.position || curStyle.position === 'static') {
+            applyStyle(containerComp, { position: 'relative', overflow: 'hidden' });
+        }
+
+        const cleanName = displayName.replace(/\.[^/.]+$/, '').slice(0, 22);
+        const decoHtml = `<img data-el-type="decoration" data-gjs-custom-name="✨ ${cleanName}" data-pos-x="10" data-pos-y="10" data-rotate="0" data-flip-x="0" data-flip-y="0" src="${src}" alt="${cleanName}" style="position: absolute; left: 10%; top: 10%; width: 130px; height: auto; opacity: 0.9; z-index: 25; transform: rotate(0deg) scaleX(1) scaleY(1);">`;
+
+        const added = containerComp.components().add(decoHtml, { at: 0 });
+        const decoComp = Array.isArray(added) ? added[0] : added;
+        if (decoComp) {
+            enforceElementRules(decoComp);
+            editor.select(decoComp);
+            showToast('✨ Dekorasi PNG ditambahkan! Atur posisinya di panel kanan.');
+        }
+    }
+
+    function updateDecorationTransform(comp, patch = {}) {
         if (!comp) return;
-        const attrName = comp.getAttributes()?.['data-gjs-custom-name'];
-        if (attrName && !comp.get('custom-name')) {
-            comp.set('custom-name', attrName);
-        } else if (!comp.get('custom-name') && comp !== editor.getWrapper()) {
-            const tag = (comp.get('tagName') || '').toLowerCase();
-            if (comp.is('image') || tag === 'img') comp.set('custom-name', '🖼️ Foto / Gambar');
-            else if (tag === 'section') comp.set('custom-name', '📦 Bagian Konten');
-            else if (tag === 'footer') comp.set('custom-name', '💌 Penutup');
-            else if (['h1', 'h2', 'h3', 'h4'].includes(tag)) {
-                const txt = (comp.getEl()?.innerText || '').trim().slice(0, 18);
-                comp.set('custom-name', txt ? `🔤 ${txt}` : `🔤 Judul`);
-            } else if (tag === 'p') comp.set('custom-name', '📝 Paragraf');
-            else if (tag === 'a' || tag === 'button') comp.set('custom-name', '🔘 Tombol');
-        }
-        const children = comp.components();
-        if (children) children.forEach(syncFriendlyNames);
+        const attrs = comp.getAttributes() || {};
+        const rotate = patch.rotate !== undefined ? patch.rotate : parseInt(attrs['data-rotate'] || '0', 10) || 0;
+        const flipX = patch.flipX !== undefined ? patch.flipX : parseInt(attrs['data-flip-x'] || '0', 10) || 0;
+        const flipY = patch.flipY !== undefined ? patch.flipY : parseInt(attrs['data-flip-y'] || '0', 10) || 0;
+
+        comp.addAttributes({
+            'data-rotate': String(rotate),
+            'data-flip-x': String(flipX),
+            'data-flip-y': String(flipY),
+        });
+
+        const sx = flipX ? -1 : 1;
+        const sy = flipY ? -1 : 1;
+        applyStyle(comp, {
+            transform: `rotate(${rotate}deg) scaleX(${sx}) scaleY(${sy})`,
+        });
+    }
+
+    function setDecorationPosition(comp, xPct, yPct) {
+        if (!comp) return;
+        comp.addAttributes({
+            'data-pos-x': String(xPct),
+            'data-pos-y': String(yPct),
+        });
+        applyStyle(
+            comp,
+            {
+                position: 'absolute',
+                left: `${xPct}%`,
+                top: `${yPct}%`,
+            },
+            ['right', 'bottom']
+        );
     }
 
     // ==========================================
-    // ASSET MANAGER & UPLOAD INTEGRATION (GRAPESJS 0.23.9 API)
+    // MEDIA PICKER & UPLOAD (GRAPESJS 0.23.9 API)
     // ==========================================
-    function openMediaPickerForImage(targetComp) {
+    function openMediaPicker(mode, targetComp = null) {
         const target = targetComp || editor.getSelected();
-        if (!target) {
-            showToast('Pilih elemen gambar terlebih dahulu', 'info');
-            return;
-        }
         editor.AssetManager.open({
             types: ['image'],
             select(asset) {
                 const src = typeof asset.getSrc === 'function' ? asset.getSrc() : asset.get('src');
+                const name = asset.get('name') || 'Dekorasi PNG';
                 if (!src) return;
-                applyImageToComponent(target, src);
+
+                if (mode === 'decoration-new') {
+                    addDecorationToContainer(src, name, target);
+                } else if (mode === 'background') {
+                    applyBackgroundImageToComponent(target, src);
+                } else {
+                    applyImageSource(target, src);
+                }
                 editor.AssetManager.close();
             },
         });
     }
 
-    function openMediaPickerForBackground(targetComp) {
-        const target = targetComp || editor.getSelected();
-        if (!target) {
-            showToast('Pilih bagian/kartu terlebih dahulu', 'info');
-            return;
-        }
-        editor.AssetManager.open({
-            types: ['image'],
-            select(asset) {
-                const src = typeof asset.getSrc === 'function' ? asset.getSrc() : asset.get('src');
-                if (!src) return;
-                applyBackgroundImageToComponent(target, src);
-                editor.AssetManager.close();
-            },
-        });
-    }
-
-    function applyImageToComponent(comp, src) {
+    function applyImageSource(comp, src) {
         if (!comp || !src) return;
-        const isImg = comp.is('image') || (comp.get('tagName') || '').toLowerCase() === 'img';
-        if (isImg) {
+        const role = resolveElementRole(comp);
+        if (role === 'image' || role === 'decoration') {
             comp.set('src', src);
             comp.addAttributes({ src });
-            showToast('✅ Foto berhasil diganti!');
+            showToast(role === 'decoration' ? '✨ Gambar PNG dekorasi diganti!' : '✅ Foto berhasil diganti!');
             renderRightInspector(comp);
-        } else {
+        } else if (role === 'section' || role === 'card') {
             applyBackgroundImageToComponent(comp, src);
         }
     }
@@ -286,8 +391,7 @@ window.initWeddingEditor = function (config) {
         if (!comp || !src) return;
         const win = editor.Canvas.getWindow();
         const cs = comp.getEl() && win ? win.getComputedStyle(comp.getEl()) : null;
-        const opacity =
-            opacityOverride !== undefined ? opacityOverride : extractOverlayOpacity(comp, cs);
+        const opacity = opacityOverride !== undefined ? opacityOverride : extractOverlayOpacity(comp, cs);
 
         comp.addAttributes({
             'data-bg-url': src,
@@ -313,26 +417,21 @@ window.initWeddingEditor = function (config) {
         renderRightInspector(comp);
     }
 
-    // Sync uploads made inside GrapesJS modal into our Left Gallery
     editor.on('asset:upload:response', (response) => {
         const items = response?.data || [];
         if (Array.isArray(items) && items.length > 0) {
             items.forEach((item) => {
-                if (!mediaAssets.some((m) => m.src === item.src)) {
-                    mediaAssets.unshift(item);
-                }
+                if (!mediaAssets.some((m) => m.src === item.src)) mediaAssets.unshift(item);
             });
             renderLeftGallery();
             showToast(`✅ ${items.length} file berhasil diunggah!`);
         }
     });
 
-    editor.on('asset:upload:error', (err) => {
-        console.error('Upload error:', err);
+    editor.on('asset:upload:error', () => {
         showToast('❌ Gagal mengunggah file. Pastikan JPG/PNG/WEBP/MP3 maks 5MB.', 'error');
     });
 
-    // Direct AJAX upload helper (used by Left Gallery AND Right Inspector 1-step upload!)
     async function uploadFilesToServer(fileList, onUploaded) {
         if (!fileList || fileList.length === 0) return;
         const formData = new FormData();
@@ -342,10 +441,7 @@ window.initWeddingEditor = function (config) {
         try {
             const res = await fetch(uploadUrl, {
                 method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': csrfToken,
-                    Accept: 'application/json',
-                },
+                headers: { 'X-CSRF-TOKEN': csrfToken, Accept: 'application/json' },
                 body: formData,
             });
             const json = await res.json();
@@ -355,9 +451,7 @@ window.initWeddingEditor = function (config) {
             }
             const uploaded = json.data || [];
             uploaded.forEach((item) => {
-                if (!mediaAssets.some((m) => m.src === item.src)) {
-                    mediaAssets.unshift(item);
-                }
+                if (!mediaAssets.some((m) => m.src === item.src)) mediaAssets.unshift(item);
                 editor.AssetManager.add(item);
             });
             renderLeftGallery();
@@ -371,7 +465,9 @@ window.initWeddingEditor = function (config) {
         }
     }
 
-    // Render Left Gallery Grid
+    // ==========================================
+    // LEFT GALLERY PANEL (FOTO / BG / DEKORASI PNG)
+    // ==========================================
     function renderLeftGallery() {
         const grid = document.getElementById('left-gallery-grid');
         if (!grid) return;
@@ -380,7 +476,7 @@ window.initWeddingEditor = function (config) {
         if (imagesOnly.length === 0) {
             grid.innerHTML = `
                 <div class="col-span-2 text-center py-6 px-3 text-[11px] text-slate-500 border border-dashed border-slate-800 rounded-xl">
-                    Belum ada foto diunggah. Klik tombol <strong>Upload Foto</strong> di atas.
+                    Belum ada foto/PNG diunggah. Klik <strong>Upload Foto / PNG</strong> di atas.
                 </div>
             `;
             return;
@@ -389,52 +485,43 @@ window.initWeddingEditor = function (config) {
         grid.innerHTML = '';
         imagesOnly.forEach((item) => {
             const card = document.createElement('div');
-            card.className =
-                'group relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 hover:border-rose-500 transition cursor-pointer';
+            card.className = 'group relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 hover:border-rose-500 transition';
             card.innerHTML = `
-                <div class="aspect-square bg-slate-900 overflow-hidden">
-                    <img src="${item.src}" alt="${item.name || 'Foto'}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+                <div class="aspect-square overflow-hidden flex items-center justify-center" style="background-color: #111827; background-image: linear-gradient(45deg, #1f2937 25%, transparent 25%), linear-gradient(-45deg, #1f2937 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1f2937 75%), linear-gradient(-45deg, transparent 75%, #1f2937 75%); background-size: 12px 12px; background-position: 0 0, 0 6px, 6px -6px, -6px 0px;">
+                    <img src="${item.src}" alt="${item.name || 'Media'}" class="w-full h-full object-contain group-hover:scale-105 transition duration-200">
                 </div>
                 <div class="p-1.5 bg-slate-950/95">
-                    <div class="text-[10px] text-slate-300 truncate font-medium" title="${item.name || ''}">${item.name || 'Foto'}</div>
-                    <div class="mt-1 flex gap-1">
-                        <button type="button" data-action="apply" class="flex-1 py-1 px-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-[9px] font-semibold transition">
-                            Pakai
-                        </button>
-                        <button type="button" data-action="bg" class="py-1 px-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[9px] font-semibold transition" title="Pasang sebagai Background elemen terpilih">
-                            BG
-                        </button>
+                    <div class="text-[10px] text-slate-300 truncate font-medium mb-1" title="${item.name || ''}">${item.name || 'Media'}</div>
+                    <div class="grid grid-cols-3 gap-1">
+                        <button type="button" data-action="foto" class="py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[9px] font-semibold transition" title="Ganti foto yang sedang dipilih">Foto</button>
+                        <button type="button" data-action="bg" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[9px] font-semibold transition" title="Pasang jadi Background bagian/kartu">BG</button>
+                        <button type="button" data-action="deco" class="py-1 rounded bg-fuchsia-700/80 hover:bg-fuchsia-600 text-white text-[9px] font-semibold transition" title="Tambahkan sebagai Dekorasi PNG melayang">✨Dekor</button>
                     </div>
                 </div>
             `;
 
-            card.querySelector('[data-action="apply"]').addEventListener('click', (e) => {
-                e.stopPropagation();
+            card.querySelector('[data-action="foto"]').addEventListener('click', () => {
                 const sel = editor.getSelected();
-                if (!sel) {
-                    showToast('Pilih foto atau bagian di layar terlebih dahulu', 'info');
+                const role = sel ? resolveElementRole(sel) : null;
+                if (!sel || (role !== 'image' && role !== 'decoration')) {
+                    showToast('Pilih elemen Foto atau Dekorasi di layar terlebih dahulu', 'info');
                     return;
                 }
-                applyImageToComponent(sel, item.src);
+                applyImageSource(sel, item.src);
             });
 
-            card.querySelector('[data-action="bg"]').addEventListener('click', (e) => {
-                e.stopPropagation();
-                const sel = editor.getSelected();
-                if (!sel) {
-                    showToast('Pilih bagian/kartu di layar terlebih dahulu', 'info');
+            card.querySelector('[data-action="bg"]').addEventListener('click', () => {
+                const containerTarget = findEnclosingContainer(editor.getSelected());
+                if (!containerTarget) {
+                    showToast('Pilih Bagian atau Kartu di layar terlebih dahulu', 'info');
                     return;
                 }
-                applyBackgroundImageToComponent(sel, item.src);
+                applyBackgroundImageToComponent(containerTarget, item.src);
             });
 
-            card.addEventListener('click', () => {
-                const sel = editor.getSelected();
-                if (!sel) {
-                    showToast('Pilih foto atau bagian di layar terlebih dahulu', 'info');
-                    return;
-                }
-                applyImageToComponent(sel, item.src);
+            card.querySelector('[data-action="deco"]').addEventListener('click', () => {
+                const containerTarget = findEnclosingContainer(editor.getSelected());
+                addDecorationToContainer(item.src, item.name || 'Dekorasi PNG', containerTarget);
             });
 
             grid.appendChild(card);
@@ -445,10 +532,10 @@ window.initWeddingEditor = function (config) {
     // BREADCRUMBS (TOP OF CANVAS)
     // ==========================================
     function renderBreadcrumbs(comp) {
-        const container = document.getElementById('breadcrumb-items');
-        if (!container) return;
+        const containerEl = document.getElementById('breadcrumb-items');
+        if (!containerEl) return;
         if (!comp || comp === editor.getWrapper()) {
-            container.innerHTML =
+            containerEl.innerHTML =
                 '<span class="italic text-slate-500 text-[11px]">Klik elemen di layar atau pilih dari panel Lapisan di kiri</span>';
             return;
         }
@@ -460,7 +547,7 @@ window.initWeddingEditor = function (config) {
             curr = curr.parent();
         }
 
-        container.innerHTML = '';
+        containerEl.innerHTML = '';
         trail.forEach((node, idx) => {
             const isLast = idx === trail.length - 1;
             const pill = document.createElement('button');
@@ -468,19 +555,19 @@ window.initWeddingEditor = function (config) {
             pill.className = 'breadcrumb-pill ' + (isLast ? 'active' : '');
             pill.textContent = getFriendlyName(node);
             pill.addEventListener('click', () => editor.select(node));
-            container.appendChild(pill);
+            containerEl.appendChild(pill);
 
             if (!isLast) {
                 const sep = document.createElement('span');
                 sep.className = 'text-slate-600 text-[10px]';
                 sep.textContent = '›';
-                container.appendChild(sep);
+                containerEl.appendChild(sep);
             }
         });
     }
 
     // ==========================================
-    // RIGHT INSPECTOR (100% CUSTOM FIGMA PANEL)
+    // ROLE-BASED RIGHT INSPECTOR (CONTEXTUAL FIGMA PANEL)
     // ==========================================
     function renderRightInspector(comp) {
         const emptyState = document.getElementById('inspector-empty');
@@ -496,134 +583,206 @@ window.initWeddingEditor = function (config) {
         emptyState.classList.add('hidden');
         activePanel.classList.remove('hidden');
 
-        const tag = (comp.get('tagName') || '').toLowerCase();
-        const isImage = comp.is('image') || tag === 'img';
-        const isLink = tag === 'a';
+        const role = resolveElementRole(comp);
+        const meta = ROLE_META[role] || ROLE_META.card;
         const el = comp.getEl();
         const win = editor.Canvas.getWindow();
         const cs = el && win ? win.getComputedStyle(el) : null;
         const styles = comp.getStyle() || {};
+        const attrs = comp.getAttributes() || {};
 
-        // 1. Header Name
+        // 1. Header Name + Role Badge + Action Buttons
         const nameEl = document.getElementById('insp-element-name');
-        if (nameEl) nameEl.textContent = getFriendlyName(comp);
+        const roleBadge = document.getElementById('insp-role-badge');
+        if (nameEl) nameEl.textContent = getFriendlyName(comp, role);
+        if (roleBadge) {
+            roleBadge.textContent = meta.badge;
+            roleBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${meta.badgeClass}`;
+        }
 
         const parentBtn = document.getElementById('insp-btn-parent');
+        const cloneBtn = document.getElementById('insp-btn-clone');
+        const deleteBtn = document.getElementById('insp-btn-delete');
+        const isRoot = role === 'root';
+        const hasParent = comp.parent() && comp.parent() !== editor.getWrapper();
         if (parentBtn) {
-            const hasParent = comp.parent() && comp.parent() !== editor.getWrapper();
             parentBtn.disabled = !hasParent;
             parentBtn.classList.toggle('opacity-40', !hasParent);
         }
+        if (cloneBtn) {
+            cloneBtn.disabled = isRoot;
+            cloneBtn.classList.toggle('opacity-40', isRoot);
+        }
+        if (deleteBtn) {
+            deleteBtn.disabled = isRoot;
+            deleteBtn.classList.toggle('opacity-40', isRoot);
+        }
 
-        // 2. Image Section
-        const secImage = document.getElementById('insp-sec-image');
-        if (secImage) {
-            secImage.classList.toggle('hidden', !isImage);
-            if (isImage) {
-                const src = comp.get('src') || comp.getAttributes()?.src || '';
-                const preview = document.getElementById('insp-img-preview');
-                const urlInput = document.getElementById('insp-img-url');
-                const fitSelect = document.getElementById('insp-img-fit');
-                const heightInput = document.getElementById('insp-img-height');
-                if (preview) preview.src = src;
-                if (urlInput) urlInput.value = src;
-                if (fitSelect) fitSelect.value = styles['object-fit'] || cs?.objectFit || 'cover';
-                if (heightInput) {
-                    const h = parseInt(styles['height'] || cs?.height || '160', 10);
-                    heightInput.value = Number.isNaN(h) ? '' : h;
-                }
+        // VISIBILITY MATRIX BERDASARKAN BUILDER RULES:
+        const showContainerTools = role === 'section' || role === 'card';
+        const showDecoration = role === 'decoration';
+        const showImage = role === 'image';
+        const showShape = role === 'shape';
+        const showLink = role === 'button';
+        const showTypography = role === 'text' || role === 'button'; // HANYA text & button! Induk (root/section/card) TIDAK boleh ubah font!
+        const showBackground = role === 'root' || role === 'section' || role === 'card' || role === 'button';
+        const showBgImageControls = role === 'section' || role === 'card';
+        const showSpacingBorder = role === 'section' || role === 'card' || role === 'button' || role === 'image' || role === 'text';
+
+        document.getElementById('insp-sec-container')?.classList.toggle('hidden', !showContainerTools);
+        document.getElementById('insp-sec-decoration')?.classList.toggle('hidden', !showDecoration);
+        document.getElementById('insp-sec-image')?.classList.toggle('hidden', !showImage);
+        document.getElementById('insp-sec-shape')?.classList.toggle('hidden', !showShape);
+        document.getElementById('insp-sec-link')?.classList.toggle('hidden', !showLink);
+        document.getElementById('insp-sec-typography')?.classList.toggle('hidden', !showTypography);
+        document.getElementById('insp-sec-background')?.classList.toggle('hidden', !showBackground);
+        document.getElementById('insp-bg-image-block')?.classList.toggle('hidden', !showBgImageControls);
+        document.getElementById('insp-sec-spacing')?.classList.toggle('hidden', !showSpacingBorder);
+
+        // Populate Decoration PNG Inspector
+        if (showDecoration) {
+            const src = comp.get('src') || attrs.src || '';
+            const preview = document.getElementById('insp-deco-preview');
+            if (preview) preview.src = src;
+
+            const posX = parseInt(attrs['data-pos-x'] ?? styles['left'] ?? '10', 10) || 0;
+            const posY = parseInt(attrs['data-pos-y'] ?? styles['top'] ?? '10', 10) || 0;
+            const widthPx = parseInt(styles['width'] || cs?.width || '120', 10) || 120;
+            const rotate = parseInt(attrs['data-rotate'] || '0', 10) || 0;
+            const opacityPct = Math.round((parseFloat(styles['opacity'] || cs?.opacity || '1') || 1) * 100);
+            const zIndex = parseInt(styles['z-index'] || cs?.zIndex || '25', 10) || 25;
+
+            const setVal = (id, v) => { const n = document.getElementById(id); if (n) n.value = v; };
+            const setTxt = (id, t) => { const n = document.getElementById(id); if (n) n.textContent = t; };
+
+            setVal('insp-deco-x', posX); setTxt('insp-deco-x-val', `${posX}%`);
+            setVal('insp-deco-y', posY); setTxt('insp-deco-y-val', `${posY}%`);
+            setVal('insp-deco-width', Math.min(420, Math.max(30, widthPx))); setTxt('insp-deco-width-val', `${widthPx}px`);
+            setVal('insp-deco-rotate', rotate); setTxt('insp-deco-rotate-val', `${rotate}°`);
+            setVal('insp-deco-opacity', opacityPct); setTxt('insp-deco-opacity-val', `${opacityPct}%`);
+
+            const btnBack = document.getElementById('insp-deco-z-back');
+            const btnFront = document.getElementById('insp-deco-z-front');
+            const isBehind = zIndex < 10;
+            btnBack?.classList.toggle('bg-fuchsia-600', isBehind);
+            btnBack?.classList.toggle('text-white', isBehind);
+            btnFront?.classList.toggle('bg-fuchsia-600', !isBehind);
+            btnFront?.classList.toggle('text-white', !isBehind);
+        }
+
+        // Populate Image Inspector
+        if (showImage) {
+            const src = comp.get('src') || attrs.src || '';
+            const preview = document.getElementById('insp-img-preview');
+            const urlInput = document.getElementById('insp-img-url');
+            const fitSelect = document.getElementById('insp-img-fit');
+            const heightInput = document.getElementById('insp-img-height');
+            if (preview) preview.src = src;
+            if (urlInput) urlInput.value = src;
+            if (fitSelect) fitSelect.value = styles['object-fit'] || cs?.objectFit || 'cover';
+            if (heightInput) {
+                const h = parseInt(styles['height'] || cs?.height || '160', 10);
+                heightInput.value = Number.isNaN(h) ? '' : h;
             }
         }
 
-        // 3. Link Section
-        const secLink = document.getElementById('insp-sec-link');
-        if (secLink) {
-            secLink.classList.toggle('hidden', !isLink);
-            if (isLink) {
-                const hrefInput = document.getElementById('insp-link-href');
-                if (hrefInput) hrefInput.value = comp.getAttributes()?.href || '';
-            }
+        // Populate Shape Inspector
+        if (showShape) {
+            const shapeHex = rgbToHex(styles['background-color'] || cs?.backgroundColor) || '#debc78';
+            const shapeW = styles['width'] || '80px';
+            const shapeH = parseInt(styles['height'] || cs?.height || '2', 10) || 2;
+            const shapeRad = parseInt(styles['border-radius'] || cs?.borderRadius || '0', 10) || 0;
+            const shapeOp = Math.round((parseFloat(styles['opacity'] || cs?.opacity || '1') || 1) * 100);
+
+            const sc = document.getElementById('insp-shape-color');
+            const shHex = document.getElementById('insp-shape-color-hex');
+            const sw = document.getElementById('insp-shape-width');
+            const sh = document.getElementById('insp-shape-height');
+            const sr = document.getElementById('insp-shape-radius');
+            const so = document.getElementById('insp-shape-opacity');
+            const soVal = document.getElementById('insp-shape-opacity-val');
+
+            if (sc) sc.value = shapeHex;
+            if (shHex) shHex.value = shapeHex;
+            if (sw) sw.value = shapeW;
+            if (sh) sh.value = shapeH;
+            if (sr) sr.value = Math.min(100, shapeRad);
+            if (so) so.value = shapeOp;
+            if (soVal) soVal.textContent = `${shapeOp}%`;
         }
 
-        // 4. Typography Section (Available for ALL non-image elements!)
-        const secText = document.getElementById('insp-sec-typography');
-        if (secText) {
-            secText.classList.toggle('hidden', isImage);
-            if (!isImage) {
-                // Match font family reliably
-                const fontSelect = document.getElementById('insp-font-family');
-                if (fontSelect) {
-                    const rawFont = (styles['font-family'] || cs?.fontFamily || '').toLowerCase();
-                    let matchedValue = '';
-                    for (const opt of fontSelect.options) {
-                        if (!opt.value) continue;
-                        const primaryName = opt.value.split(',')[0].replace(/['"]/g, '').trim().toLowerCase();
-                        if (rawFont.includes(primaryName)) {
-                            matchedValue = opt.value;
-                            break;
-                        }
+        // Populate Link Inspector
+        if (showLink) {
+            const hrefInput = document.getElementById('insp-link-href');
+            if (hrefInput) hrefInput.value = attrs.href || '';
+        }
+
+        // Populate Typography Inspector (ONLY text & button)
+        if (showTypography) {
+            const fontSelect = document.getElementById('insp-font-family');
+            if (fontSelect) {
+                const rawFont = (styles['font-family'] || cs?.fontFamily || '').toLowerCase();
+                let matched = '';
+                for (const opt of fontSelect.options) {
+                    if (!opt.value) continue;
+                    const primary = opt.value.split(',')[0].replace(/['"]/g, '').trim().toLowerCase();
+                    if (rawFont.includes(primary)) {
+                        matched = opt.value;
+                        break;
                     }
-                    fontSelect.value = matchedValue;
                 }
+                fontSelect.value = matched;
+            }
 
-                // Font Size
-                const sizeVal = parseInt(styles['font-size'] || cs?.fontSize || '16', 10) || 16;
-                const sizeSlider = document.getElementById('insp-font-size-slider');
-                const sizeNum = document.getElementById('insp-font-size-num');
-                if (sizeSlider) sizeSlider.value = Math.min(72, Math.max(10, sizeVal));
-                if (sizeNum) sizeNum.value = sizeVal;
+            const sizeVal = parseInt(styles['font-size'] || cs?.fontSize || '16', 10) || 16;
+            const sizeSlider = document.getElementById('insp-font-size-slider');
+            const sizeNum = document.getElementById('insp-font-size-num');
+            if (sizeSlider) sizeSlider.value = Math.min(72, Math.max(10, sizeVal));
+            if (sizeNum) sizeNum.value = sizeVal;
 
-                // Font Weight
-                const weightSelect = document.getElementById('insp-font-weight');
-                if (weightSelect) {
-                    const w = String(styles['font-weight'] || cs?.fontWeight || '400');
-                    weightSelect.value = ['300', '400', '500', '600', '700', '800'].includes(w) ? w : '400';
-                }
+            const weightSelect = document.getElementById('insp-font-weight');
+            if (weightSelect) {
+                const w = String(styles['font-weight'] || cs?.fontWeight || '400');
+                weightSelect.value = ['300', '400', '500', '600', '700', '800'].includes(w) ? w : '400';
+            }
 
-                // Line Height
-                const lhSelect = document.getElementById('insp-line-height');
-                if (lhSelect) {
-                    const lh = styles['line-height'] || '';
-                    lhSelect.value = ['1.1', '1.3', '1.5', '1.8', '2'].includes(lh) ? lh : '';
-                }
+            const lhSelect = document.getElementById('insp-line-height');
+            if (lhSelect) {
+                const lh = styles['line-height'] || '';
+                lhSelect.value = ['1.1', '1.3', '1.5', '1.8', '2'].includes(lh) ? lh : '';
+            }
 
-                // Text Color
-                const textHex = rgbToHex(styles['color'] || cs?.color) || '#ffffff';
-                const colorPicker = document.getElementById('insp-text-color');
-                const colorHex = document.getElementById('insp-text-color-hex');
-                if (colorPicker) colorPicker.value = textHex;
-                if (colorHex) colorHex.value = textHex;
+            const textHex = rgbToHex(styles['color'] || cs?.color) || '#ffffff';
+            const colorPicker = document.getElementById('insp-text-color');
+            const colorHex = document.getElementById('insp-text-color-hex');
+            if (colorPicker) colorPicker.value = textHex;
+            if (colorHex) colorHex.value = textHex;
 
-                // Text Align Buttons
-                const align = styles['text-align'] || cs?.textAlign || 'center';
-                document.querySelectorAll('[data-align-btn]').forEach((btn) => {
-                    const active = btn.getAttribute('data-align-btn') === align;
-                    btn.classList.toggle('bg-rose-600', active);
-                    btn.classList.toggle('text-white', active);
-                    btn.classList.toggle('text-slate-400', !active);
-                });
+            const align = styles['text-align'] || cs?.textAlign || 'center';
+            document.querySelectorAll('[data-align-btn]').forEach((btn) => {
+                const active = btn.getAttribute('data-align-btn') === align;
+                btn.classList.toggle('bg-rose-600', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('text-slate-400', !active);
+            });
 
-                // Italic button
-                const isItalic = (styles['font-style'] || cs?.fontStyle) === 'italic';
-                const italicBtn = document.getElementById('insp-btn-italic');
-                if (italicBtn) {
-                    italicBtn.classList.toggle('bg-rose-600', isItalic);
-                    italicBtn.classList.toggle('text-white', isItalic);
-                }
+            const isItalic = (styles['font-style'] || cs?.fontStyle) === 'italic';
+            const italicBtn = document.getElementById('insp-btn-italic');
+            if (italicBtn) {
+                italicBtn.classList.toggle('bg-rose-600', isItalic);
+                italicBtn.classList.toggle('text-white', isItalic);
             }
         }
 
-        // 5. Background Section (Non-image elements)
-        const secBg = document.getElementById('insp-sec-background');
-        if (secBg) {
-            secBg.classList.toggle('hidden', isImage);
-            if (!isImage) {
-                const bgHex = rgbToHex(styles['background-color'] || cs?.backgroundColor);
-                const bgPicker = document.getElementById('insp-bg-color');
-                const bgHexInput = document.getElementById('insp-bg-color-hex');
-                if (bgPicker) bgPicker.value = bgHex || '#0b1329';
-                if (bgHexInput) bgHexInput.value = bgHex || 'transparan';
+        // Populate Background Inspector
+        if (showBackground) {
+            const bgHex = rgbToHex(styles['background-color'] || cs?.backgroundColor);
+            const bgPicker = document.getElementById('insp-bg-color');
+            const bgHexInput = document.getElementById('insp-bg-color-hex');
+            if (bgPicker) bgPicker.value = bgHex || '#0b1329';
+            if (bgHexInput) bgHexInput.value = bgHex || 'transparan';
 
+            if (showBgImageControls) {
                 const bgUrl = extractBgImageUrl(comp, cs);
                 const bgImgBox = document.getElementById('insp-bg-img-active');
                 const bgImgThumb = document.getElementById('insp-bg-img-thumb');
@@ -633,62 +792,55 @@ window.initWeddingEditor = function (config) {
                 if (bgImgBox) bgImgBox.classList.toggle('hidden', !bgUrl);
                 if (bgImgThumb && bgUrl) bgImgThumb.src = bgUrl;
 
-                const op = extractOverlayOpacity(comp, cs);
-                const pct = Math.round(op * 100);
+                const pct = Math.round(extractOverlayOpacity(comp, cs) * 100);
                 if (overlaySlider) overlaySlider.value = pct;
                 if (overlayValLabel) overlayValLabel.textContent = `${pct}%`;
             }
         }
 
-        // 6. Spacing & Border Section
-        const padY = parseInt(styles['padding-top'] || cs?.paddingTop || '0', 10) || 0;
-        const padX = parseInt(styles['padding-left'] || cs?.paddingLeft || '0', 10) || 0;
-        const radius = parseInt(styles['border-radius'] || cs?.borderRadius || '0', 10) || 0;
-        const borderW = parseInt(styles['border-width'] || cs?.borderTopWidth || '0', 10) || 0;
-        const borderHex = rgbToHex(styles['border-color'] || cs?.borderTopColor) || '#c59b43';
+        // Populate Spacing & Border Inspector
+        if (showSpacingBorder) {
+            const padY = parseInt(styles['padding-top'] || cs?.paddingTop || '0', 10) || 0;
+            const padX = parseInt(styles['padding-left'] || cs?.paddingLeft || '0', 10) || 0;
+            const radius = parseInt(styles['border-radius'] || cs?.borderRadius || '0', 10) || 0;
+            const borderW = parseInt(styles['border-width'] || cs?.borderTopWidth || '0', 10) || 0;
+            const borderHex = rgbToHex(styles['border-color'] || cs?.borderTopColor) || '#c59b43';
 
-        const padYEl = document.getElementById('insp-pad-y');
-        const padYVal = document.getElementById('insp-pad-y-val');
-        const padXEl = document.getElementById('insp-pad-x');
-        const padXVal = document.getElementById('insp-pad-x-val');
-        const radEl = document.getElementById('insp-radius');
-        const radVal = document.getElementById('insp-radius-val');
-        const bwEl = document.getElementById('insp-border-w');
-        const bcEl = document.getElementById('insp-border-color');
+            const setVal = (id, v) => { const n = document.getElementById(id); if (n) n.value = v; };
+            const setTxt = (id, t) => { const n = document.getElementById(id); if (n) n.textContent = t; };
 
-        if (padYEl) padYEl.value = Math.min(120, Math.max(0, padY));
-        if (padYVal) padYVal.textContent = `${padY}px`;
-        if (padXEl) padXEl.value = Math.min(80, Math.max(0, padX));
-        if (padXVal) padXVal.textContent = `${padX}px`;
-        if (radEl) radEl.value = Math.min(100, Math.max(0, radius));
-        if (radVal) radVal.textContent = radius >= 999 ? 'Bulat' : `${radius}px`;
-        if (bwEl) bwEl.value = Math.min(8, Math.max(0, borderW));
-        if (bcEl) bcEl.value = borderHex;
+            setVal('insp-pad-y', Math.min(120, Math.max(0, padY))); setTxt('insp-pad-y-val', `${padY}px`);
+            setVal('insp-pad-x', Math.min(80, Math.max(0, padX))); setTxt('insp-pad-x-val', `${padX}px`);
+            setVal('insp-radius', Math.min(100, Math.max(0, radius))); setTxt('insp-radius-val', radius >= 999 ? 'Bulat' : `${radius}px`);
+            setVal('insp-border-w', Math.min(8, Math.max(0, borderW)));
+            setVal('insp-border-color', borderHex);
+        }
     }
 
     // ==========================================
-    // SELECTION & CANVAS EVENTS
+    // CANVAS SELECTION & EVENTS
     // ==========================================
     editor.on('component:selected', (comp) => {
         renderBreadcrumbs(comp);
         renderRightInspector(comp);
 
-        // Smoothly scroll selected component into view (when selected from Left Layers!)
         const el = comp?.getEl();
         if (el && typeof el.scrollIntoView === 'function') {
             el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
-        // Clean custom floating toolbar (clone array so prototype is never mutated!)
-        const isImg = comp && (comp.is('image') || (comp.get('tagName') || '').toLowerCase() === 'img');
-        if (isImg) {
-            const baseToolbar = [
-                { id: 'custom-img-pick', label: '🖼️ Ganti Foto', command: () => openMediaPickerForImage(comp) },
+        const role = resolveElementRole(comp);
+        if (role === 'image' || role === 'decoration') {
+            comp.set('toolbar', [
+                {
+                    id: 'custom-img-pick',
+                    label: role === 'decoration' ? '✨ Ganti PNG' : '🖼️ Ganti Foto',
+                    command: () => openMediaPicker('image', comp),
+                },
                 { command: 'tlb-move', label: '✥' },
                 { command: 'tlb-clone', label: '📋' },
                 { command: 'tlb-delete', label: '🗑️' },
-            ];
-            comp.set('toolbar', baseToolbar);
+            ]);
         }
     });
 
@@ -699,20 +851,20 @@ window.initWeddingEditor = function (config) {
         }
     });
 
-    // Override default image double-click so it uses our reliable 0.23.9 select() callback
     editor.on('component:dblclick', (comp) => {
-        if (comp && (comp.is('image') || (comp.get('tagName') || '').toLowerCase() === 'img')) {
-            openMediaPickerForImage(comp);
+        if (!comp) return;
+        const role = resolveElementRole(comp);
+        if (role === 'image' || role === 'decoration') {
+            openMediaPicker('image', comp);
         }
     });
 
-    // Clicking a block appends it directly if user prefers clicking instead of dragging
     editor.on('component:add', (comp) => {
-        syncFriendlyNames(comp);
+        enforceElementRules(comp);
     });
 
     // ==========================================
-    // BIND RIGHT INSPECTOR & LEFT PANEL CONTROLS
+    // BIND ALL INSPECTOR EVENTS
     // ==========================================
     function bindInspectorEvents() {
         const on = (id, event, fn) => {
@@ -729,23 +881,20 @@ window.initWeddingEditor = function (config) {
         });
         on('insp-btn-clone', 'click', () => {
             const sel = editor.getSelected();
-            if (!sel || sel === editor.getWrapper()) return;
+            if (!sel || resolveElementRole(sel) === 'root') return;
             const cloned = sel.clone();
             const parent = sel.parent();
             if (parent) {
                 const idx = parent.components().indexOf(sel);
                 parent.components().add(cloned, { at: idx + 1 });
+                enforceElementRules(cloned);
                 editor.select(cloned);
                 showToast('📋 Elemen diduplikasi');
             }
         });
         on('insp-btn-delete', 'click', () => {
             const sel = editor.getSelected();
-            if (!sel || sel === editor.getWrapper()) return;
-            if (sel.getId() === 'wedding-invitation') {
-                showToast('⚠️ Halaman utama tidak bisa dihapus', 'error');
-                return;
-            }
+            if (!sel || resolveElementRole(sel) === 'root') return;
             const parent = sel.parent();
             sel.remove();
             if (parent && parent !== editor.getWrapper()) editor.select(parent);
@@ -756,29 +905,121 @@ window.initWeddingEditor = function (config) {
             showToast('🗑️ Elemen dihapus');
         });
 
+        // Container Tools (Add PNG Decoration to Section / Card)
+        on('insp-btn-add-deco-gallery', 'click', () => {
+            openMediaPicker('decoration-new', findEnclosingContainer(editor.getSelected()));
+        });
+        on('insp-upload-deco-new-input', 'change', (e) => {
+            const containerTarget = findEnclosingContainer(editor.getSelected());
+            uploadFilesToServer(e.target.files, (asset) => {
+                if (asset?.src) addDecorationToContainer(asset.src, asset.name || 'Dekorasi PNG', containerTarget);
+            });
+            e.target.value = '';
+        });
+
+        // Decoration PNG Controls (Position 9-point, X/Y, Width, Rotate, Flip, Opacity, Z-Index)
+        on('insp-deco-btn-pick', 'click', () => openMediaPicker('image'));
+        on('insp-deco-upload-input', 'change', (e) => {
+            const sel = editor.getSelected();
+            uploadFilesToServer(e.target.files, (asset) => {
+                if (sel && asset?.src) applyImageSource(sel, asset.src);
+            });
+            e.target.value = '';
+        });
+
+        document.querySelectorAll('[data-deco-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sel = editor.getSelected();
+                if (!sel) return;
+                const [x, y] = btn.getAttribute('data-deco-preset').split(',').map((v) => parseInt(v, 10));
+                setDecorationPosition(sel, x, y);
+                renderRightInspector(sel);
+            });
+        });
+
+        on('insp-deco-x', 'input', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            const x = parseInt(e.target.value, 10) || 0;
+            const y = parseInt(document.getElementById('insp-deco-y')?.value || '0', 10) || 0;
+            const lbl = document.getElementById('insp-deco-x-val');
+            if (lbl) lbl.textContent = `${x}%`;
+            setDecorationPosition(sel, x, y);
+        });
+        on('insp-deco-y', 'input', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            const x = parseInt(document.getElementById('insp-deco-x')?.value || '0', 10) || 0;
+            const y = parseInt(e.target.value, 10) || 0;
+            const lbl = document.getElementById('insp-deco-y-val');
+            if (lbl) lbl.textContent = `${y}%`;
+            setDecorationPosition(sel, x, y);
+        });
+        on('insp-deco-width', 'input', (e) => {
+            const sel = editor.getSelected();
+            const w = parseInt(e.target.value, 10) || 120;
+            const lbl = document.getElementById('insp-deco-width-val');
+            if (lbl) lbl.textContent = `${w}px`;
+            applyStyle(sel, { width: `${w}px`, height: 'auto' });
+        });
+        on('insp-deco-rotate', 'input', (e) => {
+            const sel = editor.getSelected();
+            const deg = parseInt(e.target.value, 10) || 0;
+            const lbl = document.getElementById('insp-deco-rotate-val');
+            if (lbl) lbl.textContent = `${deg}°`;
+            updateDecorationTransform(sel, { rotate: deg });
+        });
+        on('insp-deco-flip-x', 'click', () => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            const cur = parseInt(sel.getAttributes()?.['data-flip-x'] || '0', 10);
+            updateDecorationTransform(sel, { flipX: cur ? 0 : 1 });
+        });
+        on('insp-deco-flip-y', 'click', () => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            const cur = parseInt(sel.getAttributes()?.['data-flip-y'] || '0', 10);
+            updateDecorationTransform(sel, { flipY: cur ? 0 : 1 });
+        });
+        on('insp-deco-opacity', 'input', (e) => {
+            const sel = editor.getSelected();
+            const pct = parseInt(e.target.value, 10) || 100;
+            const lbl = document.getElementById('insp-deco-opacity-val');
+            if (lbl) lbl.textContent = `${pct}%`;
+            applyStyle(sel, { opacity: String((pct / 100).toFixed(2)) });
+        });
+        on('insp-deco-z-back', 'click', () => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            applyStyle(sel, { 'z-index': '1' });
+            renderRightInspector(sel);
+            showToast('⬇️ Dekorasi dipindah ke belakang teks');
+        });
+        on('insp-deco-z-front', 'click', () => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            applyStyle(sel, { 'z-index': '25' });
+            renderRightInspector(sel);
+            showToast('⬆️ Dekorasi dipindah ke depan teks');
+        });
+
         // Image controls
-        on('insp-btn-pick-img', 'click', () => openMediaPickerForImage());
+        on('insp-btn-pick-img', 'click', () => openMediaPicker('image'));
         on('insp-upload-img-input', 'change', (e) => {
             const sel = editor.getSelected();
             uploadFilesToServer(e.target.files, (asset) => {
-                if (sel && asset?.src) applyImageToComponent(sel, asset.src);
+                if (sel && asset?.src) applyImageSource(sel, asset.src);
             });
             e.target.value = '';
         });
         on('insp-img-url', 'change', (e) => {
             const sel = editor.getSelected();
-            if (sel && e.target.value.trim()) {
-                applyImageToComponent(sel, e.target.value.trim());
-            }
+            if (sel && e.target.value.trim()) applyImageSource(sel, e.target.value.trim());
         });
-        on('insp-img-fit', 'change', (e) => {
-            applyStyle(editor.getSelected(), { 'object-fit': e.target.value });
-        });
+        on('insp-img-fit', 'change', (e) => applyStyle(editor.getSelected(), { 'object-fit': e.target.value }));
         on('insp-img-height', 'input', (e) => {
             const v = parseInt(e.target.value, 10);
-            if (!Number.isNaN(v) && v > 0) {
-                applyStyle(editor.getSelected(), { height: `${v}px` });
-            }
+            if (!Number.isNaN(v) && v > 0) applyStyle(editor.getSelected(), { height: `${v}px` });
         });
         on('insp-btn-img-circle', 'click', () => {
             const sel = editor.getSelected();
@@ -793,6 +1034,38 @@ window.initWeddingEditor = function (config) {
             renderRightInspector(sel);
         });
 
+        // Shape controls
+        on('insp-shape-color', 'input', (e) => {
+            applyStyle(editor.getSelected(), { 'background-color': e.target.value }, ['background']);
+            const h = document.getElementById('insp-shape-color-hex');
+            if (h) h.value = e.target.value;
+        });
+        on('insp-shape-color-hex', 'change', (e) => {
+            const v = e.target.value.trim();
+            if (!/^#[0-9a-f]{3,6}$/i.test(v)) return;
+            applyStyle(editor.getSelected(), { 'background-color': v }, ['background']);
+            const p = document.getElementById('insp-shape-color');
+            if (p) p.value = rgbToHex(v) || v;
+        });
+        on('insp-shape-width', 'change', (e) => {
+            const v = e.target.value.trim();
+            if (v) applyStyle(editor.getSelected(), { width: /^\d+$/.test(v) ? `${v}px` : v });
+        });
+        on('insp-shape-height', 'input', (e) => {
+            const v = parseInt(e.target.value, 10);
+            if (!Number.isNaN(v) && v > 0) applyStyle(editor.getSelected(), { height: `${v}px` });
+        });
+        on('insp-shape-radius', 'input', (e) => {
+            const v = parseInt(e.target.value, 10) || 0;
+            applyStyle(editor.getSelected(), { 'border-radius': `${v}px` });
+        });
+        on('insp-shape-opacity', 'input', (e) => {
+            const pct = parseInt(e.target.value, 10) || 100;
+            const lbl = document.getElementById('insp-shape-opacity-val');
+            if (lbl) lbl.textContent = `${pct}%`;
+            applyStyle(editor.getSelected(), { opacity: String((pct / 100).toFixed(2)) });
+        });
+
         // Link controls
         on('insp-link-href', 'change', (e) => {
             const sel = editor.getSelected();
@@ -803,12 +1076,7 @@ window.initWeddingEditor = function (config) {
         });
 
         // Typography controls
-        on('insp-font-family', 'change', (e) => {
-            const sel = editor.getSelected();
-            if (!sel) return;
-            applyStyle(sel, { 'font-family': e.target.value || null });
-        });
-
+        on('insp-font-family', 'change', (e) => applyStyle(editor.getSelected(), { 'font-family': e.target.value || null }));
         const updateFontSize = (val) => {
             const sel = editor.getSelected();
             const px = parseInt(val, 10);
@@ -821,39 +1089,28 @@ window.initWeddingEditor = function (config) {
         };
         on('insp-font-size-slider', 'input', (e) => updateFontSize(e.target.value));
         on('insp-font-size-num', 'input', (e) => updateFontSize(e.target.value));
-
-        on('insp-font-weight', 'change', (e) => {
-            applyStyle(editor.getSelected(), { 'font-weight': e.target.value });
-        });
-        on('insp-line-height', 'change', (e) => {
-            applyStyle(editor.getSelected(), { 'line-height': e.target.value || null });
-        });
+        on('insp-font-weight', 'change', (e) => applyStyle(editor.getSelected(), { 'font-weight': e.target.value }));
+        on('insp-line-height', 'change', (e) => applyStyle(editor.getSelected(), { 'line-height': e.target.value || null }));
         on('insp-text-color', 'input', (e) => {
-            const sel = editor.getSelected();
-            if (!sel) return;
-            applyStyle(sel, { color: e.target.value });
-            const hexInput = document.getElementById('insp-text-color-hex');
-            if (hexInput) hexInput.value = e.target.value;
+            applyStyle(editor.getSelected(), { color: e.target.value });
+            const h = document.getElementById('insp-text-color-hex');
+            if (h) h.value = e.target.value;
         });
         on('insp-text-color-hex', 'change', (e) => {
-            const sel = editor.getSelected();
             const val = e.target.value.trim();
-            if (!sel || !/^#[0-9a-f]{3,6}$/i.test(val)) return;
-            applyStyle(sel, { color: val });
-            const picker = document.getElementById('insp-text-color');
-            if (picker) picker.value = rgbToHex(val) || val;
+            if (!/^#[0-9a-f]{3,6}$/i.test(val)) return;
+            applyStyle(editor.getSelected(), { color: val });
+            const p = document.getElementById('insp-text-color');
+            if (p) p.value = rgbToHex(val) || val;
         });
-
         document.querySelectorAll('[data-align-btn]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const sel = editor.getSelected();
                 if (!sel) return;
-                const align = btn.getAttribute('data-align-btn');
-                applyStyle(sel, { 'text-align': align });
+                applyStyle(sel, { 'text-align': btn.getAttribute('data-align-btn') });
                 renderRightInspector(sel);
             });
         });
-
         on('insp-btn-italic', 'click', () => {
             const sel = editor.getSelected();
             if (!sel) return;
@@ -866,11 +1123,9 @@ window.initWeddingEditor = function (config) {
 
         // Background controls
         on('insp-bg-color', 'input', (e) => {
-            const sel = editor.getSelected();
-            if (!sel) return;
-            applyStyle(sel, { 'background-color': e.target.value }, ['background']);
-            const hexInput = document.getElementById('insp-bg-color-hex');
-            if (hexInput) hexInput.value = e.target.value;
+            applyStyle(editor.getSelected(), { 'background-color': e.target.value }, ['background']);
+            const h = document.getElementById('insp-bg-color-hex');
+            if (h) h.value = e.target.value;
         });
         on('insp-bg-color-hex', 'change', (e) => {
             const sel = editor.getSelected();
@@ -882,8 +1137,8 @@ window.initWeddingEditor = function (config) {
             }
             if (!/^#[0-9a-f]{3,6}$/i.test(val)) return;
             applyStyle(sel, { 'background-color': val }, ['background']);
-            const picker = document.getElementById('insp-bg-color');
-            if (picker) picker.value = rgbToHex(val) || val;
+            const p = document.getElementById('insp-bg-color');
+            if (p) p.value = rgbToHex(val) || val;
         });
         on('insp-btn-bg-transparent', 'click', () => {
             const sel = editor.getSelected();
@@ -891,7 +1146,7 @@ window.initWeddingEditor = function (config) {
             applyStyle(sel, { 'background-color': 'transparent' }, ['background']);
             renderRightInspector(sel);
         });
-        on('insp-btn-pick-bg', 'click', () => openMediaPickerForBackground());
+        on('insp-btn-pick-bg', 'click', () => openMediaPicker('background'));
         on('insp-upload-bg-input', 'change', (e) => {
             const sel = editor.getSelected();
             uploadFilesToServer(e.target.files, (asset) => {
@@ -937,40 +1192,32 @@ window.initWeddingEditor = function (config) {
 
         // Spacing & Border controls
         on('insp-pad-y', 'input', (e) => {
-            const sel = editor.getSelected();
             const v = parseInt(e.target.value, 10) || 0;
             const lbl = document.getElementById('insp-pad-y-val');
             if (lbl) lbl.textContent = `${v}px`;
-            applyStyle(sel, { 'padding-top': `${v}px`, 'padding-bottom': `${v}px` }, ['padding']);
+            applyStyle(editor.getSelected(), { 'padding-top': `${v}px`, 'padding-bottom': `${v}px` }, ['padding']);
         });
         on('insp-pad-x', 'input', (e) => {
-            const sel = editor.getSelected();
             const v = parseInt(e.target.value, 10) || 0;
             const lbl = document.getElementById('insp-pad-x-val');
             if (lbl) lbl.textContent = `${v}px`;
-            applyStyle(sel, { 'padding-left': `${v}px`, 'padding-right': `${v}px` }, ['padding']);
+            applyStyle(editor.getSelected(), { 'padding-left': `${v}px`, 'padding-right': `${v}px` }, ['padding']);
         });
         on('insp-radius', 'input', (e) => {
-            const sel = editor.getSelected();
             const v = parseInt(e.target.value, 10) || 0;
             const lbl = document.getElementById('insp-radius-val');
             if (lbl) lbl.textContent = `${v}px`;
-            applyStyle(sel, { 'border-radius': `${v}px` });
+            applyStyle(editor.getSelected(), { 'border-radius': `${v}px` });
         });
         on('insp-border-w', 'input', (e) => {
-            const sel = editor.getSelected();
             const w = parseInt(e.target.value, 10) || 0;
             const color = document.getElementById('insp-border-color')?.value || '#c59b43';
-            if (w === 0) {
-                applyStyle(sel, { 'border-width': '0px', 'border-style': 'none' }, ['border']);
-            } else {
-                applyStyle(sel, { 'border-width': `${w}px`, 'border-style': 'solid', 'border-color': color }, ['border']);
-            }
+            if (w === 0) applyStyle(editor.getSelected(), { 'border-width': '0px', 'border-style': 'none' }, ['border']);
+            else applyStyle(editor.getSelected(), { 'border-width': `${w}px`, 'border-style': 'solid', 'border-color': color }, ['border']);
         });
         on('insp-border-color', 'input', (e) => {
-            const sel = editor.getSelected();
             const w = parseInt(document.getElementById('insp-border-w')?.value || '1', 10) || 1;
-            applyStyle(sel, { 'border-width': `${w}px`, 'border-style': 'solid', 'border-color': e.target.value }, ['border']);
+            applyStyle(editor.getSelected(), { 'border-width': `${w}px`, 'border-style': 'solid', 'border-color': e.target.value }, ['border']);
         });
 
         // Left Gallery Direct Upload
@@ -981,39 +1228,69 @@ window.initWeddingEditor = function (config) {
     }
 
     // ==========================================
-    // REGISTER CLEAN WEDDING BLOCKS (NO SHORTHAND BUGS!)
+    // SYNCHRONIZED BLOCKS FOLLOWING BUILDER RULES
     // ==========================================
     const bm = editor.BlockManager;
 
-    bm.add('section-cover', {
-        label: '<div class="text-xl mb-1">👰</div><div>Sampul Pembuka</div>',
-        category: 'Bagian Utama',
-        content: `
-            <section data-gjs-custom-name="👰 Sampul Pembuka" data-bg-url="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=80" data-overlay-opacity="0.75" style="min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background-color: #060a17; background-image: linear-gradient(rgba(6, 10, 23, 0.75), rgba(6, 10, 23, 0.88)), url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; background-repeat: no-repeat; padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px;">
-                <p data-gjs-custom-name="📝 Subjudul Sampul" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: #debc78; margin-top: 0px; margin-bottom: 10px;">The Wedding Celebration Of</p>
-                <h1 data-gjs-custom-name="🔤 Nama Pengantin" style="font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 700; color: #ffffff; margin-top: 0px; margin-bottom: 10px;">Dimas &amp; Anisa</h1>
-                <p data-gjs-custom-name="📝 Tanggal & Kota" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; color: #cbd5e1; margin-top: 0px; margin-bottom: 24px;">Minggu, 15 Desember 2026 &bull; Surabaya</p>
-                <a data-gjs-custom-name="🔘 Tombol Buka Undangan" href="#mempelai" style="display: inline-block; padding-top: 12px; padding-bottom: 12px; padding-left: 32px; padding-right: 32px; border-radius: 9999px; background-color: #c59b43; color: #060a17; font-weight: 700; font-size: 13px; text-decoration: none;">💌 Buka Undangan</a>
-            </section>
-        `,
+    // 1. Dekorasi PNG & Shape
+    bm.add('deco-corner-ornament', {
+        label: '<div class="text-xl mb-1">✨</div><div>Ornamen Sudut</div>',
+        category: 'Dekorasi PNG & Shape',
+        content: `<img data-el-type="decoration" data-gjs-custom-name="✨ Ornamen Sudut" data-pos-x="0" data-pos-y="0" data-rotate="0" data-flip-x="0" data-flip-y="0" src="${DEFAULT_ORNAMENT_SVG}" alt="Ornamen" style="position: absolute; left: 0%; top: 0%; width: 120px; height: auto; opacity: 0.85; z-index: 25; transform: rotate(0deg) scaleX(1) scaleY(1);">`,
     });
 
-    bm.add('section-couple', {
-        label: '<div class="text-xl mb-1">💑</div><div>Profil Pengantin</div>',
-        category: 'Bagian Utama',
+    bm.add('shape-divider', {
+        label: '<div class="text-xl mb-1">➖</div><div>Garis Emas</div>',
+        category: 'Dekorasi PNG & Shape',
+        content: `<div data-el-type="shape" data-gjs-custom-name="🔷 Garis Pemisah" style="width: 100px; height: 2px; background-color: #debc78; border-radius: 9999px; opacity: 0.85; margin-left: auto; margin-right: auto; margin-top: 12px; margin-bottom: 12px;"></div>`,
+    });
+
+    bm.add('shape-box', {
+        label: '<div class="text-xl mb-1">🔷</div><div>Kotak Aksen</div>',
+        category: 'Dekorasi PNG & Shape',
+        content: `<div data-el-type="shape" data-gjs-custom-name="🔷 Kotak Aksen" style="width: 120px; height: 12px; background-color: #c59b43; border-radius: 6px; opacity: 0.9; margin-left: auto; margin-right: auto; margin-top: 10px; margin-bottom: 10px;"></div>`,
+    });
+
+    bm.add('shape-circle', {
+        label: '<div class="text-xl mb-1">⚪</div><div>Lingkaran</div>',
+        category: 'Dekorasi PNG & Shape',
+        content: `<div data-el-type="shape" data-gjs-custom-name="🔷 Lingkaran Aksen" style="width: 48px; height: 48px; background-color: #c59b43; border-radius: 9999px; opacity: 0.35; margin-left: auto; margin-right: auto; margin-top: 10px; margin-bottom: 10px;"></div>`,
+    });
+
+    // 2. Elemen Konten (Text, Foto, Tombol, Kartu)
+    bm.add('basic-heading', {
+        label: '<div class="text-xl mb-1">🔤</div><div>Judul Teks</div>',
+        category: 'Elemen Konten',
+        content: `<h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Baru" style="font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #ffffff; text-align: center; padding-top: 8px; padding-bottom: 8px;">Judul Bagian Baru</h2>`,
+    });
+
+    bm.add('basic-text', {
+        label: '<div class="text-xl mb-1">✍️</div><div>Paragraf</div>',
+        category: 'Elemen Konten',
+        content: `<p data-el-type="text" data-gjs-custom-name="📝 Paragraf Baru" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; color: #cbd5e1; line-height: 1.6; text-align: center; padding-top: 8px; padding-bottom: 8px;">Klik dua kali untuk menulis teks atau doa Anda di sini.</p>`,
+    });
+
+    bm.add('basic-image', {
+        label: '<div class="text-xl mb-1">🖼️</div><div>Foto Konten</div>',
+        category: 'Elemen Konten',
+        content: `<img data-el-type="image" data-gjs-custom-name="🖼️ Foto Baru" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Foto" style="width: 100%; height: 220px; object-fit: cover; border-radius: 16px; display: block;">`,
+    });
+
+    bm.add('basic-button', {
+        label: '<div class="text-xl mb-1">🔘</div><div>Tombol Link</div>',
+        category: 'Elemen Konten',
+        content: `<a data-el-type="button" data-gjs-custom-name="🔘 Tombol Baru" href="https://maps.google.com" target="_blank" style="display: inline-block; padding-top: 12px; padding-bottom: 12px; padding-left: 28px; padding-right: 28px; border-radius: 9999px; background-color: #c59b43; color: #060a17; font-weight: 700; font-size: 13px; text-decoration: none;">Klik Di Sini</a>`,
+    });
+
+    // 3. Bagian Lengkap (Section)
+    bm.add('section-blank', {
+        label: '<div class="text-xl mb-1">📦</div><div>Bagian Baru</div>',
+        category: 'Bagian (Section)',
         content: `
-            <section data-gjs-custom-name="💑 Profil Pengantin" style="padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px; background-color: #060a17; text-align: center;">
-                <p data-gjs-custom-name="📝 Label Mempelai" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Mempelai Yang Berbahagia</p>
-                <h2 data-gjs-custom-name="🔤 Judul Mempelai" style="font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #ffffff; margin-bottom: 28px;">Dua Hati Menjadi Satu</h2>
-                <div data-gjs-custom-name="🤵 Kartu Mempelai Pria" style="background-color: #0b1329; border-width: 1px; border-style: solid; border-color: #3d3118; border-radius: 20px; padding-top: 28px; padding-bottom: 28px; padding-left: 20px; padding-right: 20px; margin-bottom: 20px;">
-                    <img data-gjs-custom-name="🖼️ Foto Pria" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Pria" style="width: 130px; height: 130px; border-radius: 9999px; object-fit: cover; margin-left: auto; margin-right: auto; margin-bottom: 14px; border-width: 3px; border-style: solid; border-color: #debc78; display: block;">
-                    <h3 data-gjs-custom-name="🔤 Nama Pria" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 4px;">Dimas Prasetyo, S.T.</h3>
-                    <p data-gjs-custom-name="📝 Orang Tua Pria" style="font-size: 13px; color: #cbd5e1; margin: 0px;">Putra dari Bpk. Bambang &amp; Ibu Sri Utami</p>
-                </div>
-                <div data-gjs-custom-name="👰 Kartu Mempelai Wanita" style="background-color: #0b1329; border-width: 1px; border-style: solid; border-color: #3d3118; border-radius: 20px; padding-top: 28px; padding-bottom: 28px; padding-left: 20px; padding-right: 20px;">
-                    <img data-gjs-custom-name="🖼️ Foto Wanita" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Wanita" style="width: 130px; height: 130px; border-radius: 9999px; object-fit: cover; margin-left: auto; margin-right: auto; margin-bottom: 14px; border-width: 3px; border-style: solid; border-color: #debc78; display: block;">
-                    <h3 data-gjs-custom-name="🔤 Nama Wanita" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 4px;">dr. Anisa Rahmawati</h3>
-                    <p data-gjs-custom-name="📝 Orang Tua Wanita" style="font-size: 13px; color: #cbd5e1; margin: 0px;">Putri dari Bpk. Suryono &amp; Ibu Fatimah</p>
+            <section data-el-type="section" data-gjs-custom-name="📦 Bagian Baru" style="position: relative; overflow: hidden; padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Konten Bagian" style="position: relative; z-index: 10; max-width: 600px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Bagian" style="font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #ffffff; margin-bottom: 12px;">Judul Bagian</h2>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Keterangan" style="font-size: 13px; color: #cbd5e1; line-height: 1.6;">Klik dua kali untuk mengubah isi bagian ini, atau tambahkan dekorasi PNG.</p>
                 </div>
             </section>
         `,
@@ -1021,29 +1298,17 @@ window.initWeddingEditor = function (config) {
 
     bm.add('section-events', {
         label: '<div class="text-xl mb-1">📅</div><div>Jadwal Acara</div>',
-        category: 'Bagian Utama',
+        category: 'Bagian (Section)',
         content: `
-            <section data-gjs-custom-name="📅 Bagian Jadwal Acara" style="padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
-                <h2 data-gjs-custom-name="🔤 Judul Jadwal" style="font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #ffffff; margin-bottom: 24px;">Waktu &amp; Tempat</h2>
-                <div data-gjs-custom-name="💍 Kartu Akad Nikah" style="background-color: #060a17; border-width: 1px; border-style: solid; border-color: #3d3118; border-radius: 20px; padding-top: 26px; padding-bottom: 26px; padding-left: 20px; padding-right: 20px; margin-bottom: 16px;">
-                    <h3 data-gjs-custom-name="🔤 Nama Acara" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #debc78; margin-bottom: 6px;">Akad Nikah</h3>
-                    <p data-gjs-custom-name="📝 Waktu Acara" style="font-size: 13px; color: #ffffff; font-weight: 600; margin-bottom: 8px;">Minggu, 15 Desember 2026 &bull; 08.00 WIB</p>
-                    <p data-gjs-custom-name="📝 Lokasi Acara" style="font-size: 13px; color: #cbd5e1; margin-bottom: 16px;">Masjid Nasional Al-Akbar Surabaya</p>
-                    <a data-gjs-custom-name="🔘 Tombol Maps" href="https://maps.google.com" target="_blank" style="display: inline-block; padding-top: 10px; padding-bottom: 10px; padding-left: 24px; padding-right: 24px; border-radius: 10px; background-color: #c59b43; color: #060a17; font-weight: 700; font-size: 12px; text-decoration: none;">📍 Buka Google Maps</a>
-                </div>
-            </section>
-        `,
-    });
-
-    bm.add('section-gallery', {
-        label: '<div class="text-xl mb-1">📸</div><div>Galeri Foto</div>',
-        category: 'Bagian Tambahan',
-        content: `
-            <section data-gjs-custom-name="📸 Galeri Foto" style="padding-top: 50px; padding-bottom: 50px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
-                <h3 data-gjs-custom-name="🔤 Judul Galeri" style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 20px;">Momen Bahagia Kami</h3>
-                <div data-gjs-custom-name="📦 Grid Foto" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
-                    <img data-gjs-custom-name="🖼️ Foto 1" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Foto 1" style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px;">
-                    <img data-gjs-custom-name="🖼️ Foto 2" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80" alt="Foto 2" style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px;">
+            <section data-el-type="section" data-gjs-custom-name="📅 Bagian Jadwal Acara" style="position: relative; overflow: hidden; padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Jadwal" style="position: relative; z-index: 10; max-width: 500px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Jadwal" style="font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #ffffff; margin-bottom: 24px;">Waktu &amp; Tempat</h2>
+                    <div data-el-type="card" data-gjs-custom-name="💍 Kartu Acara" style="position: relative; overflow: hidden; background-color: #060a17; border-width: 1px; border-style: solid; border-color: #3d3118; border-radius: 20px; padding-top: 26px; padding-bottom: 26px; padding-left: 20px; padding-right: 20px;">
+                        <h3 data-el-type="text" data-gjs-custom-name="🔤 Nama Acara" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #debc78; margin-bottom: 6px;">Akad Nikah</h3>
+                        <p data-el-type="text" data-gjs-custom-name="📝 Waktu Acara" style="font-size: 13px; color: #ffffff; font-weight: 600; margin-bottom: 8px;">Minggu, 15 Desember 2026 &bull; 08.00 WIB</p>
+                        <p data-el-type="text" data-gjs-custom-name="📝 Lokasi Acara" style="font-size: 13px; color: #cbd5e1; margin-bottom: 16px;">Masjid Nasional Al-Akbar Surabaya</p>
+                        <a data-el-type="button" data-gjs-custom-name="🔘 Tombol Maps" href="https://maps.google.com" target="_blank" style="display: inline-block; padding-top: 10px; padding-bottom: 10px; padding-left: 24px; padding-right: 24px; border-radius: 10px; background-color: #c59b43; color: #060a17; font-weight: 700; font-size: 12px; text-decoration: none;">📍 Buka Google Maps</a>
+                    </div>
                 </div>
             </section>
         `,
@@ -1051,45 +1316,23 @@ window.initWeddingEditor = function (config) {
 
     bm.add('section-gift', {
         label: '<div class="text-xl mb-1">💳</div><div>Amplop Digital</div>',
-        category: 'Bagian Tambahan',
+        category: 'Bagian (Section)',
         content: `
-            <section data-gjs-custom-name="💳 Amplop Digital" style="padding-top: 50px; padding-bottom: 50px; padding-left: 20px; padding-right: 20px; background-color: #060a17; text-align: center;">
-                <h3 data-gjs-custom-name="🔤 Judul Amplop" style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 16px;">Amplop Digital</h3>
-                <div data-gjs-custom-name="🏦 Kartu Rekening" style="background-color: #0b1329; border-width: 1px; border-style: solid; border-color: #4f3e1d; border-radius: 18px; padding-top: 20px; padding-bottom: 20px; padding-left: 20px; padding-right: 20px; max-width: 360px; margin-left: auto; margin-right: auto; text-align: left;">
-                    <div data-gjs-custom-name="🔤 Nama Bank" style="font-size: 16px; font-weight: 800; color: #60a5fa; margin-bottom: 8px;">BANK BCA</div>
-                    <div data-gjs-custom-name="🔤 Nomor Rekening" style="font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 6px;">8290-1234-56</div>
-                    <p data-gjs-custom-name="📝 Atas Nama" style="font-size: 12px; color: #cbd5e1; margin: 0px;">Atas Nama: Dimas Prasetyo</p>
+            <section data-el-type="section" data-gjs-custom-name="💳 Bagian Amplop Digital" style="position: relative; overflow: hidden; padding-top: 50px; padding-bottom: 50px; padding-left: 20px; padding-right: 20px; background-color: #060a17; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Amplop" style="position: relative; z-index: 10; max-width: 400px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <h3 data-el-type="text" data-gjs-custom-name="🔤 Judul Amplop" style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 16px;">Amplop Digital</h3>
+                    <div data-el-type="card" data-gjs-custom-name="🏦 Kartu Rekening" style="position: relative; overflow: hidden; background-color: #0b1329; border-width: 1px; border-style: solid; border-color: #4f3e1d; border-radius: 18px; padding-top: 20px; padding-bottom: 20px; padding-left: 20px; padding-right: 20px; text-align: left;">
+                        <div data-el-type="text" data-gjs-custom-name="🔤 Nama Bank" style="font-size: 16px; font-weight: 800; color: #60a5fa; margin-bottom: 8px;">BANK BCA</div>
+                        <div data-el-type="text" data-gjs-custom-name="🔤 Nomor Rekening" style="font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 6px;">8290-1234-56</div>
+                        <p data-el-type="text" data-gjs-custom-name="📝 Atas Nama" style="font-size: 12px; color: #cbd5e1; margin: 0px;">Atas Nama: Dimas Prasetyo</p>
+                    </div>
                 </div>
             </section>
         `,
     });
 
-    bm.add('basic-heading', {
-        label: '<div class="text-xl mb-1">🔤</div><div>Judul Teks</div>',
-        category: 'Elemen Dasar',
-        content: `<h2 data-gjs-custom-name="🔤 Judul Baru" style="font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #ffffff; text-align: center; padding-top: 12px; padding-bottom: 12px;">Judul Bagian Baru</h2>`,
-    });
-
-    bm.add('basic-text', {
-        label: '<div class="text-xl mb-1">✍️</div><div>Paragraf</div>',
-        category: 'Elemen Dasar',
-        content: `<p data-gjs-custom-name="📝 Paragraf Baru" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; color: #cbd5e1; line-height: 1.6; text-align: center; padding-top: 10px; padding-bottom: 10px; padding-left: 20px; padding-right: 20px;">Klik dua kali untuk menulis teks atau doa Anda di sini.</p>`,
-    });
-
-    bm.add('basic-image', {
-        label: '<div class="text-xl mb-1">🖼️</div><div>Foto Tunggal</div>',
-        category: 'Elemen Dasar',
-        content: `<img data-gjs-custom-name="🖼️ Foto Baru" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Foto" style="width: 100%; height: 220px; object-fit: cover; border-radius: 16px; display: block;">`,
-    });
-
-    bm.add('basic-button', {
-        label: '<div class="text-xl mb-1">🔘</div><div>Tombol Link</div>',
-        category: 'Elemen Dasar',
-        content: `<div data-gjs-custom-name="📦 Wadah Tombol" style="text-align: center; padding-top: 16px; padding-bottom: 16px;"><a data-gjs-custom-name="🔘 Tombol Baru" href="https://maps.google.com" target="_blank" style="display: inline-block; padding-top: 12px; padding-bottom: 12px; padding-left: 28px; padding-right: 28px; border-radius: 9999px; background-color: #c59b43; color: #060a17; font-weight: 700; font-size: 13px; text-decoration: none;">Klik Di Sini</a></div>`,
-    });
-
     // ==========================================
-    // GLOBAL STUDIO ACTIONS (TOP BAR)
+    // GLOBAL TOP BAR ACTIONS
     // ==========================================
     window.switchLeftTab = function (tabId) {
         document.querySelectorAll('.left-tab-btn').forEach((btn) => {
@@ -1150,22 +1393,14 @@ window.initWeddingEditor = function (config) {
         if (saveText) saveText.textContent = 'Menyimpan...';
         if (btn) btn.disabled = true;
 
-        const projectData = editor.getProjectData();
-        const compiledHtml = editor.getHtml();
-        const compiledCss = editor.getCss();
-
         try {
             const response = await fetch(saveUrl, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken,
-                    Accept: 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken, Accept: 'application/json' },
                 body: JSON.stringify({
-                    design_data: projectData,
-                    html: compiledHtml,
-                    css: compiledCss,
+                    design_data: editor.getProjectData(),
+                    html: editor.getHtml(),
+                    css: editor.getCss(),
                     summary: 'Simpan dari studio editor ' + new Date().toLocaleTimeString(),
                 }),
             });
@@ -1209,13 +1444,11 @@ window.initWeddingEditor = function (config) {
             return;
         }
         try {
-            const res = await fetch(`${versionBaseUrl}/${versionId}`, {
-                headers: { Accept: 'application/json' },
-            });
+            const res = await fetch(`${versionBaseUrl}/${versionId}`, { headers: { Accept: 'application/json' } });
             const data = await res.json();
             if (data.design_data) {
                 editor.loadProjectData(data.design_data);
-                syncFriendlyNames(editor.getWrapper());
+                enforceElementRules(editor.getWrapper());
                 showToast(`✅ Versi ${data.version_number} dimuat!`);
             }
         } catch (e) {
@@ -1224,7 +1457,6 @@ window.initWeddingEditor = function (config) {
         }
     };
 
-    // Keyboard shortcut Ctrl+S to save
     window.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
             e.preventDefault();
@@ -1232,7 +1464,6 @@ window.initWeddingEditor = function (config) {
         }
     });
 
-    // Initialize UI
     bindInspectorEvents();
     renderLeftGallery();
 

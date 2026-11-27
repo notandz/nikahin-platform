@@ -5,6 +5,23 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.3] - 2026-11-27
+
+### Added
+- **Sistem Aturan Builder Berbasis Peran (`data-el-type`)** yang didokumentasikan di [docs/09-builder-rules.md](file:///e:/undangan/docs/09-builder-rules.md):
+  - 8 peran elemen baku: `root`, `section`, `card`, `text`, `button`, `image`, `decoration`, dan `shape`.
+  - **Aturan Proteksi Drop Zone Anti Acak-Adul:** Elemen daun (`text`, `button`, `image`, `decoration`, `shape`) diset `droppable: false` sehingga tidak bisa ditumpuki elemen lain secara tidak sengaja; `root` hanya menerima `section` dan tidak dapat dihapus.
+  - **Kontekstual Inspector Per-Peran:**
+    - Induk (`root`, `section`, `card` / wadah multi-div) **otomatis menyembunyikan kontrol Tipografi/Font** dan hanya menampilkan pengaturan Background, Jarak/Sudut, serta tombol cepat **✨ Tambah Dekorasi PNG**.
+    - Kontrol Tipografi/Font hanya muncul pada elemen anak bertipe `text` dan `button`.
+  - **Sistem Dekorasi PNG Melayang (`decoration`):**
+    - Bisa ditambahkan dari Panel Kanan (Pilih/Upload PNG), Panel Galeri Kiri (tombol `✨Dekor`), atau Tab Tambah.
+    - Dilengkapi kontrol posisi cepat **9-Titik**, slider geser **X/Y (%)**, **Ukuran Lebar (px)**, **Rotasi (-180° s/d 180°)**, **Flip Horizontal/Vertikal**, **Opacity**, dan **Urutan Lapisan (`z-index`: Belakang Teks vs Depan Teks)** tanpa menggeser layout teks.
+  - **Sistem Bentuk (`shape`):** Kontrol khusus untuk garis pemisah (*divider*), kotak aksen, dan lingkaran dekoratif (warna, lebar, tinggi, radius, opacity).
+- Sinkronisasi penuh seluruh elemen pada template [WeddingTemplateSeeder.php](file:///e:/undangan/database/seeders/WeddingTemplateSeeder.php) agar mengikuti skema `data-el-type`, lengkap dengan kontainer `position: relative; z-index: 10` serta contoh ornamen sudut melayang (`decoration`) dan garis emas (`shape`).
+
+---
+
 ## [0.3.2] - 2026-11-27
 
 ### Changed

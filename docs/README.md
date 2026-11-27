@@ -16,6 +16,7 @@ Selamat datang di dokumentasi proyek platform layanan undangan digital model **a
 | **[06. Keamanan & Pengujian](file:///e:/undangan/docs/06-security-and-testing.md)** | Proteksi & Checklist QA | Kebijakan proteksi (XSS, auth, token, file upload) dan 18 checklist pengujian minimum. |
 | **[07. Roadmap & Pengiriman](file:///e:/undangan/docs/07-roadmap-and-delivery.md)** | Fase Pengembangan & DoD | Fase 1 s/d Fase 8, Definition of Done, serta daftar keputusan yang belum final. |
 | **[08. Panduan AI Agent](file:///e:/undangan/docs/08-agent-guidelines.md)** | Standar & Konvensi Kerja Agent | 20 aturan mutlak bagi AI Coding Agent dan format laporan pekerjaan standar. |
+| **[09. Builder Rules & Schema](file:///e:/undangan/docs/09-builder-rules.md)** | Standar Elemen Editor & Template | Aturan tipe elemen (`section`, `card`, `text`, `image`, `decoration`, `shape`) & sinkronisasi studio editor. |
 | **[📊 Build Tracker](file:///e:/undangan/docs/BUILD_TRACKER.md)** | Pelacak Milestone Step-by-Step | Progress micro-steps dari Fase 0 hingga 8, status pengujian, dan penandaan versi (Git tags). |
 
 ---
