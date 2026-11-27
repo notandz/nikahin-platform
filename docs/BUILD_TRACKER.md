@@ -9,8 +9,8 @@ Dokumen ini melacak kemajuan pengerjaan proyek langkah demi langkah (*step-by-st
 | Fase | Target Modul | Target Versi | Status | Git Tag |
 | :---: | :--- | :---: | :---: | :--- |
 | **0** | Arsitektur, Dokumentasi, & Setup Tracking | `v0.0.1` | **SELESAI** | `v0.0.1-init` |
-| **1** | Fondasi, Laravel, Auth, & Multi-Role | `v0.1.0` | **BERIKUTNYA** | `v0.1.0-phase1-foundation` |
-| **2** | Operasional Admin Filament & Manajemen Pesanan | `v0.2.0` | Tertunda | `v0.2.0-phase2-admin` |
+| **1** | Fondasi, Laravel, Auth, & Multi-Role | `v0.1.0` | **SELESAI** | `v0.1.0-phase1-foundation` |
+| **2** | Operasional Admin Filament & Manajemen Pesanan | `v0.2.0` | **BERIKUTNYA** | `v0.2.0-phase2-admin` |
 | **3** | Visual Editor GrapesJS & Template Engine | `v0.3.0` | Tertunda | `v0.3.0-phase3-editor` |
 | **4** | Preview Privat, Revisi, & Compiler Publikasi | `v0.4.0` | Tertunda | `v0.4.0-phase4-publish` |
 | **5** | Dashboard Pelanggan & Distribusi Tamu | `v0.5.0` | Tertunda | `v0.5.0-phase5-customer` |
@@ -33,13 +33,13 @@ Dokumen ini melacak kemajuan pengerjaan proyek langkah demi langkah (*step-by-st
 ### 🧱 Fase 1: Fondasi Sistem & Otentikasi
 *Target: Aplikasi Laravel terpasang, koneksi database stabil, model User dengan role (`admin`, `customer`), dan sistem login siap.*
 
-- [ ] **Step 1.1:** Setup project Laravel 11/10 dengan konfigurasi `.env` (MySQL database `undangan_db`).
-- [ ] **Step 1.2:** Implementasi migrasi tabel `users` (tambah kolom `phone`, `role`, `must_change_password`).
-- [ ] **Step 1.3:** Implementasi Model `User`, Enum Role, dan middleware pemisah hak akses (`AdminMiddleware`, `CustomerMiddleware`).
-- [ ] **Step 1.4:** Setup sistem autentikasi dasar & alur redirect berdasarkan role setelah login.
-- [ ] **Step 1.5:** Implementasi fitur wajib ganti password awal bagi user pelanggan (`must_change_password`).
-- [ ] **Step 1.6:** Uji Unit & Feature Auth (Test login admin, test login pelanggan, test isolasi akses).
-- [ ] **Checkpoint Fase 1:** Update `VERSION` ke `0.1.0`, catat di `CHANGELOG.md`, commit & buat git tag `v0.1.0-phase1-foundation`.
+- [x] **Step 1.1:** Setup project Laravel 12 dengan konfigurasi `.env` (MySQL database `undangan_db`).
+- [x] **Step 1.2:** Implementasi migrasi tabel `users` (tambah kolom `phone`, `role`, `must_change_password`).
+- [x] **Step 1.3:** Implementasi Model `User`, Enum Role, dan middleware pemisah hak akses (`AdminMiddleware`, `CustomerMiddleware`).
+- [x] **Step 1.4:** Setup sistem autentikasi dasar & alur redirect berdasarkan role setelah login.
+- [x] **Step 1.5:** Implementasi fitur wajib ganti password awal bagi user pelanggan (`must_change_password`).
+- [x] **Step 1.6:** Uji Unit & Feature Auth (Test login admin, test login pelanggan, test isolasi akses).
+- [x] **Checkpoint Fase 1:** Update `VERSION` ke `0.1.0`, catat di `CHANGELOG.md`, commit & buat git tag `v0.1.0-phase1-foundation`.
 
 ---
 

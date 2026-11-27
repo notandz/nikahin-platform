@@ -5,7 +5,26 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
-## [Unreleased] - In Planning / Initial Setup
+## [0.1.0] - 2026-11-27
+
+### Added
+- Setup fondasi project menggunakan Laravel 12 pada PHP 8.2 & MariaDB (`undangan_db`).
+- Migrasi tabel `users` dengan atribut kustom: `phone`, `role` (`admin`, `customer`), dan `must_change_password`.
+- Model `User` dan Enum `UserRole` dengan helper authorization (`isAdmin()`, `isCustomer()`).
+- Tiga middleware otorisasi:
+  - `EnsureUserIsAdmin` (`admin`)
+  - `EnsureUserIsCustomer` (`customer`)
+  - `EnsurePasswordIsChanged` (`password.changed`)
+- Sistem login dengan regenerasi sesi dan alur redirect berbasis role.
+- Mekanisme proteksi dan alur wajib ganti password awal untuk akun pelanggan baru (`must_change_password`).
+- Layout Blade responsif berbasis Tailwind CSS (`resources/views/layouts/base.blade.php`).
+- Halaman Login (`/login`), Ganti Password (`/password/change`), Admin Dashboard (`/admin`), dan Customer Dashboard (`/customer`).
+- Seeder akun default `admin@undangan.local` dan `pelanggan@undangan.local`.
+- Rangkaian pengujian otomatis fitur autentikasi (`tests/Feature/AuthTest.php`) dengan 100% kelulusan (11 tests, 32 assertions).
+
+---
+
+## [0.0.1] - 2026-11-27
 
 ### Added
 - Inisialisasi arsitektur proyek dan dokumentasi terstruktur di `docs/`.
