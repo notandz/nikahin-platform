@@ -202,5 +202,8 @@ class DatabaseSeeder extends Seeder
                 'is_complete' => true,
             ]
         );
+
+        // 6. Hubungkan Desain Wedding Template Nyata
+        $this->call(WeddingTemplateSeeder::class);
     }
 }

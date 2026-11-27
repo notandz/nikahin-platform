@@ -117,7 +117,7 @@
         const uploadUrl = "{{ route('admin.editor.upload', $invitation) }}";
 
         // Raw initial design data from database
-        let initialDesignData = {!! $invitation->design_data ?: 'null' !!};
+        let initialDesignData = {!! json_encode($invitation->design_data) !!};
 
         // Inisialisasi GrapesJS
         const editor = grapesjs.init({
@@ -126,6 +126,12 @@
             width: 'auto',
             fromElement: false,
             storageManager: false, // Disimpan manual via AJAX ke server Laravel
+            canvas: {
+                styles: [
+                    'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap',
+                    'https://cdn.tailwindcss.com',
+                ],
+            },
             deviceManager: {
                 devices: [
                     { name: 'Desktop', width: '' },
@@ -145,8 +151,24 @@
         });
 
         // Load data awal
-        if (initialDesignData && (initialDesignData.pages || initialDesignData.components)) {
-            editor.loadProjectData(initialDesignData);
+        if (initialDesignData) {
+            let parsedData = initialDesignData;
+            if (typeof initialDesignData === 'string') {
+                try {
+                    parsedData = JSON.parse(initialDesignData);
+                } catch (e) {
+                    parsedData = initialDesignData;
+                }
+            }
+
+            if (typeof parsedData === 'object' && (parsedData.pages || parsedData.components)) {
+                editor.loadProjectData(parsedData);
+            } else if (typeof parsedData === 'object' && parsedData.html) {
+                editor.setComponents(parsedData.html);
+                if (parsedData.css) editor.setStyle(parsedData.css);
+            } else if (typeof parsedData === 'string' && parsedData.trim().startsWith('<')) {
+                editor.setComponents(parsedData);
+            }
         }
 
         // ==========================================
