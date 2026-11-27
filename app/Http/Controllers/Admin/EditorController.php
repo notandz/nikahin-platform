@@ -91,20 +91,32 @@ class EditorController extends Controller
      */
     public function uploadAsset(Request $request, Invitation $invitation): JsonResponse
     {
-        $request->validate([
-            'files' => ['required'],
-            'files.*' => ['file', 'mimes:jpg,jpeg,png,webp,mp3', 'max:5120'], // maks 5MB
-        ]);
+        $files = $request->file('files') ?? $request->file('file') ?? array_values($request->allFiles());
 
-        $uploadedMedia = [];
-        $files = $request->file('files');
+        if (empty($files)) {
+            return response()->json(['error' => 'Tidak ada file yang diunggah'], 422);
+        }
 
         if (! is_array($files)) {
             $files = [$files];
         }
 
+        $uploadedMedia = [];
+
         foreach ($files as $file) {
             $extension = strtolower($file->getClientOriginalExtension());
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'mp3'];
+
+            if (! in_array($extension, $allowedExtensions)) {
+                return response()->json([
+                    'error' => 'Format file tidak diizinkan. Hanya mendukung: ' . implode(', ', $allowedExtensions)
+                ], 422);
+            }
+
+            if ($file->getSize() > 5 * 1024 * 1024) {
+                return response()->json(['error' => 'Ukuran file maksimal adalah 5MB'], 422);
+            }
+
             $fileType = ($extension === 'mp3') ? 'audio' : 'image';
             $fileName = Str::uuid() . '.' . $extension;
             $destinationDir = 'invitations/' . $invitation->id;
@@ -117,7 +129,7 @@ class EditorController extends Controller
                 'storage_disk' => 'public',
                 'file_path' => $path,
                 'file_size_bytes' => $file->getSize(),
-                'mime_type' => $file->getClientMimeType(),
+                'mime_type' => $file->getClientMimeType() ?: 'application/octet-stream',
                 'created_at' => now(),
             ]);
 
