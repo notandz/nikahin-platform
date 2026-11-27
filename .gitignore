@@ -1,5 +1,6 @@
 /node_modules
 /public/hot
+/public/build
 /public/js/filament
 /public/storage
 /storage/*.key

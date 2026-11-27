@@ -67,7 +67,7 @@ class EditorTest extends TestCase
         $response->assertSuccessful();
         $response->assertSee('Visual Editor');
         $response->assertSee($this->invitation->title);
-        $response->assertSee('grapesjs');
+        $response->assertSee('initWeddingEditor');
     }
 
     public function test_customer_is_forbidden_from_accessing_visual_editor(): void

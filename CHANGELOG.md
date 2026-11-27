@@ -5,6 +5,16 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.1] - 2026-11-27
+
+### Changed
+- Migrasi dependensi visual editor GrapesJS dari CDN eksternal (`unpkg.com`) menjadi self-hosted via NPM (`grapesjs`) dan dibundel secara lokal menggunakan Vite (`npm run build`).
+- Bundle stylesheet khusus `resources/css/editor.css` dan modul interaksi JavaScript `resources/js/editor.js`.
+- Template editor Blade di `/admin/editor/{invitation}` diperbarui menggunakan `@vite(['resources/css/editor.css', 'resources/js/editor.js'])`.
+- Kecepatan muat visual editor meningkat signifikan dan berjalan sepenuhnya tanpa ketergantungan koneksi CDN pihak ketiga.
+
+---
+
 ## [0.3.0] - 2026-11-27
 
 ### Added
