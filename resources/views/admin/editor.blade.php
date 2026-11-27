@@ -191,34 +191,132 @@
 
     <!-- Main Workspace (Canvas + Sidebar) -->
     <div class="flex flex-1 overflow-hidden relative">
-        <!-- Canvas Area -->
-        <div class="flex-1 h-full bg-slate-950 relative overflow-hidden" id="canvas-area">
-            <div id="gjs-canvas" class="h-full w-full"></div>
+        <!-- Canvas Area with Figma-Style Breadcrumbs -->
+        <div class="flex-1 h-full bg-slate-950 flex flex-col relative overflow-hidden" id="canvas-area">
+            <!-- Breadcrumbs Bar (Figma-Style Path Navigator) -->
+            <div id="editor-breadcrumbs" class="h-9 bg-slate-900 border-b border-slate-800 px-4 flex items-center gap-2 text-xs text-slate-400 overflow-x-auto shrink-0 select-none">
+                <span class="text-slate-500 flex items-center gap-1 font-medium text-[11px] shrink-0">
+                    <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    <span>Posisi:</span>
+                </span>
+                <div id="breadcrumb-items" class="flex items-center gap-1.5 overflow-x-auto">
+                    <span class="italic text-slate-500 text-[11px]">Klik elemen di layar atau buka tab Lapisan</span>
+                </div>
+            </div>
+            <!-- Canvas Frame -->
+            <div class="flex-1 relative overflow-hidden">
+                <div id="gjs-canvas" class="h-full w-full"></div>
+            </div>
         </div>
 
-        <!-- Right Sidebar (340px) Sederhana untuk Awam -->
+        <!-- Right Sidebar (340px) Figma-Style Navigation -->
         <aside class="w-[340px] bg-slate-900 border-l border-slate-800 flex flex-col h-full shrink-0 z-10">
-            <!-- Sidebar Navigation: Hanya 2 Tab Ramah Pengguna -->
-            <div class="grid grid-cols-2 bg-slate-950 border-b border-slate-800 text-xs">
-                <button onclick="switchTab('blocks')" id="tab-blocks" class="tab-btn py-3 font-semibold text-rose-500 border-b-2 border-rose-500 flex items-center justify-center gap-1.5 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                    <span>🧩 Tambah Bagian</span>
+            <!-- Sidebar Navigation: 3 Tab Figma Style -->
+            <div class="grid grid-cols-3 bg-slate-950 border-b border-slate-800 text-xs">
+                <button onclick="switchTab('layers')" id="tab-layers" class="tab-btn py-3 font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent flex items-center justify-center gap-1 transition" title="Struktur Lapisan & Hirarki Elemen">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    <span>📂 Lapisan</span>
                 </button>
-                <button onclick="switchTab('styles')" id="tab-styles" class="tab-btn py-3 font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent flex items-center justify-center gap-1.5 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 5 5 0 013-4.5 5 5 0 011.5-3.5 5 5 0 017 0 5 5 0 011.5 3.5 5 5 0 013 4.5 4 4 0 01-4 4H7z"/></svg>
-                    <span>🎨 Atur Tampilan</span>
+                <button onclick="switchTab('styles')" id="tab-styles" class="tab-btn py-3 font-semibold text-rose-500 border-b-2 border-rose-500 flex items-center justify-center gap-1 transition" title="Gaya, Font, Warna & Tema">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 5 5 0 013-4.5 5 5 0 011.5-3.5 5 5 0 017 0 5 5 0 011.5 3.5 5 5 0 013 4.5 4 4 0 01-4 4H7z"/></svg>
+                    <span>🎨 Desain</span>
+                </button>
+                <button onclick="switchTab('blocks')" id="tab-blocks" class="tab-btn py-3 font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent flex items-center justify-center gap-1 transition" title="Tambah Bagian Baru">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    <span>🧩 Tambah</span>
                 </button>
             </div>
 
             <!-- Tab Content Panels -->
             <div class="flex-1 overflow-y-auto">
-                <!-- Panel 1: Blok / Bagian Undangan -->
-                <div id="panel-blocks" class="tab-panel p-2"></div>
+                <!-- Panel 1: Lapisan / Layers (Figma Tree) -->
+                <div id="panel-layers" class="tab-panel hidden p-2">
+                    <div class="text-[11px] text-slate-400 p-2 mb-2 bg-slate-950/60 rounded-xl border border-slate-800">
+                        💡 <strong>Struktur Lapisan:</strong> Klik nama bagian atau kartu di bawah untuk langsung memilihnya di layar.
+                    </div>
+                </div>
 
-                <!-- Panel 2: Pengaturan Gaya & Tema Keseluruhan -->
-                <div id="panel-styles" class="tab-panel hidden p-2 space-y-3">
+                <!-- Panel 2: Desain & Tema (Inspector) -->
+                <div id="panel-styles" class="tab-panel p-2 space-y-3">
 
-                    <!-- WIDGET 1: PRESET TEMA & WARNA 1-KLIK JADI -->
+                    <!-- PENGATURAN LANGSUNG ELEMEN AKTIF (FIGMA INSPECTOR) -->
+                    <div id="activeElementCard" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 shadow-sm space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                <span>⚡</span> Ubah Elemen yang Dipilih
+                            </span>
+                            <span id="activeElementTag" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-rose-400 font-medium">Klik elemen di layar</span>
+                        </div>
+
+                        <!-- Kontrol Cepat Teks -->
+                        <div id="quickTextControls" class="space-y-2 border-t border-slate-800/80 pt-2.5">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Ganti Huruf (Font):</label>
+                                <select id="elFontFamily" onchange="updateSelectedFont(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-200 text-xs focus:ring-1 focus:ring-rose-500">
+                                    <option value="'Playfair Display', serif">Playfair Display (Anggun Romantis)</option>
+                                    <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans (Modern Bersih)</option>
+                                    <option value="'Cinzel', serif">Cinzel (Mewah Kerajaan)</option>
+                                    <option value="'Great Vibes', cursive">Great Vibes (Kaligrafi Cantik)</option>
+                                    <option value="'Inter', sans-serif">Inter (Simpel Minimalis)</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[11px] text-slate-400 mb-1">Ukuran Huruf:</label>
+                                    <select id="elFontSize" onchange="updateSelectedFontSize(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-200 text-xs">
+                                        <option value="12px">12px (Sangat Kecil)</option>
+                                        <option value="14px">14px (Kecil)</option>
+                                        <option value="16px">16px (Normal)</option>
+                                        <option value="20px">20px (Sedang)</option>
+                                        <option value="26px">26px (Sub Judul)</option>
+                                        <option value="32px">32px (Judul)</option>
+                                        <option value="42px">42px (Nama Pengantin)</option>
+                                        <option value="54px">54px (Ekstra Besar)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-slate-400 mb-1">Warna Tulisan:</label>
+                                    <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1">
+                                        <input type="color" id="elTextColor" onchange="updateSelectedColor(this.value)" class="w-5 h-5 rounded bg-transparent border-0 cursor-pointer">
+                                        <span id="elTextColorHex" class="text-[10px] text-slate-300 font-mono">#ffffff</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-1">
+                                <button onclick="toggleSelectedBold()" class="px-3 py-1 bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-lg text-xs font-bold text-slate-200">
+                                    B (Tebal)
+                                </button>
+                                <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg p-0.5 text-xs">
+                                    <button onclick="updateSelectedTextAlign('left')" class="p-1 hover:bg-slate-800 rounded text-slate-300" title="Rata Kiri">⬅️</button>
+                                    <button onclick="updateSelectedTextAlign('center')" class="p-1 hover:bg-slate-800 rounded text-slate-300" title="Rata Tengah">⏺️</button>
+                                    <button onclick="updateSelectedTextAlign('right')" class="p-1 hover:bg-slate-800 rounded text-slate-300" title="Rata Kanan">➡️</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kontrol Cepat Foto / Gambar -->
+                        <div id="quickImageControls" class="space-y-2 border-t border-slate-800/80 pt-2.5">
+                            <button onclick="replaceSelectedImage()" class="w-full py-2.5 px-3 bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white rounded-xl text-xs font-bold shadow-md transition flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                <span>Pilih / Ganti Foto dari Galeri</span>
+                            </button>
+                        </div>
+
+                        <!-- Kontrol Cepat Latar Belakang (BG) & Wadah -->
+                        <div id="quickBgControls" class="space-y-2 border-t border-slate-800/80 pt-2.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-300 font-medium">Warna Latar Elemen (BG):</span>
+                                <input type="color" id="elBgColor" onchange="updateSelectedBgColor(this.value)" class="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer">
+                            </div>
+                            <button onclick="replaceSelectedBgImage()" class="w-full py-1.5 px-2 bg-slate-900 border border-slate-700 hover:bg-slate-800 text-slate-300 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
+                                <span>🖼️ Ganti Gambar Background</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- WIDGET PRESET TEMA & WARNA 1-KLIK JADI -->
                     <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 shadow-sm">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -232,7 +330,6 @@
                         
                         <!-- Pilihan 5 Preset Tema Cepat -->
                         <div class="grid grid-cols-2 gap-2 text-xs mb-3">
-                            <!-- Preset 1: Royal Navy Gold -->
                             <button onclick="applyPresetTheme('royal_gold')" class="p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-amber-400 text-left transition flex items-center gap-2 group">
                                 <div class="w-4 h-4 rounded-full bg-[#060a17] border border-amber-400 shrink-0 shadow-sm flex items-center justify-center text-[8px]">👑</div>
                                 <div>
@@ -241,7 +338,6 @@
                                 </div>
                             </button>
 
-                            <!-- Preset 2: Romantic Rose -->
                             <button onclick="applyPresetTheme('rose_gold')" class="p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-rose-400 text-left transition flex items-center gap-2 group">
                                 <div class="w-4 h-4 rounded-full bg-[#1c0f18] border border-rose-400 shrink-0 shadow-sm flex items-center justify-center text-[8px]">🌸</div>
                                 <div>
@@ -250,7 +346,6 @@
                                 </div>
                             </button>
 
-                            <!-- Preset 3: Emerald Botanical -->
                             <button onclick="applyPresetTheme('emerald_botanical')" class="p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-emerald-400 text-left transition flex items-center gap-2 group">
                                 <div class="w-4 h-4 rounded-full bg-[#051912] border border-emerald-400 shrink-0 shadow-sm flex items-center justify-center text-[8px]">🌿</div>
                                 <div>
@@ -259,7 +354,6 @@
                                 </div>
                             </button>
 
-                            <!-- Preset 4: Pure Ivory (Light) -->
                             <button onclick="applyPresetTheme('pure_ivory')" class="p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-amber-300 text-left transition flex items-center gap-2 group">
                                 <div class="w-4 h-4 rounded-full bg-[#fdfbf7] border border-amber-500 shrink-0 shadow-sm flex items-center justify-center text-[8px]">🤍</div>
                                 <div>
@@ -268,7 +362,6 @@
                                 </div>
                             </button>
 
-                            <!-- Preset 5: Majestic Lilac -->
                             <button onclick="applyPresetTheme('majestic_lilac')" class="col-span-2 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-purple-400 text-left transition flex items-center gap-2 group">
                                 <div class="w-4 h-4 rounded-full bg-[#13091e] border border-purple-400 shrink-0 shadow-sm flex items-center justify-center text-[8px]">💜</div>
                                 <div>
@@ -278,7 +371,7 @@
                             </button>
                         </div>
 
-                        <!-- Kustom Warna Cepat (Aksen & Background) -->
+                        <!-- Kustom Warna Cepat -->
                         <div class="border-t border-slate-800/80 pt-2.5 space-y-2">
                             <div class="flex items-center justify-between text-xs">
                                 <span class="text-slate-300 font-medium">Warna Aksen / Tombol:</span>
@@ -300,22 +393,17 @@
                         </div>
                     </div>
 
-                    <!-- Tombol Cepat Ganti Foto saat Gambar Dipilih -->
-                    <div id="quickChangePhotoBtn" class="hidden p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-center">
-                        <p class="text-xs text-rose-300 font-semibold mb-2">📸 Foto Sedang Dipilih</p>
-                        <button onclick="editor.runCommand('open-assets')" class="w-full py-2 px-3 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold shadow transition">
-                            Pilih / Ganti Foto dari Galeri
-                        </button>
-                    </div>
-
-                    <!-- WIDGET 2: PENGATURAN ELEMEN INDIVIDUAL -->
+                    <!-- WIDGET PENGATURAN GRAPESJS LANJUTAN -->
                     <div class="border-t border-slate-800 pt-2">
                         <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                            <span>✏️</span> Penyesuaian Elemen yang Dipilih
+                            <span>🛠️</span> Pengaturan Detail Elemen
                         </div>
                         <div id="panel-styles-gjs"></div>
                     </div>
                 </div>
+
+                <!-- Panel 3: Blok / Bagian Undangan -->
+                <div id="panel-blocks" class="tab-panel hidden p-2"></div>
             </div>
         </aside>
     </div>
@@ -540,6 +628,190 @@
                 rootComponent.setStyle(newStyle);
             }
         }
+
+        // ==========================================
+        // FIGMA-STYLE BREADCRUMBS & ELEMENT CONTROLS
+        // ==========================================
+        function getFriendlyComponentName(comp) {
+            if (!comp) return 'Elemen';
+            const customName = comp.get('custom-name');
+            if (customName) return customName;
+            const tag = (comp.get('tagName') || '').toLowerCase();
+            const isImage = comp.is('image') || tag === 'img';
+            if (isImage) return '🖼️ Foto';
+            if (['h1','h2','h3','h4'].includes(tag)) return '🔤 Judul (' + tag.toUpperCase() + ')';
+            if (tag === 'p') return '📝 Paragraf';
+            if (tag === 'a' || tag === 'button') return '🔘 Tombol';
+            if (tag === 'section') return '📦 Bagian';
+            return '📐 Wadah (' + (tag || 'div') + ')';
+        }
+
+        function updateBreadcrumbs(model) {
+            const container = document.getElementById('breadcrumb-items');
+            if (!container) return;
+            if (!model) {
+                container.innerHTML = '<span class="italic text-slate-500 text-[11px]">Klik elemen di layar atau buka tab Lapisan</span>';
+                return;
+            }
+
+            const trail = [];
+            let curr = model;
+            while (curr && curr !== editor.getWrapper()) {
+                trail.unshift(curr);
+                curr = curr.parent();
+            }
+
+            container.innerHTML = '';
+            trail.forEach((comp, idx) => {
+                const name = getFriendlyComponentName(comp);
+                const isLast = idx === trail.length - 1;
+                const pill = document.createElement('button');
+                pill.className = 'breadcrumb-pill ' + (isLast ? 'active' : '');
+                pill.innerText = name;
+                pill.title = 'Pilih ' + name;
+                pill.onclick = () => {
+                    editor.select(comp);
+                };
+                container.appendChild(pill);
+
+                if (!isLast) {
+                    const sep = document.createElement('span');
+                    sep.className = 'text-slate-600 text-[10px]';
+                    sep.innerText = '>';
+                    container.appendChild(sep);
+                }
+            });
+        }
+        window.updateBreadcrumbs = updateBreadcrumbs;
+
+        function updateActiveElementControls(model) {
+            if (!model) return;
+            const tagBadge = document.getElementById('activeElementTag');
+            if (tagBadge) {
+                tagBadge.innerText = getFriendlyComponentName(model);
+            }
+
+            const isImage = model.is('image') || (model.get('tagName') || '').toLowerCase() === 'img';
+            const isText = ['h1','h2','h3','h4','h5','h6','p','span','a','b','strong','cite','blockquote'].includes((model.get('tagName') || '').toLowerCase());
+            
+            const textControls = document.getElementById('quickTextControls');
+            const imageControls = document.getElementById('quickImageControls');
+            const bgControls = document.getElementById('quickBgControls');
+
+            if (textControls) textControls.style.display = isText ? 'block' : 'none';
+            if (imageControls) imageControls.style.display = isImage ? 'block' : 'none';
+            if (bgControls) bgControls.style.display = !isImage ? 'block' : 'none';
+
+            // Pre-fill form inputs with active styles
+            const styles = model.getStyle() || {};
+            const elFontFamily = document.getElementById('elFontFamily');
+            if (elFontFamily && styles['font-family']) {
+                elFontFamily.value = styles['font-family'];
+            }
+            const elFontSize = document.getElementById('elFontSize');
+            if (elFontSize && styles['font-size']) {
+                elFontSize.value = styles['font-size'];
+            }
+            const elTextColor = document.getElementById('elTextColor');
+            const elTextColorHex = document.getElementById('elTextColorHex');
+            if (elTextColor && styles['color']) {
+                elTextColor.value = styles['color'];
+                if (elTextColorHex) elTextColorHex.innerText = styles['color'];
+            }
+            const elBgColor = document.getElementById('elBgColor');
+            if (elBgColor && styles['background-color']) {
+                elBgColor.value = styles['background-color'];
+            }
+        }
+        window.updateActiveElementControls = updateActiveElementControls;
+
+        // Direct Style Modifiers (100% Guaranteed Inline Application)
+        function updateSelectedFont(fontFamily) {
+            const selected = editor.getSelected();
+            if (!selected) return;
+            selected.addStyle({ 'font-family': fontFamily });
+        }
+        window.updateSelectedFont = updateSelectedFont;
+
+        function updateSelectedFontSize(fontSize) {
+            const selected = editor.getSelected();
+            if (!selected) return;
+            selected.addStyle({ 'font-size': fontSize });
+        }
+        window.updateSelectedFontSize = updateSelectedFontSize;
+
+        function updateSelectedColor(color) {
+            const selected = editor.getSelected();
+            if (!selected) return;
+            selected.addStyle({ 'color': color });
+            const hexEl = document.getElementById('elTextColorHex');
+            if (hexEl) hexEl.innerText = color;
+        }
+        window.updateSelectedColor = updateSelectedColor;
+
+        function updateSelectedBgColor(bgColor) {
+            const selected = editor.getSelected();
+            if (!selected) return;
+            selected.addStyle({ 'background-color': bgColor });
+        }
+        window.updateSelectedBgColor = updateSelectedBgColor;
+
+        function updateSelectedTextAlign(align) {
+            const selected = editor.getSelected();
+            if (!selected) return;
+            selected.addStyle({ 'text-align': align });
+        }
+        window.updateSelectedTextAlign = updateSelectedTextAlign;
+
+        function toggleSelectedBold() {
+            const selected = editor.getSelected();
+            if (!selected) return;
+            const curWeight = (selected.getStyle()['font-weight'] || '400') + '';
+            const newWeight = (curWeight === '700' || curWeight === 'bold') ? '400' : '700';
+            selected.addStyle({ 'font-weight': newWeight });
+        }
+        window.toggleSelectedBold = toggleSelectedBold;
+
+        function replaceSelectedImage(targetModel) {
+            const target = targetModel || editor.getSelected();
+            if (!target) return;
+            editor.runCommand('open-assets', {
+                target: target,
+                types: ['image'],
+                accept: 'image/*',
+                onSelect(asset) {
+                    const src = typeof asset === 'string' ? asset : asset.get('src');
+                    if (target.is('image') || (target.get('tagName') || '').toLowerCase() === 'img') {
+                        target.set('src', src);
+                        target.addAttributes({ src: src });
+                    } else {
+                        target.addStyle({ 'background-image': `url("${src}")` });
+                    }
+                    editor.Modal.close();
+                }
+            });
+        }
+        window.replaceSelectedImage = replaceSelectedImage;
+
+        function replaceSelectedBgImage() {
+            const target = editor.getSelected();
+            if (!target) return;
+            editor.runCommand('open-assets', {
+                target: target,
+                types: ['image'],
+                accept: 'image/*',
+                onSelect(asset) {
+                    const src = typeof asset === 'string' ? asset : asset.get('src');
+                    target.addStyle({
+                        'background-image': `url("${src}")`,
+                        'background-size': 'cover',
+                        'background-position': 'center'
+                    });
+                    editor.Modal.close();
+                }
+            });
+        }
+        window.replaceSelectedBgImage = replaceSelectedBgImage;
 
         // Inisialisasi Wedding Visual Editor via Bundle Vite
         let editor = null;

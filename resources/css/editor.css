@@ -22,6 +22,68 @@
     height: 100%;
 }
 
+/* Breadcrumbs Navigator */
+.breadcrumb-pill {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #1e293b;
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: 1px solid #334155;
+    white-space: nowrap;
+}
+.breadcrumb-pill:hover {
+    background: #334155;
+    color: #ffffff;
+    border-color: #f43f5e;
+}
+.breadcrumb-pill.active {
+    background: rgba(244, 63, 94, 0.2);
+    color: #fb7185;
+    border-color: rgba(244, 63, 94, 0.5);
+    font-weight: 600;
+}
+
+/* Figma-Style Layer Manager Tree */
+.gjs-layers {
+    background: transparent;
+    padding: 4px;
+}
+.gjs-layer {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    color: #e2e8f0;
+    font-size: 11px;
+    transition: all 0.15s ease;
+}
+.gjs-layer:hover {
+    background-color: #273549;
+    border-color: #475569;
+}
+.gjs-layer.gjs-selected, .gjs-layer.gjs-hovered {
+    background-color: rgba(244, 63, 94, 0.15) !important;
+    border-color: #f43f5e !important;
+    color: #ffffff !important;
+}
+.gjs-layer-title {
+    padding: 8px 10px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.gjs-layer-name {
+    color: #f1f5f9;
+}
+.gjs-layer-caret {
+    color: #94a3b8;
+}
+
 /* Block Cards in Sidebar */
 .gjs-block-category .gjs-title {
     font-size: 11px;

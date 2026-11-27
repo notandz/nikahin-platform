@@ -8,6 +8,17 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 ## [0.3.1] - 2026-11-27
 
 ### Added
+- **Figma-Style Layers Panel (Struktur Lapisan):** Tab `📂 Lapisan` di sidebar menampilkan pohon hirarki semua bagian, kartu, teks, dan foto dengan penamaan ramah awam. Memilih lapisan di daftar ini otomatis menyeleksi dan mengarahkan canvas ke elemen tersebut.
+- **Figma-Style Breadcrumbs Bar:** Bar navigasi posisi aktif di atas canvas (`Posisi: Bagian > Kartu > Teks/Foto`) untuk memilih wadah/kartu induk secara presisi dengan satu klik tanpa salah klik teks.
+- **Koneksi Gambar & Media Lengkap:**
+  - Tombol aksi *"🖼️ Ganti Foto"* tersemat langsung di floating canvas toolbar, sidebar inspector, serta interaksi klik dua kali (*double click*) pada seluruh foto/gambar.
+  - Integrasi penggantian background gambar pada kartu/bagian melalui galeri media.
+  - Upload file gambar/audio langsung ke folder undangan via AJAX.
+
+### Fixed
+- Memperbaiki bug penggantian font dan background pada teks yang tidak berubah: Mengaktifkan `avoidInlineStyle: false` di GrapesJS dan menambahkan mutator *direct inline styles* (`updateSelectedFont`, `updateSelectedFontSize`, `updateSelectedColor`, `updateSelectedBgColor`, `updateSelectedTextAlign`, `toggleSelectedBold`) sehingga perubahan gaya langsung diterapkan ke elemen tanpa tertimpa oleh inline style sebelumnya.
+
+### Added (Previous)
 - Sinkronisasi arsitektur template undangan dengan visual editor berbasis **Design Tokens & CSS Theme Variables**:
   - Root container `#wedding-invitation` kini menggunakan variabel CSS (`--theme-bg`, `--theme-card-bg`, `--theme-card-border`, `--theme-accent`, `--theme-accent-light`, `--theme-text-primary`, `--theme-font-heading`, `--theme-font-body`, dll).
   - Seluruh bagian template dan 10 blok siap pakai otomatis mengikuti variabel tema aktif.
