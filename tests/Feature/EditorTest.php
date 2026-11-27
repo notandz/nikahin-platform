@@ -1,0 +1,190 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\UserRole;
+use App\Models\Invitation;
+use App\Models\Order;
+use App\Models\Package;
+use App\Models\Template;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class EditorTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected User $admin;
+    protected User $customer;
+    protected Invitation $invitation;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('public');
+
+        $this->admin = User::factory()->admin()->create();
+        $this->customer = User::factory()->create([
+            'role' => UserRole::Customer,
+            'must_change_password' => false,
+        ]);
+
+        $package = Package::create([
+            'name' => 'Paket Gold',
+            'slug' => 'paket-gold',
+            'price' => 200000,
+            'is_active' => true,
+        ]);
+
+        $template = Template::create([
+            'name' => 'Master Template',
+            'slug' => 'master-template',
+            'category' => 'Modern',
+            'design_data' => json_encode(['components' => []]),
+            'is_active' => true,
+        ]);
+
+        $order = Order::create([
+            'customer_id' => $this->customer->id,
+            'template_id' => $template->id,
+            'package_id' => $package->id,
+            'customer_name' => 'Faris & Zahra',
+            'customer_whatsapp' => '081234567890',
+            'total_amount' => 200000,
+        ]);
+
+        $this->invitation = $order->createWorkingCopyInvitation();
+    }
+
+    public function test_admin_can_access_visual_editor(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.editor', $this->invitation));
+
+        $response->assertSuccessful();
+        $response->assertSee('Visual Editor');
+        $response->assertSee($this->invitation->title);
+        $response->assertSee('grapesjs');
+    }
+
+    public function test_customer_is_forbidden_from_accessing_visual_editor(): void
+    {
+        $response = $this->actingAs($this->customer)->get(route('admin.editor', $this->invitation));
+
+        // Pelanggan mutlak dilarang mengakses editor
+        $response->assertForbidden();
+    }
+
+    public function test_unauthenticated_user_cannot_access_visual_editor(): void
+    {
+        $response = $this->get(route('admin.editor', $this->invitation));
+
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_admin_can_save_design_and_create_version_history(): void
+    {
+        $newDesignData = json_encode([
+            'components' => [
+                ['type' => 'text', 'content' => 'Walimatul Ursy Faris & Zahra']
+            ],
+            'styles' => []
+        ]);
+
+        $response = $this->actingAs($this->admin)->postJson(route('admin.editor.save', $this->invitation), [
+            'design_data' => $newDesignData,
+            'html' => '<div>Walimatul Ursy Faris & Zahra</div>',
+            'css' => 'div { color: red; }',
+            'summary' => 'Revisi nama mempelai dan warna font',
+        ]);
+
+        $response->assertSuccessful();
+        $response->assertJson([
+            'success' => true,
+            'version_number' => 1,
+        ]);
+
+        // Verifikasi database
+        $this->assertDatabaseHas('invitation_versions', [
+            'invitation_id' => $this->invitation->id,
+            'version_number' => 1,
+            'change_summary' => 'Revisi nama mempelai dan warna font',
+        ]);
+
+        $freshInvitation = $this->invitation->fresh();
+        $this->assertEquals($newDesignData, $freshInvitation->design_data);
+        $this->assertEquals('<div>Walimatul Ursy Faris & Zahra</div>', $freshInvitation->published_html);
+
+        // Simpan versi kedua
+        $secondDesignData = json_encode(['components' => ['updated' => true]]);
+        $secondResponse = $this->actingAs($this->admin)->postJson(route('admin.editor.save', $this->invitation), [
+            'design_data' => $secondDesignData,
+            'summary' => 'Perubahan kedua',
+        ]);
+
+        $secondResponse->assertJson([
+            'success' => true,
+            'version_number' => 2,
+        ]);
+
+        $this->assertEquals(2, $this->invitation->versions()->count());
+    }
+
+    public function test_admin_can_upload_media_asset(): void
+    {
+        $fakeImage = UploadedFile::fake()->image('wedding-cover.webp', 800, 600);
+
+        $response = $this->actingAs($this->admin)->postJson(route('admin.editor.upload', $this->invitation), [
+            'files' => [$fakeImage],
+        ]);
+
+        $response->assertSuccessful();
+        $response->assertJsonStructure([
+            'data' => [
+                '*' => ['id', 'src', 'name', 'type'],
+            ]
+        ]);
+
+        $this->assertDatabaseHas('invitation_media', [
+            'invitation_id' => $this->invitation->id,
+            'original_name' => 'wedding-cover.webp',
+            'file_type' => 'image',
+        ]);
+    }
+
+    public function test_invalid_file_extension_is_rejected(): void
+    {
+        $fakeScript = UploadedFile::fake()->create('malicious.php', 100);
+
+        $response = $this->actingAs($this->admin)->postJson(route('admin.editor.upload', $this->invitation), [
+            'files' => [$fakeScript],
+        ]);
+
+        $response->assertStatus(422);
+        $this->assertDatabaseMissing('invitation_media', [
+            'original_name' => 'malicious.php',
+        ]);
+    }
+
+    public function test_admin_can_load_historical_version(): void
+    {
+        $version = $this->invitation->saveNewVersion(
+            json_encode(['version' => '1.0']),
+            $this->admin,
+            'Versi Awal'
+        );
+
+        $response = $this->actingAs($this->admin)->getJson(
+            route('admin.editor.version', [$this->invitation, $version])
+        );
+
+        $response->assertSuccessful();
+        $response->assertJson([
+            'version_number' => 1,
+            'summary' => 'Versi Awal',
+        ]);
+    }
+}

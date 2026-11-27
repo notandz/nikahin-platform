@@ -5,6 +5,31 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.0] - 2026-11-27
+
+### Added
+- Integrasi visual editor GrapesJS untuk Admin di `/admin/editor/{invitation}`.
+- Komponen blok siap pakai khusus undangan digital:
+  - Cover Utama (Hero section dengan nama mempelai dan tombol interaktif 'Buka Undangan').
+  - Profil Mempelai Pria & Wanita (Foto melingkar, data orang tua, dan styling elegan).
+  - Rangkaian Acara (Kartu Akad Nikah & Resepsi dengan waktu, tempat, dan peta).
+  - Countdown Timer interaktif menuju hari H.
+  - Galeri Foto grid responsif.
+  - Form RSVP & Buku Tamu/Doa Restu.
+- Device Switcher Toolbar untuk penyesuaian tata letak responsif (Desktop, Tablet 768px, Mobile 375px).
+- Asset Manager backend & frontend terintegrasi:
+  - Upload file gambar (`jpg`, `jpeg`, `png`, `webp`) dan audio (`mp3`).
+  - Penyimpanan file terisolasi per folder undangan (`invitations/{id}/`).
+  - Penamaan file UUID acak yang aman dari path traversal.
+  - Validasi ketat yang menolak file berbahaya (`.php`, executable).
+- Sistem riwayat revisi dan snapshot versi (`invitation_versions`):
+  - Tombol simpan draft via AJAX tanpa reload halaman.
+  - Dropdown snapshot versi historis untuk inspeksi dan rollback desain.
+- Tombol aksi "Buka Editor Desain" di tabel pesanan Filament (`OrderResource`).
+- Rangkaian pengujian otomatis visual editor (`tests/Feature/EditorTest.php`) dengan 100% kelulusan (23 tests, 76 assertions).
+
+---
+
 ## [0.2.0] - 2026-11-27
 
 ### Added

@@ -104,6 +104,14 @@ class OrdersTable
                             ->send();
                     }),
 
+                Action::make('openEditor')
+                    ->label('Buka Editor Desain')
+                    ->icon(Heroicon::OutlinedPaintBrush)
+                    ->color('warning')
+                    ->visible(fn (Order $record) => $record->invitation()->exists())
+                    ->url(fn (Order $record) => route('admin.editor', $record->invitation))
+                    ->openUrlInNewTab(),
+
                 EditAction::make(),
             ])
             ->toolbarActions([

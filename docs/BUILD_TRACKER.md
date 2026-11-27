@@ -11,8 +11,8 @@ Dokumen ini melacak kemajuan pengerjaan proyek langkah demi langkah (*step-by-st
 | **0** | Arsitektur, Dokumentasi, & Setup Tracking | `v0.0.1` | **SELESAI** | `v0.0.1-init` |
 | **1** | Fondasi, Laravel, Auth, & Multi-Role | `v0.1.0` | **SELESAI** | `v0.1.0-phase1-foundation` |
 | **2** | Operasional Admin Filament & Manajemen Pesanan | `v0.2.0` | **SELESAI** | `v0.2.0-phase2-admin` |
-| **3** | Visual Editor GrapesJS & Template Engine | `v0.3.0` | **BERIKUTNYA** | `v0.3.0-phase3-editor` |
-| **4** | Preview Privat, Revisi, & Compiler Publikasi | `v0.4.0` | Tertunda | `v0.4.0-phase4-publish` |
+| **3** | Visual Editor GrapesJS & Template Engine | `v0.3.0` | **SELESAI** | `v0.3.0-phase3-editor` |
+| **4** | Preview Privat, Revisi, & Compiler Publikasi | `v0.4.0` | **BERIKUTNYA** | `v0.4.0-phase4-publish` |
 | **5** | Dashboard Pelanggan & Distribusi Tamu | `v0.5.0` | Tertunda | `v0.5.0-phase5-customer` |
 | **6** | Halaman Undangan Publik, RSVP, & Buku Tamu | `v0.6.0` | Tertunda | `v0.6.0-phase6-invitation` |
 | **7** | Lifecycle 365 Hari, Scheduler, & Purging | `v0.7.0` | Tertunda | `v0.7.0-phase7-lifecycle` |
@@ -61,12 +61,12 @@ Dokumen ini melacak kemajuan pengerjaan proyek langkah demi langkah (*step-by-st
 ### 🎨 Fase 3: Visual Editor (GrapesJS) & Komponen Template
 *Target: Admin dapat mendesain salinan kerja undangan menggunakan GrapesJS canvas secara visual.*
 
-- [ ] **Step 3.1:** Setup canvas GrapesJS di area khusus admin.
-- [ ] **Step 3.2:** Integrasi komponen blok undangan (Cover, Mempelai, Acara, Peta, Countdown, Galeri, Audio, Form RSVP).
-- [ ] **Step 3.3:** Asset Manager untuk upload foto/musik lokal ke folder storage undangan terkait.
-- [ ] **Step 3.4:** Penyimpanan draft dan riwayat versi (`invitation_versions`) berbasis JSON.
-- [ ] **Step 3.5:** Responsive preview toggle (Desktop, Tablet, Mobile) di dalam editor.
-- [ ] **Checkpoint Fase 3:** Update `VERSION` ke `0.3.0`, catat di `CHANGELOG.md`, commit & tag `v0.3.0-phase3-editor`.
+- [x] **Step 3.1:** Setup canvas GrapesJS di area khusus admin.
+- [x] **Step 3.2:** Integrasi komponen blok undangan (Cover, Mempelai, Acara, Peta, Countdown, Galeri, Audio, Form RSVP).
+- [x] **Step 3.3:** Asset Manager untuk upload foto/musik lokal ke folder storage undangan terkait.
+- [x] **Step 3.4:** Penyimpanan draft dan riwayat versi (`invitation_versions`) berbasis JSON.
+- [x] **Step 3.5:** Responsive preview toggle (Desktop, Tablet, Mobile) di dalam editor.
+- [x] **Checkpoint Fase 3:** Update `VERSION` ke `0.3.0`, catat di `CHANGELOG.md`, commit & tag `v0.3.0-phase3-editor`.
 
 ---
 

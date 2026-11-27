@@ -35,4 +35,13 @@ Route::middleware('auth')->group(function () {
             return view('customer.dashboard');
         })->name('dashboard');
     });
+
+    // Area Visual Editor Admin (GrapesJS)
+    Route::middleware('admin')->prefix('admin/editor')->name('admin.editor')->group(function () {
+        Route::get('/{invitation}', [\App\Http\Controllers\Admin\EditorController::class, 'edit'])->name('');
+        Route::post('/{invitation}/save', [\App\Http\Controllers\Admin\EditorController::class, 'save'])->name('.save');
+        Route::get('/{invitation}/assets', [\App\Http\Controllers\Admin\EditorController::class, 'getAssets'])->name('.assets');
+        Route::post('/{invitation}/assets', [\App\Http\Controllers\Admin\EditorController::class, 'uploadAsset'])->name('.upload');
+        Route::get('/{invitation}/versions/{version}', [\App\Http\Controllers\Admin\EditorController::class, 'loadVersion'])->name('.version');
+    });
 });
