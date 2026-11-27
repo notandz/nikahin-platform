@@ -47,7 +47,7 @@ class LoginController extends Controller
 
         // 2. Redirect berdasarkan peran user
         if ($user->isAdmin()) {
-            return redirect()->intended(route('admin.dashboard'));
+            return redirect()->intended(route('filament.admin.pages.dashboard'));
         }
 
         return redirect()->intended(route('customer.dashboard'));

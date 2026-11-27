@@ -1,5 +1,6 @@
 /node_modules
 /public/hot
+/public/js/filament
 /public/storage
 /storage/*.key
 /storage/app/*
@@ -28,3 +29,6 @@ yarn-error.log
 /.vscode
 .DS_Store
 Thumbs.db
+
+/public/css/filament
+/public/fonts/filament

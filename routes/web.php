@@ -29,13 +29,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/password/change', [PasswordChangeController::class, 'showChangeForm'])->name('password.change');
     Route::post('/password/change', [PasswordChangeController::class, 'update'])->name('password.change.update');
 
-    // Area Khusus Administrator
-    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
-    });
-
     // Area Khusus Pelanggan (Host Acara)
     Route::middleware(['customer', 'password.changed'])->prefix('customer')->name('customer.')->group(function () {
         Route::get('/', function () {

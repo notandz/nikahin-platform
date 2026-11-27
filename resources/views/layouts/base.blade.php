@@ -47,7 +47,7 @@
                         </span>
 
                         @if(Auth::user()->isAdmin())
-                            <a href="{{ route('admin.dashboard') }}" class="text-sm font-semibold text-slate-700 hover:text-brand-600">Admin Panel</a>
+                            <a href="{{ url('/admin') }}" class="text-sm font-semibold text-slate-700 hover:text-brand-600">Admin Panel</a>
                         @else
                             <a href="{{ route('customer.dashboard') }}" class="text-sm font-semibold text-slate-700 hover:text-brand-600">Dashboard Tamu</a>
                         @endif

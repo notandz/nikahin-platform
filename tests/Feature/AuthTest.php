@@ -32,7 +32,7 @@ class AuthTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($admin);
-        $response->assertRedirect(route('admin.dashboard'));
+        $response->assertRedirect(route('filament.admin.pages.dashboard'));
     }
 
     public function test_customer_with_initial_password_is_redirected_to_password_change(): void
@@ -90,7 +90,7 @@ class AuthTest extends TestCase
             'must_change_password' => false,
         ]);
 
-        $response = $this->actingAs($customer)->get(route('admin.dashboard'));
+        $response = $this->actingAs($customer)->get('/admin');
 
         $response->assertStatus(403);
     }
@@ -106,7 +106,7 @@ class AuthTest extends TestCase
 
     public function test_unauthenticated_user_cannot_access_protected_areas(): void
     {
-        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
+        $this->get('/admin')->assertRedirect(route('filament.admin.auth.login'));
         $this->get(route('customer.dashboard'))->assertRedirect(route('login'));
     }
 

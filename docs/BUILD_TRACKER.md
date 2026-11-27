@@ -10,8 +10,8 @@ Dokumen ini melacak kemajuan pengerjaan proyek langkah demi langkah (*step-by-st
 | :---: | :--- | :---: | :---: | :--- |
 | **0** | Arsitektur, Dokumentasi, & Setup Tracking | `v0.0.1` | **SELESAI** | `v0.0.1-init` |
 | **1** | Fondasi, Laravel, Auth, & Multi-Role | `v0.1.0` | **SELESAI** | `v0.1.0-phase1-foundation` |
-| **2** | Operasional Admin Filament & Manajemen Pesanan | `v0.2.0` | **BERIKUTNYA** | `v0.2.0-phase2-admin` |
-| **3** | Visual Editor GrapesJS & Template Engine | `v0.3.0` | Tertunda | `v0.3.0-phase3-editor` |
+| **2** | Operasional Admin Filament & Manajemen Pesanan | `v0.2.0` | **SELESAI** | `v0.2.0-phase2-admin` |
+| **3** | Visual Editor GrapesJS & Template Engine | `v0.3.0` | **BERIKUTNYA** | `v0.3.0-phase3-editor` |
 | **4** | Preview Privat, Revisi, & Compiler Publikasi | `v0.4.0` | Tertunda | `v0.4.0-phase4-publish` |
 | **5** | Dashboard Pelanggan & Distribusi Tamu | `v0.5.0` | Tertunda | `v0.5.0-phase5-customer` |
 | **6** | Halaman Undangan Publik, RSVP, & Buku Tamu | `v0.6.0` | Tertunda | `v0.6.0-phase6-invitation` |
@@ -46,15 +46,15 @@ Dokumen ini melacak kemajuan pengerjaan proyek langkah demi langkah (*step-by-st
 ### 🏢 Fase 2: Operasional Admin (Filament Panel)
 *Target: Panel admin Filament siap untuk mengelola paket, master template, pesanan, dan verifikasi pembayaran.*
 
-- [ ] **Step 2.1:** Instalasi & konfigurasi Filament v3 Admin Panel.
-- [ ] **Step 2.2:** Migrasi & Model untuk `packages` dan `templates`.
-- [ ] **Step 2.3:** CRUD Resource Filament untuk Paket Layanan (`PackageResource`).
-- [ ] **Step 2.4:** CRUD Resource Filament untuk Master Template (`TemplateResource`).
-- [ ] **Step 2.5:** Migrasi & Model untuk `orders` dan `order_materials`.
-- [ ] **Step 2.6:** Resource Filament untuk Pesanan (`OrderResource`) dengan state machine status pesanan dan verifikasi pembayaran manual.
-- [ ] **Step 2.7:** Fitur pembuatan salinan kerja (`invitations`) otomatis saat pesanan dibuat tanpa memodifikasi master template.
-- [ ] **Step 2.8:** Uji Feature Operasional Admin & isolasi salinan kerja.
-- [ ] **Checkpoint Fase 2:** Update `VERSION` ke `0.2.0`, catat di `CHANGELOG.md`, commit & tag `v0.2.0-phase2-admin`.
+- [x] **Step 2.1:** Instalasi & konfigurasi Filament v3 Admin Panel.
+- [x] **Step 2.2:** Migrasi & Model untuk `packages` dan `templates`.
+- [x] **Step 2.3:** CRUD Resource Filament untuk Paket Layanan (`PackageResource`).
+- [x] **Step 2.4:** CRUD Resource Filament untuk Master Template (`TemplateResource`).
+- [x] **Step 2.5:** Migrasi & Model untuk `orders` dan `order_materials`.
+- [x] **Step 2.6:** Resource Filament untuk Pesanan (`OrderResource`) dengan state machine status pesanan dan verifikasi pembayaran manual.
+- [x] **Step 2.7:** Fitur pembuatan salinan kerja (`invitations`) otomatis saat pesanan dibuat tanpa memodifikasi master template.
+- [x] **Step 2.8:** Uji Feature Operasional Admin & isolasi salinan kerja.
+- [x] **Checkpoint Fase 2:** Update `VERSION` ke `0.2.0`, catat di `CHANGELOG.md`, commit & tag `v0.2.0-phase2-admin`.
 
 ---
 

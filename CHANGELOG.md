@@ -5,6 +5,25 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.2.0] - 2026-11-27
+
+### Added
+- Instalasi Filament Admin Panel v5/v3 terintegrasi di `/admin`.
+- Migrasi dan model `Package` (Paket Layanan: harga, kuota foto, kuota revisi, fitur musik, RSVP, buku tamu).
+- Migrasi dan model `Template` (Master Template Desain: kategori, thumbnail, demo URL, JSON design data).
+- Migrasi dan model `Order` & `OrderMaterial` (Nomor pesanan otomatis, verifikasi manual pembayaran, data pengantin & acara).
+- Migrasi dan model `Invitation` (Salinan kerja desain pesanan terisolasi).
+- Enums `PaymentStatus` (`unpaid`, `paid`) dan `OrderStatus` (10 transisi state machine).
+- Filament CRUD Resources:
+  - `PackageResource`: Manajemen paket dan fitur katalog.
+  - `TemplateResource`: Manajemen cetak biru master template.
+  - `OrderResource`: Manajemen pesanan, tombol aksi verifikasi bayar manual, dan tombol kloning salinan kerja desain.
+- Logika bisnis kloning `createWorkingCopyInvitation()`: Menggandakan data desain master ke salinan kerja pesanan tanpa pernah mengubah master template.
+- Seeder komprehensif paket default (Bronze, Silver, Gold), master template (Modern, Javanese, Islamic), dan pesanan contoh.
+- Rangkaian pengujian otomatis operasi admin (`tests/Feature/AdminOperationTest.php`) dengan 100% kelulusan (16 tests, 50 assertions).
+
+---
+
 ## [0.1.0] - 2026-11-27
 
 ### Added
