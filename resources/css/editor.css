@@ -42,12 +42,9 @@ html, body {
 }
 
 .gjs-frame-wrapper {
-    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 12px;
-    overflow: hidden;
-    margin-top: 12px;
-    margin-bottom: 12px;
+    box-shadow: 0 20px 55px -10px rgba(0, 0, 0, 0.8);
+    border-left: 1px solid rgba(148, 163, 184, 0.22);
+    border-right: 1px solid rgba(148, 163, 184, 0.22);
 }
 
 /* Figma-Style Canvas Selection Highlight & Floating Toolbar */

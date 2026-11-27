@@ -204,6 +204,37 @@ window.initWeddingEditor = function (config) {
             else current[key] = val;
         });
         comp.setStyle(current);
+
+        // Pastikan aturan CSS berbasis ID sinkron tanpa bentrok media query
+        const id = comp.getId();
+        if (id && editor?.CssComposer) {
+            const baseRule = editor.CssComposer.getIdRule(id);
+            if (baseRule) {
+                baseRule.setStyle(current);
+            }
+        }
+    }
+
+    // Gabungkan & bersihkan aturan @media lama (mis. max-width: 480px) ke aturan dasar agar mode HP & Desktop selalu merespon identik
+    function normalizeLegacyMediaRules() {
+        if (!editor?.CssComposer) return;
+        const allRules = editor.CssComposer.getAll();
+        const mediaRules = allRules.filter((r) => Boolean(r.get('mediaText')));
+        mediaRules.forEach((rule) => {
+            const style = rule.getStyle() || {};
+            const selectors = rule.getSelectors();
+            if (selectors && selectors.length === 1 && selectors.at(0)?.isId()) {
+                const id = selectors.at(0).get('name');
+                const baseRule = editor.CssComposer.getIdRule(id);
+                if (baseRule) {
+                    baseRule.setStyle({ ...(baseRule.getStyle() || {}), ...style });
+                } else {
+                    rule.set('mediaText', '');
+                    return;
+                }
+            }
+            allRules.remove(rule);
+        });
     }
 
     // ==========================================
@@ -224,8 +255,8 @@ window.initWeddingEditor = function (config) {
         deviceManager: {
             default: 'Mobile',
             devices: [
-                { name: 'Mobile', width: '400px', widthMedia: '480px' },
-                { name: 'Desktop', width: '' },
+                { id: 'Mobile', name: 'Mobile', width: '400px', widthMedia: '' },
+                { id: 'Desktop', name: 'Desktop', width: '', widthMedia: '' },
             ],
         },
         layerManager: {
@@ -247,8 +278,6 @@ window.initWeddingEditor = function (config) {
         },
     });
 
-    editor.setDevice('Mobile');
-
     editor.on('load', () => {
         const doc = editor.Canvas.getDocument();
         if (doc && !doc.getElementById('studio-base-css')) {
@@ -261,7 +290,10 @@ window.initWeddingEditor = function (config) {
             `;
             doc.head.appendChild(style);
         }
+        normalizeLegacyMediaRules();
         enforceElementRules(editor.getWrapper());
+        editor.Devices.select('Mobile');
+        setTimeout(() => editor.refresh(), 120);
     });
 
     // Load initial design data
@@ -1350,7 +1382,7 @@ window.initWeddingEditor = function (config) {
     };
 
     window.setEditorDevice = function (device) {
-        editor.setDevice(device);
+        editor.Devices.select(device);
         document.querySelectorAll('.device-btn').forEach((btn) => {
             btn.classList.remove('bg-slate-700', 'text-white');
             btn.classList.add('text-slate-400');
@@ -1360,6 +1392,27 @@ window.initWeddingEditor = function (config) {
             activeBtn.classList.add('bg-slate-700', 'text-white');
             activeBtn.classList.remove('text-slate-400');
         }
+        setTimeout(() => {
+            editor.refresh();
+            const sel = editor.getSelected();
+            if (sel) renderRightInspector(sel);
+        }, 380);
+    };
+
+    // Toggle drawer untuk layar sempit (< 1024px) agar editor juga nyaman dibuka dari HP/tablet
+    window.toggleMobilePanel = function (side) {
+        const left = document.getElementById('studio-left-sidebar');
+        const right = document.getElementById('studio-right-sidebar');
+        if (side === 'left' && left) {
+            const willOpen = left.classList.contains('hidden');
+            left.classList.toggle('hidden', !willOpen);
+            if (willOpen && right) right.classList.add('hidden');
+        } else if (side === 'right' && right) {
+            const willOpen = right.classList.contains('hidden');
+            right.classList.toggle('hidden', !willOpen);
+            if (willOpen && left) left.classList.add('hidden');
+        }
+        setTimeout(() => editor.refresh(), 100);
     };
 
     let isPreview = false;
@@ -1448,6 +1501,7 @@ window.initWeddingEditor = function (config) {
             const data = await res.json();
             if (data.design_data) {
                 editor.loadProjectData(data.design_data);
+                normalizeLegacyMediaRules();
                 enforceElementRules(editor.getWrapper());
                 showToast(`✅ Versi ${data.version_number} dimuat!`);
             }

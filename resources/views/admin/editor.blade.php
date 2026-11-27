@@ -94,7 +94,12 @@
         <!-- ================================================================== -->
         <!-- COLUMN 1 (LEFT): LAYERS, ADD BLOCKS, MEDIA GALLERY                 -->
         <!-- ================================================================== -->
-        <aside id="studio-left-sidebar" class="w-[270px] bg-slate-900 border-r border-slate-800 flex flex-col h-full shrink-0 z-20">
+        <aside id="studio-left-sidebar" class="hidden lg:flex fixed lg:static inset-y-0 left-0 w-[280px] lg:w-[270px] bg-slate-900 border-r border-slate-800 flex-col h-full shrink-0 z-40 lg:z-20 shadow-2xl lg:shadow-none">
+            <!-- Mobile Drawer Header -->
+            <div class="lg:hidden h-10 px-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <span class="text-xs font-bold text-white">📂 Panel Lapisan &amp; Galeri</span>
+                <button type="button" onclick="toggleMobilePanel('left')" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-white text-xs">✕</button>
+            </div>
             <!-- Left Sidebar Tabs -->
             <div class="grid grid-cols-3 bg-slate-950 border-b border-slate-800 text-[11px]">
                 <button type="button" id="left-tab-layers" onclick="switchLeftTab('layers')" class="left-tab-btn py-2.5 font-semibold text-rose-400 border-b-2 border-rose-500 bg-slate-900/60 flex items-center justify-center gap-1 transition">
@@ -159,10 +164,13 @@
         <!-- ================================================================== -->
         <!-- COLUMN 3 (RIGHT): ROLE-BASED CONTEXTUAL FIGMA INSPECTOR            -->
         <!-- ================================================================== -->
-        <aside id="studio-right-sidebar" class="w-[310px] bg-slate-900 border-l border-slate-800 flex flex-col h-full shrink-0 z-20">
-            <div class="h-9 px-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <aside id="studio-right-sidebar" class="hidden lg:flex fixed lg:static inset-y-0 right-0 w-[300px] lg:w-[310px] bg-slate-900 border-l border-slate-800 flex-col h-full shrink-0 z-40 lg:z-20 shadow-2xl lg:shadow-none">
+            <div class="h-10 lg:h-9 px-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">🎨 Pengaturan Elemen</span>
-                <span id="insp-role-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold border"></span>
+                <div class="flex items-center gap-1.5">
+                    <span id="insp-role-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold border"></span>
+                    <button type="button" onclick="toggleMobilePanel('right')" class="lg:hidden px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-white text-xs">✕</button>
+                </div>
             </div>
 
             <div class="flex-1 overflow-y-auto p-3">
@@ -563,6 +571,19 @@
             </div>
         </aside>
     </div>
+
+    <!-- Mobile Bottom Dock (< 1024px) -->
+    <nav class="lg:hidden h-12 bg-slate-900 border-t border-slate-800 grid grid-cols-3 text-[11px] font-semibold shrink-0 z-30">
+        <button type="button" onclick="toggleMobilePanel('left')" class="flex items-center justify-center gap-1.5 text-slate-300 hover:text-white active:bg-slate-800 border-r border-slate-800">
+            <span>📂</span><span>Lapisan &amp; Galeri</span>
+        </button>
+        <button type="button" onclick="toggleMobilePanel('right')" class="flex items-center justify-center gap-1.5 text-rose-400 hover:text-rose-300 active:bg-slate-800 border-r border-slate-800">
+            <span>🎨</span><span>Atur Elemen</span>
+        </button>
+        <button type="button" onclick="saveEditorDesign()" class="flex items-center justify-center gap-1.5 text-emerald-400 hover:text-emerald-300 active:bg-slate-800">
+            <span>💾</span><span>Simpan</span>
+        </button>
+    </nav>
 
     <!-- Floating Toast Notification -->
     <div id="editor-toast" class="hidden opacity-0"></div>
