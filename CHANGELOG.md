@@ -7,6 +7,16 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ## [0.3.1] - 2026-11-27
 
+### Added
+- Antarmuka (UI/UX) Visual Editor yang disederhanakan khusus untuk admin non-teknis / awam:
+  - Sidebar disederhanakan menjadi 2 tab intuitif: `🧩 Tambah Bagian` dan `🎨 Atur Tampilan` (menghilangkan tab teknis seperti *Layer DOM* dan *HTML Traits*).
+  - Penghapusan pengaturan CSS tingkat lanjut yang membingungkan (*Flexbox, display, complex margin/padding box, float, z-index*).
+  - Style Manager ramah awam dengan bahasa Indonesia sehari-hari (*Model Huruf, Ukuran Huruf, Ketebalan, Warna Tulisan, Posisi Tulisan, Warna & Gambar Latar, Lengkungan Sudut, Jarak Ruang*).
+  - Mode Tampilan otomatis fokus ke **📱 Layar HP (Mobile-First)** karena 95% undangan digital dibuka di smartphone, dengan opsi beralih ke **💻 Layar Komputer**.
+  - Interaksi foto instan: **Klik dua kali pada foto langsung membuka galeri media** untuk memilih/mengunggah foto baru tanpa perlu menyentuh URL.
+  - Banner panduan cepat (*Quick Tips Bar*) di bagian atas editor yang memandu cara mengetik langsung dan mengganti gambar.
+  - Blok siap pakai khusus pernikahan dengan ikon visual menarik (*Sampul Pembuka, Profil Pengantin, Jadwal Acara, Hitung Mundur, Peta & Lokasi, Amplop Digital, Galeri Foto, Tulisan Bebas, Foto Satuan*).
+
 ### Changed
 - Migrasi dependensi visual editor GrapesJS dari CDN eksternal (`unpkg.com`) menjadi self-hosted via NPM (`grapesjs`) dan dibundel secara lokal menggunakan Vite (`npm run build`).
 - Bundle stylesheet khusus `resources/css/editor.css` dan modul interaksi JavaScript `resources/js/editor.js`.

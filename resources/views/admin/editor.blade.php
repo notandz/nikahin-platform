@@ -103,11 +103,12 @@
 <body class="text-slate-100 flex flex-col h-screen select-none">
 
     <!-- Top Navigation Toolbar -->
-    <header class="h-[60px] bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between shrink-0 z-20">
+    <header class="h-[62px] bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between shrink-0 z-20">
         <!-- Left: Project Info & Back -->
         <div class="flex items-center gap-3">
-            <a href="{{ url('/admin/orders') }}" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Kembali ke Pesanan">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            <a href="{{ url('/admin/orders') }}" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition flex items-center gap-1.5 text-xs font-medium" title="Kembali ke Daftar Pesanan">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span class="hidden sm:inline">Pesanan</span>
             </a>
             <div>
                 <div class="flex items-center gap-2">
@@ -118,65 +119,75 @@
                 </div>
                 <div class="text-[11px] text-slate-400">
                     Paket: <strong class="text-slate-300">{{ $package->name ?? 'Custom' }}</strong> |
-                    Slug: <code class="text-rose-400">/u/{{ $invitation->slug }}</code>
+                    Link Tamu: <code class="text-rose-400">/u/{{ $invitation->slug }}</code>
                 </div>
             </div>
         </div>
 
         <!-- Center: Device Switcher & Quick Tools -->
         <div class="flex items-center gap-2">
-            <!-- Device Switcher -->
+            <!-- Device Switcher (Mobile First) -->
             <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700/60 text-xs">
-                <button id="btnDeviceDesktop" class="device-btn px-3 py-1.5 rounded-lg font-medium text-white bg-slate-700 transition flex items-center gap-1.5" onclick="setDevice('Desktop')">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                    <span>Desktop</span>
-                </button>
-                <button id="btnDeviceTablet" class="device-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition flex items-center gap-1.5" onclick="setDevice('Tablet')">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                    <span>Tablet</span>
-                </button>
-                <button id="btnDeviceMobile" class="device-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition flex items-center gap-1.5" onclick="setDevice('Mobile')">
+                <button id="btnDeviceMobile" class="device-btn px-3 py-1.5 rounded-lg font-medium text-white bg-slate-700 transition flex items-center gap-1.5" onclick="setDevice('Mobile')" title="Lihat Tampilan Smartphone (95% Tamu Membuka di HP)">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                    <span>Mobile</span>
+                    <span>Layar HP</span>
+                </button>
+                <button id="btnDeviceDesktop" class="device-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition flex items-center gap-1.5" onclick="setDevice('Desktop')" title="Lihat Tampilan Komputer / Laptop">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <span>Komputer</span>
                 </button>
             </div>
 
-            <!-- Action Buttons: Undo, Redo, Preview, View Code -->
+            <!-- Tombol Aksi Cepat: Galeri, Undo, Redo, Preview -->
             <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700/60 text-xs">
-                <button onclick="editor.runCommand('core:undo')" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition" title="Undo (Ctrl+Z)">
+                <button onclick="openAssetManager()" class="px-2.5 py-1.5 text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition flex items-center gap-1.5 font-medium" title="Buka Galeri Foto & Musik">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span class="hidden md:inline">Galeri Foto</span>
+                </button>
+                <div class="w-px h-4 bg-slate-700 mx-1"></div>
+                <button onclick="editor.runCommand('core:undo')" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition" title="Batal (Undo / Ctrl+Z)">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
                 </button>
-                <button onclick="editor.runCommand('core:redo')" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition" title="Redo (Ctrl+Y)">
+                <button onclick="editor.runCommand('core:redo')" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition" title="Ulangi (Redo / Ctrl+Y)">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6"/></svg>
                 </button>
                 <div class="w-px h-4 bg-slate-700 mx-1"></div>
-                <button onclick="togglePreview()" id="btnPreview" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition" title="Mode Pratinjau (Preview)">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                </button>
-                <button onclick="openAssetManager()" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition" title="Galeri Media / Aset">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <button onclick="togglePreview()" id="btnPreview" class="px-2.5 py-1.5 text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition flex items-center gap-1.5 font-medium" title="Pratinjau Layar Penuh">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    <span class="hidden md:inline">Pratinjau</span>
                 </button>
             </div>
         </div>
 
         <!-- Right: Version History & Save Button -->
         <div class="flex items-center gap-3">
-            <div class="flex items-center gap-1.5 text-xs text-slate-400">
+            <div class="hidden lg:flex items-center gap-1.5 text-xs text-slate-400">
                 <span>Versi:</span>
                 <select id="versionSelect" onchange="switchVersion(this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-rose-500">
-                    <option value="current">Versi Aktif</option>
+                    <option value="current">Versi Terakhir</option>
                     @foreach($versions as $ver)
                         <option value="{{ $ver->id }}">V{{ $ver->version_number }} ({{ $ver->created_at->format('d/m H:i') }})</option>
                     @endforeach
                 </select>
             </div>
 
-            <button id="btnSaveDraft" onclick="saveDesign()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs shadow-md transition flex items-center gap-1.5">
+            <button id="btnSaveDraft" onclick="saveDesign()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5">
                 <svg id="saveIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-                <span id="saveText">Simpan Draft</span>
+                <span id="saveText">Simpan Perubahan</span>
             </button>
         </div>
     </header>
+
+    <!-- Quick Help & User Guide Banner -->
+    <div class="bg-slate-900/90 border-b border-slate-800 px-4 py-1.5 flex items-center justify-between text-[11px] text-slate-300 shrink-0">
+        <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-rose-500/20 text-rose-400 font-bold text-[10px]">💡</span>
+            <span><strong>Cara Mudah:</strong> Klik 2x pada tulisan untuk langsung mengetik di layar. Klik 2x pada foto untuk mengganti gambar dari galeri.</span>
+        </div>
+        <div class="text-[11px] text-slate-400 hidden lg:block">
+            Tarik (drag) blok dari menu kanan ke layar untuk menambah bagian baru.
+        </div>
+    </div>
 
     <!-- Main Workspace (Canvas + Sidebar) -->
     <div class="flex flex-1 overflow-hidden relative">
@@ -185,34 +196,39 @@
             <div id="gjs-canvas" class="h-full w-full"></div>
         </div>
 
-        <!-- Right Sidebar (320px) -->
-        <aside class="w-80 bg-slate-900 border-l border-slate-800 flex flex-col h-full shrink-0 z-10">
-            <!-- Sidebar Navigation Tabs -->
-            <div class="grid grid-cols-4 bg-slate-950 border-b border-slate-800 text-xs">
-                <button onclick="switchTab('blocks')" id="tab-blocks" class="tab-btn py-3 font-semibold text-rose-500 border-b-2 border-rose-500 flex flex-col items-center gap-1 transition">
+        <!-- Right Sidebar (340px) Sederhana untuk Awam -->
+        <aside class="w-[340px] bg-slate-900 border-l border-slate-800 flex flex-col h-full shrink-0 z-10">
+            <!-- Sidebar Navigation: Hanya 2 Tab Ramah Pengguna -->
+            <div class="grid grid-cols-2 bg-slate-950 border-b border-slate-800 text-xs">
+                <button onclick="switchTab('blocks')" id="tab-blocks" class="tab-btn py-3 font-semibold text-rose-500 border-b-2 border-rose-500 flex items-center justify-center gap-1.5 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                    <span class="text-[10px]">Blok</span>
+                    <span>🧩 Tambah Bagian</span>
                 </button>
-                <button onclick="switchTab('styles')" id="tab-styles" class="tab-btn py-3 font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent flex flex-col items-center gap-1 transition">
+                <button onclick="switchTab('styles')" id="tab-styles" class="tab-btn py-3 font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent flex items-center justify-center gap-1.5 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 5 5 0 013-4.5 5 5 0 011.5-3.5 5 5 0 017 0 5 5 0 011.5 3.5 5 5 0 013 4.5 4 4 0 01-4 4H7z"/></svg>
-                    <span class="text-[10px]">Gaya</span>
-                </button>
-                <button onclick="switchTab('traits')" id="tab-traits" class="tab-btn py-3 font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent flex flex-col items-center gap-1 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span class="text-[10px]">Atribut</span>
-                </button>
-                <button onclick="switchTab('layers')" id="tab-layers" class="tab-btn py-3 font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent flex flex-col items-center gap-1 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                    <span class="text-[10px]">Layer</span>
+                    <span>🎨 Atur Tampilan</span>
                 </button>
             </div>
 
             <!-- Tab Content Panels -->
-            <div class="flex-1 overflow-y-auto p-3">
-                <div id="panel-blocks" class="tab-panel"></div>
-                <div id="panel-styles" class="tab-panel hidden"></div>
-                <div id="panel-traits" class="tab-panel hidden"></div>
-                <div id="panel-layers" class="tab-panel hidden"></div>
+            <div class="flex-1 overflow-y-auto">
+                <!-- Panel 1: Blok / Bagian Undangan -->
+                <div id="panel-blocks" class="tab-panel p-2"></div>
+
+                <!-- Panel 2: Pengaturan Gaya / Tampilan -->
+                <div id="panel-styles" class="tab-panel hidden p-2">
+                    <!-- Tombol Cepat Ganti Foto saat Gambar Dipilih -->
+                    <div id="quickChangePhotoBtn" class="hidden mb-3 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-center">
+                        <p class="text-xs text-rose-300 font-semibold mb-2">📸 Foto Sedang Dipilih</p>
+                        <button onclick="editor.runCommand('open-assets')" class="w-full py-2 px-3 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold shadow transition">
+                            Pilih / Ganti Foto dari Galeri
+                        </button>
+                    </div>
+
+                    <div class="p-2 mb-2 text-center text-xs text-slate-400 bg-slate-800/60 rounded-xl border border-slate-700/50">
+                        👆 Klik tulisan, tombol, atau latar mana saja di layar untuk mengatur tampilannya.
+                    </div>
+                </div>
             </div>
         </aside>
     </div>
