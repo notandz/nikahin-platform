@@ -27,7 +27,7 @@ Route::get('/u/{slug}', function (string $slug) {
     $invitation = \App\Models\Invitation::where('slug', $slug)->first();
 
     if ($invitation && ! empty($invitation->published_html)) {
-        $html = $invitation->published_html;
+        $html = trim((string) preg_replace('/^\s*<body[^>]*>|<\/body>\s*$/i', '', $invitation->published_html));
         $guestName = request()->query('to');
         if ($guestName) {
             $safeGuest = e($guestName);

@@ -164,10 +164,29 @@ window.initWeddingEditor = function (config) {
         return `#${hex(match[1])}${hex(match[2])}${hex(match[3])}`;
     }
 
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function getComponentRuleStyle(comp) {
+        if (!comp) return {};
+        const id = comp.getId();
+        const baseRule = id && editor?.CssComposer ? editor.CssComposer.getIdRule(id) : null;
+        const ruleStyle = baseRule ? { ...(baseRule.getStyle() || {}) } : {};
+        const compStyle = { ...(comp.getStyle() || {}) };
+        return { ...ruleStyle, ...compStyle };
+    }
+
     function extractBgImageUrl(comp, cs) {
         const dataBg = comp.getAttributes()?.['data-bg-url'];
         if (dataBg) return dataBg;
-        const raw = comp.getStyle()?.['background-image'] || comp.getStyle()?.['background'] || cs?.backgroundImage || '';
+        const st = getComponentRuleStyle(comp);
+        const raw = st['background-image'] || st['background'] || cs?.backgroundImage || '';
         const match = raw.match(/url\(["']?([^"')]+)["']?\)/i);
         return match ? match[1] : '';
     }
@@ -178,7 +197,8 @@ window.initWeddingEditor = function (config) {
             const parsed = parseFloat(attrOp);
             if (!Number.isNaN(parsed)) return parsed;
         }
-        const raw = comp.getStyle()?.['background-image'] || comp.getStyle()?.['background'] || cs?.backgroundImage || '';
+        const st = getComponentRuleStyle(comp);
+        const raw = st['background-image'] || st['background'] || cs?.backgroundImage || '';
         const match = raw.match(/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*([\d.]+)\s*\)/i);
         return match ? parseFloat(match[1]) : 0;
     }
@@ -197,7 +217,7 @@ window.initWeddingEditor = function (config) {
 
     function applyStyle(comp, props, removeKeys = []) {
         if (!comp) return;
-        const current = { ...(comp.getStyle() || {}) };
+        const current = getComponentRuleStyle(comp);
         removeKeys.forEach((key) => delete current[key]);
         Object.entries(props).forEach(([key, val]) => {
             if (val === null || val === undefined || val === '') delete current[key];
@@ -213,6 +233,7 @@ window.initWeddingEditor = function (config) {
                 baseRule.setStyle(current);
             }
         }
+        markDirty();
     }
 
     // Gabungkan & bersihkan aturan @media lama (mis. max-width: 480px) ke aturan dasar agar mode HP & Desktop selalu merespon identik
@@ -296,26 +317,90 @@ window.initWeddingEditor = function (config) {
         setTimeout(() => editor.refresh(), 120);
     });
 
-    // Load initial design data
-    if (initialDesignData) {
-        let parsedData = initialDesignData;
-        if (typeof initialDesignData === 'string') {
+    // Unsaved changes guard
+    let isDirty = false;
+    let isLoadingCanvas = true;
+
+    function markDirty() {
+        if (isLoadingCanvas) return;
+        isDirty = true;
+        const saveText = document.getElementById('saveText');
+        if (saveText && saveText.textContent === 'Simpan Perubahan') {
+            saveText.textContent = 'Simpan Perubahan •';
+        }
+    }
+
+    function clearDirty() {
+        isDirty = false;
+        const saveText = document.getElementById('saveText');
+        if (saveText && saveText.textContent.endsWith('•')) {
+            saveText.textContent = 'Simpan Perubahan';
+        }
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+        if (isDirty) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    const STARTER_BLANK_HTML = `
+        <div id="wedding-invitation" data-el-type="root" data-gjs-custom-name="💌 Halaman Undangan" style="background-color: #060a17; color: #cbd5e1; font-family: 'Plus Jakarta Sans', sans-serif; width: 100%; min-height: 100vh; overflow-x: hidden;">
+            <section data-el-type="section" data-gjs-custom-name="👰 Bagian Pembuka" style="position: relative; overflow: hidden; min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background-color: #0b1329; padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Konten Pembuka" style="position: relative; z-index: 10; max-width: 420px; background-color: transparent;">
+                    <h1 data-el-type="text" data-gjs-custom-name="🔤 Nama Pengantin" style="font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: #ffffff; margin-bottom: 12px;">Judul Undangan</h1>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Subjudul" style="font-size: 14px; color: #cbd5e1;">Klik dua kali untuk mengubah teks atau seret bagian baru dari menu Tambah di kiri.</p>
+                </div>
+            </section>
+        </div>
+    `;
+
+    function loadDesignIntoCanvas(rawData) {
+        isLoadingCanvas = true;
+        let parsedData = rawData;
+        if (typeof rawData === 'string') {
             try {
-                parsedData = JSON.parse(initialDesignData);
+                parsedData = JSON.parse(rawData);
             } catch (e) {
-                parsedData = initialDesignData;
+                parsedData = rawData;
             }
         }
 
+        let loaded = false;
         if (typeof parsedData === 'object' && parsedData !== null && (parsedData.pages || parsedData.components)) {
-            editor.loadProjectData(parsedData);
+            const hasPagesContent = Array.isArray(parsedData.pages) && parsedData.pages.length > 0;
+            const hasComponentsContent = Array.isArray(parsedData.components) && parsedData.components.length > 0;
+            if (hasPagesContent || hasComponentsContent) {
+                editor.loadProjectData(parsedData);
+                loaded = true;
+            }
         } else if (typeof parsedData === 'object' && parsedData !== null && parsedData.html) {
             editor.setComponents(parsedData.html);
             if (parsedData.css) editor.setStyle(parsedData.css);
+            loaded = true;
         } else if (typeof parsedData === 'string' && parsedData.trim().startsWith('<')) {
             editor.setComponents(parsedData);
+            loaded = true;
         }
+
+        // Pastikan selalu ada root #wedding-invitation agar builder rules & drop zone tidak rusak pada undangan kosong
+        const hasRoot = editor.getWrapper()?.find('#wedding-invitation')?.length > 0;
+        const hasAnyChild = (editor.getWrapper()?.components()?.length || 0) > 0;
+        if (!loaded || (!hasRoot && !hasAnyChild)) {
+            editor.setComponents(STARTER_BLANK_HTML);
+        }
+
+        normalizeLegacyMediaRules();
+        enforceElementRules(editor.getWrapper());
+        setTimeout(() => {
+            isLoadingCanvas = false;
+            clearDirty();
+        }, 200);
     }
+
+    // Load initial design data
+    loadDesignIntoCanvas(initialDesignData);
 
     // ==========================================
     // DECORATION (PNG / ORNAMENT) ENGINE
@@ -328,13 +413,14 @@ window.initWeddingEditor = function (config) {
         }
 
         // Pastikan wadah memiliki position: relative agar posisi absolute dekorasi terkunci rapi di dalamnya
-        const curStyle = containerComp.getStyle() || {};
+        const curStyle = getComponentRuleStyle(containerComp);
         if (!curStyle.position || curStyle.position === 'static') {
             applyStyle(containerComp, { position: 'relative', overflow: 'hidden' });
         }
 
-        const cleanName = displayName.replace(/\.[^/.]+$/, '').slice(0, 22);
-        const decoHtml = `<img data-el-type="decoration" data-gjs-custom-name="✨ ${cleanName}" data-pos-x="10" data-pos-y="10" data-rotate="0" data-flip-x="0" data-flip-y="0" src="${src}" alt="${cleanName}" style="position: absolute; left: 10%; top: 10%; width: 130px; height: auto; opacity: 0.9; z-index: 25; transform: rotate(0deg) scaleX(1) scaleY(1);">`;
+        const cleanName = escapeHtml(displayName.replace(/\.[^/.]+$/, '').slice(0, 22));
+        const safeSrc = escapeHtml(src);
+        const decoHtml = `<img data-el-type="decoration" data-gjs-custom-name="✨ ${cleanName}" data-pos-x="10" data-pos-y="10" data-rotate="0" data-flip-x="0" data-flip-y="0" src="${safeSrc}" alt="${cleanName}" style="position: absolute; left: 10%; top: 10%; width: 130px; height: auto; opacity: 0.9; z-index: 25; transform: rotate(0deg) scaleX(1) scaleY(1);">`;
 
         const added = containerComp.components().add(decoHtml, { at: 0 });
         const decoComp = Array.isArray(added) ? added[0] : added;
@@ -516,14 +602,16 @@ window.initWeddingEditor = function (config) {
 
         grid.innerHTML = '';
         imagesOnly.forEach((item) => {
+            const safeSrc = escapeHtml(item.src);
+            const safeName = escapeHtml(item.name || 'Media');
             const card = document.createElement('div');
             card.className = 'group relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 hover:border-rose-500 transition';
             card.innerHTML = `
                 <div class="aspect-square overflow-hidden flex items-center justify-center" style="background-color: #111827; background-image: linear-gradient(45deg, #1f2937 25%, transparent 25%), linear-gradient(-45deg, #1f2937 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1f2937 75%), linear-gradient(-45deg, transparent 75%, #1f2937 75%); background-size: 12px 12px; background-position: 0 0, 0 6px, 6px -6px, -6px 0px;">
-                    <img src="${item.src}" alt="${item.name || 'Media'}" class="w-full h-full object-contain group-hover:scale-105 transition duration-200">
+                    <img src="${safeSrc}" alt="${safeName}" class="w-full h-full object-contain group-hover:scale-105 transition duration-200">
                 </div>
                 <div class="p-1.5 bg-slate-950/95">
-                    <div class="text-[10px] text-slate-300 truncate font-medium mb-1" title="${item.name || ''}">${item.name || 'Media'}</div>
+                    <div class="text-[10px] text-slate-300 truncate font-medium mb-1" title="${safeName}">${safeName}</div>
                     <div class="grid grid-cols-3 gap-1">
                         <button type="button" data-action="foto" class="py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[9px] font-semibold transition" title="Ganti foto yang sedang dipilih">Foto</button>
                         <button type="button" data-action="bg" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[9px] font-semibold transition" title="Pasang jadi Background bagian/kartu">BG</button>
@@ -620,7 +708,7 @@ window.initWeddingEditor = function (config) {
         const el = comp.getEl();
         const win = editor.Canvas.getWindow();
         const cs = el && win ? win.getComputedStyle(el) : null;
-        const styles = comp.getStyle() || {};
+        const styles = getComponentRuleStyle(comp);
         const attrs = comp.getAttributes() || {};
 
         // 1. Header Name + Role Badge + Action Buttons
@@ -700,6 +788,15 @@ window.initWeddingEditor = function (config) {
             btnBack?.classList.toggle('text-white', isBehind);
             btnFront?.classList.toggle('bg-fuchsia-600', !isBehind);
             btnFront?.classList.toggle('text-white', !isBehind);
+
+            const isFlipX = parseInt(attrs['data-flip-x'] || '0', 10) === 1;
+            const isFlipY = parseInt(attrs['data-flip-y'] || '0', 10) === 1;
+            const btnFlipX = document.getElementById('insp-deco-flip-x');
+            const btnFlipY = document.getElementById('insp-deco-flip-y');
+            btnFlipX?.classList.toggle('bg-fuchsia-600', isFlipX);
+            btnFlipX?.classList.toggle('text-white', isFlipX);
+            btnFlipY?.classList.toggle('bg-fuchsia-600', isFlipY);
+            btnFlipY?.classList.toggle('text-white', isFlipY);
         }
 
         // Populate Image Inspector
@@ -893,6 +990,24 @@ window.initWeddingEditor = function (config) {
 
     editor.on('component:add', (comp) => {
         enforceElementRules(comp);
+        if (resolveElementRole(comp) === 'decoration') {
+            const parent = comp.parent();
+            if (parent && parent !== editor.getWrapper()) {
+                const pStyle = getComponentRuleStyle(parent);
+                if (!pStyle.position || pStyle.position === 'static') {
+                    applyStyle(parent, { position: 'relative', overflow: 'hidden' });
+                }
+            }
+        }
+        markDirty();
+    });
+
+    editor.on('component:remove', () => {
+        markDirty();
+    });
+
+    editor.on('component:update:content', () => {
+        markDirty();
     });
 
     // ==========================================
@@ -1006,12 +1121,14 @@ window.initWeddingEditor = function (config) {
             if (!sel) return;
             const cur = parseInt(sel.getAttributes()?.['data-flip-x'] || '0', 10);
             updateDecorationTransform(sel, { flipX: cur ? 0 : 1 });
+            renderRightInspector(sel);
         });
         on('insp-deco-flip-y', 'click', () => {
             const sel = editor.getSelected();
             if (!sel) return;
             const cur = parseInt(sel.getAttributes()?.['data-flip-y'] || '0', 10);
             updateDecorationTransform(sel, { flipY: cur ? 0 : 1 });
+            renderRightInspector(sel);
         });
         on('insp-deco-opacity', 'input', (e) => {
             const sel = editor.getSelected();
@@ -1148,7 +1265,7 @@ window.initWeddingEditor = function (config) {
             if (!sel) return;
             const win = editor.Canvas.getWindow();
             const cs = sel.getEl() && win ? win.getComputedStyle(sel.getEl()) : null;
-            const isItalic = (sel.getStyle()?.['font-style'] || cs?.fontStyle) === 'italic';
+            const isItalic = (getComponentRuleStyle(sel)['font-style'] || cs?.fontStyle) === 'italic';
             applyStyle(sel, { 'font-style': isItalic ? 'normal' : 'italic' });
             renderRightInspector(sel);
         });
@@ -1224,16 +1341,36 @@ window.initWeddingEditor = function (config) {
 
         // Spacing & Border controls
         on('insp-pad-y', 'input', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
             const v = parseInt(e.target.value, 10) || 0;
             const lbl = document.getElementById('insp-pad-y-val');
             if (lbl) lbl.textContent = `${v}px`;
-            applyStyle(editor.getSelected(), { 'padding-top': `${v}px`, 'padding-bottom': `${v}px` }, ['padding']);
+            const cur = getComponentRuleStyle(sel);
+            const win = editor.Canvas.getWindow();
+            const cs = sel.getEl() && win ? win.getComputedStyle(sel.getEl()) : null;
+            const patch = { 'padding-top': `${v}px`, 'padding-bottom': `${v}px` };
+            if (cur['padding'] && !cur['padding-left'] && cs) {
+                patch['padding-left'] = cs.paddingLeft;
+                patch['padding-right'] = cs.paddingRight;
+            }
+            applyStyle(sel, patch, ['padding']);
         });
         on('insp-pad-x', 'input', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
             const v = parseInt(e.target.value, 10) || 0;
             const lbl = document.getElementById('insp-pad-x-val');
             if (lbl) lbl.textContent = `${v}px`;
-            applyStyle(editor.getSelected(), { 'padding-left': `${v}px`, 'padding-right': `${v}px` }, ['padding']);
+            const cur = getComponentRuleStyle(sel);
+            const win = editor.Canvas.getWindow();
+            const cs = sel.getEl() && win ? win.getComputedStyle(sel.getEl()) : null;
+            const patch = { 'padding-left': `${v}px`, 'padding-right': `${v}px` };
+            if (cur['padding'] && !cur['padding-top'] && cs) {
+                patch['padding-top'] = cs.paddingTop;
+                patch['padding-bottom'] = cs.paddingBottom;
+            }
+            applyStyle(sel, patch, ['padding']);
         });
         on('insp-radius', 'input', (e) => {
             const v = parseInt(e.target.value, 10) || 0;
@@ -1248,7 +1385,12 @@ window.initWeddingEditor = function (config) {
             else applyStyle(editor.getSelected(), { 'border-width': `${w}px`, 'border-style': 'solid', 'border-color': color }, ['border']);
         });
         on('insp-border-color', 'input', (e) => {
-            const w = parseInt(document.getElementById('insp-border-w')?.value || '1', 10) || 1;
+            const bwInput = document.getElementById('insp-border-w');
+            let w = parseInt(bwInput?.value || '0', 10) || 0;
+            if (w === 0) {
+                w = 1;
+                if (bwInput) bwInput.value = 1;
+            }
             applyStyle(editor.getSelected(), { 'border-width': `${w}px`, 'border-style': 'solid', 'border-color': e.target.value }, ['border']);
         });
 
@@ -1425,19 +1567,20 @@ window.initWeddingEditor = function (config) {
 
         if (isPreview) {
             editor.runCommand('core:preview');
-            leftSidebar?.classList.add('hidden');
-            rightSidebar?.classList.add('hidden');
-            breadcrumbs?.classList.add('hidden');
+            if (leftSidebar) leftSidebar.style.display = 'none';
+            if (rightSidebar) rightSidebar.style.display = 'none';
+            if (breadcrumbs) breadcrumbs.style.display = 'none';
             btn?.classList.add('bg-rose-600', 'text-white');
             btn?.classList.remove('text-slate-300');
         } else {
             editor.stopCommand('core:preview');
-            leftSidebar?.classList.remove('hidden');
-            rightSidebar?.classList.remove('hidden');
-            breadcrumbs?.classList.remove('hidden');
+            if (leftSidebar) leftSidebar.style.display = '';
+            if (rightSidebar) rightSidebar.style.display = '';
+            if (breadcrumbs) breadcrumbs.style.display = '';
             btn?.classList.remove('bg-rose-600', 'text-white');
             btn?.classList.add('text-slate-300');
         }
+        setTimeout(() => editor.refresh(), 100);
     };
 
     window.saveEditorDesign = async function () {
@@ -1460,6 +1603,7 @@ window.initWeddingEditor = function (config) {
 
             const result = await response.json();
             if (result.success) {
+                clearDirty();
                 showToast(`✅ Berhasil disimpan ke Versi ${result.version_number}!`);
                 if (saveText) saveText.textContent = `Tersimpan (V${result.version_number})`;
                 btn?.classList.replace('bg-rose-600', 'bg-emerald-600');
@@ -1473,20 +1617,20 @@ window.initWeddingEditor = function (config) {
                 }
 
                 setTimeout(() => {
-                    if (saveText) saveText.textContent = 'Simpan Perubahan';
+                    if (saveText) saveText.textContent = isDirty ? 'Simpan Perubahan •' : 'Simpan Perubahan';
                     btn?.classList.replace('bg-emerald-600', 'bg-rose-600');
                     if (btn) btn.disabled = false;
                 }, 1800);
             } else {
                 showToast('❌ ' + (result.message || 'Gagal menyimpan desain'), 'error');
                 if (btn) btn.disabled = false;
-                if (saveText) saveText.textContent = 'Simpan Perubahan';
+                if (saveText) saveText.textContent = isDirty ? 'Simpan Perubahan •' : 'Simpan Perubahan';
             }
         } catch (err) {
             console.error(err);
             showToast('❌ Terjadi kesalahan koneksi saat menyimpan.', 'error');
             if (btn) btn.disabled = false;
-            if (saveText) saveText.textContent = 'Simpan Perubahan';
+            if (saveText) saveText.textContent = isDirty ? 'Simpan Perubahan •' : 'Simpan Perubahan';
         }
     };
 
@@ -1500,10 +1644,11 @@ window.initWeddingEditor = function (config) {
             const res = await fetch(`${versionBaseUrl}/${versionId}`, { headers: { Accept: 'application/json' } });
             const data = await res.json();
             if (data.design_data) {
-                editor.loadProjectData(data.design_data);
-                normalizeLegacyMediaRules();
-                enforceElementRules(editor.getWrapper());
+                loadDesignIntoCanvas(data.design_data);
+                setTimeout(() => editor.refresh(), 150);
                 showToast(`✅ Versi ${data.version_number} dimuat!`);
+            } else {
+                showToast('❌ Data versi kosong.', 'error');
             }
         } catch (e) {
             console.error(e);

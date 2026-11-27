@@ -8,6 +8,7 @@ use App\Models\InvitationMedia;
 use App\Models\InvitationVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -54,9 +55,14 @@ class EditorController extends Controller
             $validated['summary'] ?? ('Revisi otomatis ' . now()->format('d/m/Y H:i'))
         );
 
+        // Bersihkan tag <body> luar dari output GrapesJS getHtml() agar tidak nested di tampilan publik
+        $cleanHtml = isset($validated['html'])
+            ? trim((string) preg_replace('/^\s*<body[^>]*>|<\/body>\s*$/i', '', $validated['html']))
+            : null;
+
         // Update compiled html/css jika disertakan
         $invitation->update([
-            'published_html' => $validated['html'] ?? $invitation->published_html,
+            'published_html' => $cleanHtml ?? $invitation->published_html,
             'published_css' => $validated['css'] ?? $invitation->published_css,
         ]);
 
@@ -91,14 +97,12 @@ class EditorController extends Controller
      */
     public function uploadAsset(Request $request, Invitation $invitation): JsonResponse
     {
-        $files = $request->file('files') ?? $request->file('file') ?? array_values($request->allFiles());
+        $rawFiles = $request->file('files') ?? $request->file('file') ?? array_values($request->allFiles());
+        $files = Arr::flatten(is_array($rawFiles) ? $rawFiles : [$rawFiles]);
+        $files = array_values(array_filter($files));
 
         if (empty($files)) {
             return response()->json(['error' => 'Tidak ada file yang diunggah'], 422);
-        }
-
-        if (! is_array($files)) {
-            $files = [$files];
         }
 
         $uploadedMedia = [];
@@ -155,9 +159,12 @@ class EditorController extends Controller
             return response()->json(['error' => 'Versi tidak valid untuk undangan ini.'], 404);
         }
 
+        $decoded = json_decode($version->design_data, true);
+        $designData = json_last_error() === JSON_ERROR_NONE ? $decoded : $version->design_data;
+
         return response()->json([
             'version_number' => $version->version_number,
-            'design_data' => json_decode($version->design_data),
+            'design_data' => $designData,
             'summary' => $version->change_summary,
             'created_at' => $version->created_at->format('d M Y H:i'),
         ]);

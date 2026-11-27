@@ -191,4 +191,32 @@ class EditorTest extends TestCase
             'summary' => 'Versi Awal',
         ]);
     }
+
+    public function test_save_strips_outer_body_tags_from_compiled_html(): void
+    {
+        $response = $this->actingAs($this->admin)->postJson(route('admin.editor.save', $this->invitation), [
+            'design_data' => json_encode(['pages' => []]),
+            'html' => '<body id="i123"><div id="wedding-invitation">Halo</div></body>',
+            'css' => '#wedding-invitation { color: white; }',
+        ]);
+
+        $response->assertSuccessful();
+        $this->assertEquals('<div id="wedding-invitation">Halo</div>', $this->invitation->fresh()->published_html);
+    }
+
+    public function test_load_version_supports_raw_html_snapshot(): void
+    {
+        $rawHtml = '<div id="wedding-invitation"><h1>Versi HTML Mentah</h1></div>';
+        $version = $this->invitation->saveNewVersion($rawHtml, $this->admin, 'Snapshot HTML');
+
+        $response = $this->actingAs($this->admin)->getJson(
+            route('admin.editor.version', [$this->invitation, $version])
+        );
+
+        $response->assertSuccessful();
+        $response->assertJson([
+            'version_number' => 1,
+            'design_data' => $rawHtml,
+        ]);
+    }
 }
