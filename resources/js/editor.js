@@ -36,6 +36,42 @@ window.initWeddingEditor = function (config) {
     const DEFAULT_ORNAMENT_SVG =
         "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none'%3E%3Cpath d='M12 188V28C12 19.163 19.163 12 28 12H188' stroke='%23debc78' stroke-width='2.5' stroke-opacity='0.8'/%3E%3Cpath d='M24 160V36C24 29.373 29.373 24 36 24H160' stroke='%23debc78' stroke-width='1.2' stroke-opacity='0.5'/%3E%3Ccircle cx='28' cy='28' r='5' fill='%23debc78'/%3E%3Cpath d='M48 24C58 40 72 44 84 44C72 48 58 58 48 76C44 58 34 48 24 44C36 44 44 38 48 24Z' fill='%23debc78' fill-opacity='0.4'/%3E%3C/svg%3E";
 
+    const GALLERY_PLACEHOLDERS = [
+        'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=800&q=80',
+    ];
+
+    function parseObjectPosition(posStr) {
+        if (!posStr || typeof posStr !== 'string') return [50, 50];
+        const s = posStr.trim().toLowerCase();
+        if (s === 'center' || s === 'center center') return [50, 50];
+        if (s === 'top' || s === 'center top' || s === 'top center') return [50, 0];
+        if (s === 'bottom' || s === 'center bottom' || s === 'bottom center') return [50, 100];
+        if (s === 'left' || s === 'left center' || s === 'center left') return [0, 50];
+        if (s === 'right' || s === 'right center' || s === 'center right') return [100, 50];
+        if (s === 'left top' || s === 'top left') return [0, 0];
+        if (s === 'right top' || s === 'top right') return [100, 0];
+        if (s === 'left bottom' || s === 'bottom left') return [0, 100];
+        if (s === 'right bottom' || s === 'bottom right') return [100, 100];
+
+        const parts = s.split(/\s+/);
+        if (parts.length >= 2) {
+            const x = parseInt(parts[0], 10);
+            const y = parseInt(parts[1], 10);
+            return [Number.isNaN(x) ? 50 : Math.min(100, Math.max(0, x)), Number.isNaN(y) ? 50 : Math.min(100, Math.max(0, y))];
+        }
+        const single = parseInt(parts[0], 10);
+        return [Number.isNaN(single) ? 50 : single, 50];
+    }
+
     const ROLE_META = {
         root: { label: 'Halaman Utama', badge: '💌 Halaman', badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40' },
         section: { label: 'Bagian (Induk)', badge: '📦 Bagian', badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
@@ -756,6 +792,186 @@ window.initWeddingEditor = function (config) {
         return null;
     }
 
+    function findGalleryGridComponent(comp) {
+        if (!comp || comp === editor.getWrapper()) return null;
+
+        // 1. Direct match on grid element
+        const isDirectGrid = comp.getAttributes()?.['data-gallery-grid'] === 'true' ||
+            (comp.getAttributes()?.['data-gjs-custom-name'] || comp.get('custom-name') || '').toLowerCase().includes('grid foto') ||
+            (comp.getId() === 'galeri' && comp.get('tagName') === 'div');
+        if (isDirectGrid) return comp;
+
+        // 2. If comp is the Section (e.g. #galeri or Custom Name includes 'Galeri')
+        const secId = comp.getId();
+        const secName = (comp.getAttributes()?.['data-gjs-custom-name'] || comp.get('custom-name') || '').toLowerCase();
+        if (secId === 'galeri' || secName.includes('galeri')) {
+            if (comp.find) {
+                const grid = comp.find('[data-gallery-grid="true"], [data-gjs-custom-name*="Grid Foto"], [data-gjs-custom-name*="Grid"]')[0];
+                if (grid) return grid;
+                const cards = comp.find('[data-el-type="card"]');
+                for (const c of cards) {
+                    const imgs = c.components().filter((ch) => ch.get('tagName') === 'img' || ch.getAttributes()?.['data-el-type'] === 'image');
+                    if (imgs.length >= 1) return c;
+                }
+            }
+        }
+
+        // 3. If comp is an image or inner card inside a gallery
+        let curr = comp.parent && comp.parent();
+        while (curr && curr !== editor.getWrapper()) {
+            const currAttrs = curr.getAttributes() || {};
+            const currName = (currAttrs['data-gjs-custom-name'] || curr.get('custom-name') || '').toLowerCase();
+            if (currAttrs['data-gallery-grid'] === 'true' || currName.includes('grid foto')) {
+                return curr;
+            }
+            if (currAttrs['data-el-type'] === 'card') {
+                const imgs = curr.components().filter((ch) => ch.get('tagName') === 'img' || ch.getAttributes()?.['data-el-type'] === 'image');
+                if (imgs.length >= 2) {
+                    const pSec = curr.closest && curr.closest('section');
+                    const pSecName = pSec ? (pSec.getAttributes()?.['data-gjs-custom-name'] || pSec.get('custom-name') || '').toLowerCase() : '';
+                    if ((pSec && pSec.getId() === 'galeri') || pSecName.includes('galeri') || currName.includes('galeri')) {
+                        return curr;
+                    }
+                }
+            }
+            curr = curr.parent && curr.parent();
+        }
+
+        return null;
+    }
+
+    function applyGalleryLayout(galleryGrid, count) {
+        if (!galleryGrid) return;
+        const targetCount = Math.min(10, Math.max(1, parseInt(count, 10)));
+        galleryGrid.addAttributes({ 'data-gallery-grid': 'true' });
+
+        // 1. Get existing images in the grid
+        let images = galleryGrid.components().filter((c) => c.get('tagName') === 'img' || c.getAttributes()?.['data-el-type'] === 'image');
+
+        // 2. Adjust count
+        if (images.length < targetCount) {
+            for (let i = images.length; i < targetCount; i++) {
+                const placeholder = GALLERY_PLACEHOLDERS[i] || GALLERY_PLACEHOLDERS[0];
+                galleryGrid.append({
+                    tagName: 'img',
+                    attributes: {
+                        'data-el-type': 'image',
+                        'data-gjs-custom-name': `🖼️ Foto Prewedding ${i + 1}`,
+                        src: placeholder,
+                        alt: `Prewedding ${i + 1}`,
+                    },
+                    style: {
+                        'object-fit': 'cover',
+                        'object-position': '50% 50%',
+                        'border-radius': '14px',
+                        border: '1px solid #3d3118',
+                        display: 'block',
+                        width: '100%',
+                    },
+                });
+            }
+        } else if (images.length > targetCount) {
+            for (let i = images.length - 1; i >= targetCount; i--) {
+                images[i].remove();
+            }
+        }
+
+        // Refresh images list
+        images = galleryGrid.components().filter((c) => c.get('tagName') === 'img' || c.getAttributes()?.['data-el-type'] === 'image');
+
+        // 3. Apply Harmonious Layout based on targetCount
+        const gridStyle = {
+            position: 'relative',
+            display: 'grid',
+            'background-color': 'transparent',
+        };
+
+        if (targetCount === 1) {
+            gridStyle['grid-template-columns'] = '1fr';
+            gridStyle['max-width'] = '580px';
+            gridStyle['margin-left'] = 'auto';
+            gridStyle['margin-right'] = 'auto';
+            gridStyle.gap = '0px';
+            if (images[0]) {
+                applyStyle(images[0], {
+                    width: '100%',
+                    height: '360px',
+                    'object-fit': 'cover',
+                    'border-radius': '18px',
+                    'grid-column': 'span 1',
+                });
+            }
+        } else if (targetCount === 2) {
+            gridStyle['grid-template-columns'] = 'repeat(2, 1fr)';
+            gridStyle.gap = '14px';
+            images.forEach((img) => {
+                applyStyle(img, { width: '100%', height: '260px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 1' });
+            });
+        } else if (targetCount === 3) {
+            // Editorial: Row 1 = 1 wide hero, Row 2 = 2 photos
+            gridStyle['grid-template-columns'] = 'repeat(2, 1fr)';
+            gridStyle.gap = '14px';
+            if (images[0]) applyStyle(images[0], { width: '100%', height: '260px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 2' });
+            if (images[1]) applyStyle(images[1], { width: '100%', height: '200px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 1' });
+            if (images[2]) applyStyle(images[2], { width: '100%', height: '200px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 1' });
+        } else if (targetCount === 4) {
+            gridStyle['grid-template-columns'] = 'repeat(2, 1fr)';
+            gridStyle.gap = '14px';
+            images.forEach((img) => {
+                applyStyle(img, { width: '100%', height: '220px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 1' });
+            });
+        } else if (targetCount === 5) {
+            // Balanced 2-tier: Row 1 (2 photos @ 3 cols), Row 2 (3 photos @ 2 cols) of 6-col grid
+            gridStyle['grid-template-columns'] = 'repeat(6, 1fr)';
+            gridStyle.gap = '14px';
+            if (images[0]) applyStyle(images[0], { width: '100%', height: '230px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 3' });
+            if (images[1]) applyStyle(images[1], { width: '100%', height: '230px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 3' });
+            if (images[2]) applyStyle(images[2], { width: '100%', height: '180px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 2' });
+            if (images[3]) applyStyle(images[3], { width: '100%', height: '180px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 2' });
+            if (images[4]) applyStyle(images[4], { width: '100%', height: '180px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 2' });
+        } else if (targetCount === 6) {
+            gridStyle['grid-template-columns'] = 'repeat(3, 1fr)';
+            gridStyle.gap = '14px';
+            images.forEach((img) => {
+                applyStyle(img, { width: '100%', height: '210px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 1' });
+            });
+        } else if (targetCount === 7) {
+            // Editorial: Row 1 (1 wide hero @ span 3), Row 2 (3 photos), Row 3 (3 photos)
+            gridStyle['grid-template-columns'] = 'repeat(3, 1fr)';
+            gridStyle.gap = '14px';
+            if (images[0]) applyStyle(images[0], { width: '100%', height: '260px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 3' });
+            for (let i = 1; i < 7; i++) {
+                if (images[i]) applyStyle(images[i], { width: '100%', height: '180px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 1' });
+            }
+        } else if (targetCount === 8) {
+            gridStyle['grid-template-columns'] = 'repeat(4, 1fr)';
+            gridStyle.gap = '12px';
+            images.forEach((img) => {
+                applyStyle(img, { width: '100%', height: '190px', 'object-fit': 'cover', 'border-radius': '12px', 'grid-column': 'span 1' });
+            });
+        } else if (targetCount === 9) {
+            gridStyle['grid-template-columns'] = 'repeat(3, 1fr)';
+            gridStyle.gap = '14px';
+            images.forEach((img) => {
+                applyStyle(img, { width: '100%', height: '190px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 1' });
+            });
+        } else if (targetCount === 10) {
+            // Balanced 3-tier: Row 1 (2 @ span 6), Row 2 (4 @ span 3), Row 3 (4 @ span 3) of 12-col grid
+            gridStyle['grid-template-columns'] = 'repeat(12, 1fr)';
+            gridStyle.gap = '12px';
+            if (images[0]) applyStyle(images[0], { width: '100%', height: '240px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 6' });
+            if (images[1]) applyStyle(images[1], { width: '100%', height: '240px', 'object-fit': 'cover', 'border-radius': '14px', 'grid-column': 'span 6' });
+            for (let i = 2; i < 10; i++) {
+                if (images[i]) applyStyle(images[i], { width: '100%', height: '170px', 'object-fit': 'cover', 'border-radius': '12px', 'grid-column': 'span 3' });
+            }
+        }
+
+        applyStyle(galleryGrid, gridStyle);
+        markDirty();
+        showToast(`📷 Galeri diperbarui: ${targetCount} foto (Tata Letak Harmonis)`);
+        renderRightInspector(editor.getSelected() || galleryGrid);
+    }
+
     function updateCountdownDisplayInCanvas(cdComp, targetDateStr) {
         if (!cdComp) return;
         const targetDate = new Date(targetDateStr).getTime();
@@ -884,14 +1100,16 @@ window.initWeddingEditor = function (config) {
         const showBgImageControls = role === 'section' || role === 'card';
         const showSpacingBorder = role === 'section' || role === 'card' || role === 'button' || role === 'image' || role === 'text';
 
-        // Dynamic Inspector Detection (Countdown, Bank, Video)
+        // Dynamic Inspector Detection (Countdown, Bank, Video, Gallery)
         const cdComp = findCountdownComponent(comp);
         const bankCard = findBankCardComponent(comp);
         const videoComp = findVideoComponent(comp);
+        const galleryGrid = findGalleryGridComponent(comp);
 
         const showCountdown = Boolean(cdComp);
         const showBank = Boolean(bankCard);
         const showVideo = Boolean(videoComp);
+        const showGallery = Boolean(galleryGrid);
 
         document.getElementById('insp-sec-container')?.classList.toggle('hidden', !showContainerTools);
         document.getElementById('insp-sec-decoration')?.classList.toggle('hidden', !showDecoration);
@@ -901,6 +1119,7 @@ window.initWeddingEditor = function (config) {
         document.getElementById('insp-sec-countdown')?.classList.toggle('hidden', !showCountdown);
         document.getElementById('insp-sec-bank')?.classList.toggle('hidden', !showBank);
         document.getElementById('insp-sec-video')?.classList.toggle('hidden', !showVideo);
+        document.getElementById('insp-sec-gallery')?.classList.toggle('hidden', !showGallery);
         document.getElementById('insp-sec-typography')?.classList.toggle('hidden', !showTypography);
         document.getElementById('insp-sec-background')?.classList.toggle('hidden', !showBackground);
         document.getElementById('insp-bg-image-block')?.classList.toggle('hidden', !showBgImageControls);
@@ -961,6 +1180,39 @@ window.initWeddingEditor = function (config) {
             if (heightInput) {
                 const h = parseInt(styles['height'] || cs?.height || '160', 10);
                 heightInput.value = Number.isNaN(h) ? '' : h;
+            }
+
+            // Populate Object-Position & Focal Point
+            const objPos = styles['object-position'] || cs?.objectPosition || '50% 50%';
+            const [posX, posY] = parseObjectPosition(objPos);
+
+            const sliderY = document.getElementById('insp-img-pos-y');
+            const sliderX = document.getElementById('insp-img-pos-x');
+            const valY = document.getElementById('insp-img-pos-y-val');
+            const valX = document.getElementById('insp-img-pos-x-val');
+            if (sliderY) sliderY.value = posY;
+            if (sliderX) sliderX.value = posX;
+            if (valY) valY.textContent = `${posY}%`;
+            if (valX) valX.textContent = `${posX}%`;
+
+            if (preview) {
+                preview.style.objectPosition = `${posX}% ${posY}%`;
+                preview.style.objectFit = styles['object-fit'] || cs?.objectFit || 'cover';
+            }
+
+            // Populate Zoom / Scale
+            const currentTransform = styles['transform'] || cs?.transform || '';
+            let zoomPct = 100;
+            const matchScale = currentTransform.match(/scale\(([\d.]+)\)/);
+            if (matchScale && matchScale[1]) {
+                zoomPct = Math.round(parseFloat(matchScale[1]) * 100);
+            }
+            const sliderZoom = document.getElementById('insp-img-zoom');
+            const valZoom = document.getElementById('insp-img-zoom-val');
+            if (sliderZoom) sliderZoom.value = zoomPct;
+            if (valZoom) valZoom.textContent = `${zoomPct}%`;
+            if (preview) {
+                preview.style.transform = zoomPct > 100 ? `scale(${zoomPct / 100})` : 'none';
             }
         }
 
@@ -1113,6 +1365,58 @@ window.initWeddingEditor = function (config) {
             if (vInput) vInput.value = vAttrs.src || '';
         }
 
+        // Populate Gallery Inspector
+        if (showGallery && galleryGrid) {
+            const imgs = galleryGrid.components().filter((ch) => ch.get('tagName') === 'img' || ch.getAttributes()?.['data-el-type'] === 'image');
+            const count = Math.min(10, Math.max(1, imgs.length));
+
+            const badge = document.getElementById('insp-gallery-count-badge');
+            const valTxt = document.getElementById('insp-gallery-count-val');
+            const slider = document.getElementById('insp-gallery-count-slider');
+            if (badge) badge.textContent = `${count} Foto`;
+            if (valTxt) valTxt.textContent = `${count} Foto`;
+            if (slider) slider.value = count;
+
+            // Highlight active count button
+            document.querySelectorAll('[data-gallery-set-count]').forEach((btn) => {
+                const btnCount = parseInt(btn.getAttribute('data-gallery-set-count'), 10);
+                const isActive = btnCount === count;
+                btn.classList.toggle('bg-amber-500', isActive);
+                btn.classList.toggle('text-slate-950', isActive);
+                btn.classList.toggle('font-bold', isActive);
+                btn.classList.toggle('border-amber-400', isActive);
+                btn.classList.toggle('bg-slate-900', !isActive);
+                btn.classList.toggle('text-slate-300', !isActive);
+            });
+
+            // Populate slots list (Placeholders)
+            const slotsContainer = document.getElementById('insp-gallery-slots-list');
+            if (slotsContainer) {
+                slotsContainer.innerHTML = '';
+                imgs.forEach((imgComp, idx) => {
+                    const src = imgComp.get('src') || imgComp.getAttributes()?.src || '';
+                    const isSelected = imgComp === editor.getSelected();
+                    const slotDiv = document.createElement('div');
+                    slotDiv.className = `flex items-center gap-2 p-1.5 rounded-lg border text-left cursor-pointer transition ${
+                        isSelected
+                            ? 'bg-amber-950/60 border-amber-500/80 ring-1 ring-amber-500/50'
+                            : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
+                    }`;
+                    slotDiv.innerHTML = `
+                        <img src="${src}" class="w-8 h-8 rounded object-cover border border-slate-700 shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[10px] font-bold ${isSelected ? 'text-amber-300' : 'text-slate-200'} truncate">Foto ${idx + 1}</div>
+                            <div class="text-[9px] text-slate-400 truncate">Klik untuk edit</div>
+                        </div>
+                    `;
+                    slotDiv.addEventListener('click', () => {
+                        editor.select(imgComp);
+                    });
+                    slotsContainer.appendChild(slotDiv);
+                });
+            }
+        }
+
         // Populate Typography Inspector (ONLY text & button)
         if (showTypography) {
             const fontSelect = document.getElementById('insp-font-family');
@@ -1191,6 +1495,18 @@ window.initWeddingEditor = function (config) {
                 const pct = Math.round(extractOverlayOpacity(comp, cs) * 100);
                 if (overlaySlider) overlaySlider.value = pct;
                 if (overlayValLabel) overlayValLabel.textContent = `${pct}%`;
+
+                const bgPosSelect = document.getElementById('insp-bg-position-select');
+                if (bgPosSelect) {
+                    const rawBgPos = (styles['background-position'] || cs?.backgroundPosition || 'center center').toLowerCase();
+                    if (rawBgPos.includes('top')) {
+                        bgPosSelect.value = 'center top';
+                    } else if (rawBgPos.includes('bottom')) {
+                        bgPosSelect.value = 'center bottom';
+                    } else {
+                        bgPosSelect.value = 'center center';
+                    }
+                }
             }
         }
 
@@ -1465,6 +1781,109 @@ window.initWeddingEditor = function (config) {
             renderRightInspector(sel);
         });
 
+        // Image Focal Point & Pan Controls (Anti-Wajah Terpotong!)
+        document.querySelectorAll('[data-focal-pos]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sel = editor.getSelected();
+                if (!sel) return;
+                const posStr = btn.getAttribute('data-focal-pos') || '50% 50%';
+                const [x, y] = parseObjectPosition(posStr);
+                applyStyle(sel, {
+                    'object-position': `${x}% ${y}%`,
+                    'object-fit': 'cover',
+                });
+                const sliderY = document.getElementById('insp-img-pos-y');
+                const sliderX = document.getElementById('insp-img-pos-x');
+                const valY = document.getElementById('insp-img-pos-y-val');
+                const valX = document.getElementById('insp-img-pos-x-val');
+                if (sliderY) sliderY.value = y;
+                if (sliderX) sliderX.value = x;
+                if (valY) valY.textContent = `${y}%`;
+                if (valX) valX.textContent = `${x}%`;
+
+                const preview = document.getElementById('insp-img-preview');
+                if (preview) {
+                    preview.style.objectPosition = `${x}% ${y}%`;
+                    preview.style.objectFit = 'cover';
+                }
+                markDirty();
+                showToast(`🎯 Posisi foto disetel: ${x}% ${y}%`);
+            });
+        });
+
+        on('insp-img-pos-y', 'input', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            const y = parseInt(e.target.value, 10);
+            const sliderX = document.getElementById('insp-img-pos-x');
+            const x = sliderX ? parseInt(sliderX.value, 10) : 50;
+            applyStyle(sel, {
+                'object-position': `${x}% ${y}%`,
+                'object-fit': 'cover',
+            });
+            const valY = document.getElementById('insp-img-pos-y-val');
+            if (valY) valY.textContent = `${y}%`;
+            const preview = document.getElementById('insp-img-preview');
+            if (preview) {
+                preview.style.objectPosition = `${x}% ${y}%`;
+                preview.style.objectFit = 'cover';
+            }
+            markDirty();
+        });
+
+        on('insp-img-pos-x', 'input', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            const x = parseInt(e.target.value, 10);
+            const sliderY = document.getElementById('insp-img-pos-y');
+            const y = sliderY ? parseInt(sliderY.value, 10) : 50;
+            applyStyle(sel, {
+                'object-position': `${x}% ${y}%`,
+                'object-fit': 'cover',
+            });
+            const valX = document.getElementById('insp-img-pos-x-val');
+            if (valX) valX.textContent = `${x}%`;
+            const preview = document.getElementById('insp-img-preview');
+            if (preview) {
+                preview.style.objectPosition = `${x}% ${y}%`;
+                preview.style.objectFit = 'cover';
+            }
+            markDirty();
+        });
+
+        on('insp-img-zoom', 'input', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            const z = parseInt(e.target.value, 10);
+            const valZ = document.getElementById('insp-img-zoom-val');
+            if (valZ) valZ.textContent = `${z}%`;
+            const transform = z > 100 ? `scale(${(z / 100).toFixed(2)})` : null;
+            applyStyle(sel, { transform });
+            const preview = document.getElementById('insp-img-preview');
+            if (preview) {
+                preview.style.transform = z > 100 ? `scale(${(z / 100).toFixed(2)})` : 'none';
+            }
+            markDirty();
+        });
+
+        // Gallery Dynamic Layout Controls
+        on('insp-gallery-count-slider', 'input', (e) => {
+            const sel = editor.getSelected();
+            const grid = findGalleryGridComponent(sel);
+            if (!grid) return;
+            applyGalleryLayout(grid, e.target.value);
+        });
+
+        document.querySelectorAll('[data-gallery-set-count]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sel = editor.getSelected();
+                const grid = findGalleryGridComponent(sel);
+                if (!grid) return;
+                const count = parseInt(btn.getAttribute('data-gallery-set-count'), 10);
+                applyGalleryLayout(grid, count);
+            });
+        });
+
         // Shape controls
         on('insp-shape-color', 'input', (e) => {
             applyStyle(editor.getSelected(), { 'background-color': e.target.value }, ['background']);
@@ -1662,6 +2081,14 @@ window.initWeddingEditor = function (config) {
                 },
                 ['background']
             );
+        });
+
+        on('insp-bg-position-select', 'change', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            applyStyle(sel, { 'background-position': e.target.value });
+            markDirty();
+            showToast(`🖼️ Posisi fokus latar diatur ke: ${e.target.value}`);
         });
 
         // Spacing & Border controls
@@ -2356,15 +2783,15 @@ window.initWeddingEditor = function (config) {
         label: '<div class="text-xl mb-1">📷</div><div>Galeri Foto</div>',
         category: '3. Media & Cerita',
         content: `
-            <section id="galeri" data-el-type="section" data-gjs-custom-name="📷 Bagian Galeri Prewedding" style="position: relative; overflow: hidden; padding-top: 70px; padding-bottom: 70px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
+            <section id="galeri" data-component-type="gallery" data-el-type="section" data-gjs-custom-name="📷 Bagian Galeri Prewedding" style="position: relative; overflow: hidden; padding-top: 70px; padding-bottom: 70px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
                 <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Galeri" style="position: relative; z-index: 10; max-width: 800px; margin-left: auto; margin-right: auto; background-color: transparent;">
                     <p data-el-type="text" data-gjs-custom-name="📝 Subjudul Galeri" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Koleksi Kenangan</p>
                     <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Galeri" style="font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: #ffffff; margin-bottom: 30px;">Momen Bahagia Kami</h2>
-                    <div data-el-type="card" data-gjs-custom-name="🗂️ Grid Foto Prewedding" style="position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; background-color: transparent;">
-                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 1" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Galeri 1" style="width: 100%; height: 220px; object-fit: cover; border-radius: 14px; border: 1px solid #3d3118; display: block;">
-                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 2" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80" alt="Galeri 2" style="width: 100%; height: 220px; object-fit: cover; border-radius: 14px; border: 1px solid #3d3118; display: block;">
-                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 3" src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=600&q=80" alt="Galeri 3" style="width: 100%; height: 220px; object-fit: cover; border-radius: 14px; border: 1px solid #3d3118; display: block;">
-                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 4" src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=600&q=80" alt="Galeri 4" style="width: 100%; height: 220px; object-fit: cover; border-radius: 14px; border: 1px solid #3d3118; display: block;">
+                    <div data-gallery-grid="true" data-el-type="card" data-gjs-custom-name="🗂️ Grid Foto Prewedding" style="position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; background-color: transparent;">
+                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 1" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Galeri 1" style="width: 100%; height: 220px; object-fit: cover; object-position: 50% 50%; border-radius: 14px; border: 1px solid #3d3118; display: block;">
+                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 2" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80" alt="Galeri 2" style="width: 100%; height: 220px; object-fit: cover; object-position: 50% 50%; border-radius: 14px; border: 1px solid #3d3118; display: block;">
+                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 3" src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=600&q=80" alt="Galeri 3" style="width: 100%; height: 220px; object-fit: cover; object-position: 50% 50%; border-radius: 14px; border: 1px solid #3d3118; display: block;">
+                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 4" src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=600&q=80" alt="Galeri 4" style="width: 100%; height: 220px; object-fit: cover; object-position: 50% 50%; border-radius: 14px; border: 1px solid #3d3118; display: block;">
                     </div>
                 </div>
             </section>

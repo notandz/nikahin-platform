@@ -269,6 +269,11 @@ class EditorTest extends TestCase
         $response->assertSee('insp-sec-countdown', false);
         $response->assertSee('insp-sec-bank', false);
         $response->assertSee('insp-sec-video', false);
+        $response->assertSee('insp-sec-gallery', false);
+        $response->assertSee('insp-gallery-count-slider', false);
+        $response->assertSee('insp-img-pos-y', false);
+        $response->assertSee('insp-img-pos-x', false);
+        $response->assertSee('data-focal-pos', false);
         $response->assertSee('insp-sec-animation', false);
         $response->assertSee('insp-anim-type', false);
         $response->assertSee('btnOpenMusicModal', false);

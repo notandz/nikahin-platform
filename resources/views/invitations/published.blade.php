@@ -76,6 +76,22 @@
             animation: spinSlow 4s linear infinite;
         }
 
+        /* Dynamic Gallery Mobile Responsive Harmonizer */
+        @media (max-width: 640px) {
+            [data-gallery-grid] {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 10px !important;
+            }
+            [data-gallery-grid] > img {
+                height: 180px !important;
+            }
+            [data-gallery-grid] > img[style*="span 3"],
+            [data-gallery-grid] > img[style*="span 6"] {
+                grid-column: span 2 !important;
+                height: 240px !important;
+            }
+        }
+
         {!! $css ?? '' !!}
     </style>
 </head>

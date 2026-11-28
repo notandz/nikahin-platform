@@ -5,6 +5,33 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.9] - 2026-11-28
+
+### Added
+- **Image Focal Point & Pan Controls (Anti-Wajah Terpotong)**:
+  - Menyediakan kontrol geser posisi foto (*Object Position Pan*) di dalam border / frame pada semua elemen foto (mempelai, orang tua, galeri, hero, dll).
+  - Dilengkapi tombol 9 titik preset arah (*3x3 alignment grid*) termasuk tombol instan **👤 Wajah / Atas** (`50% 10%`), **🎯 Tengah** (`50% 50%`), dan arah lainnya.
+  - Dilengkapi slider presisi tinggi **Geser Vertikal (Y: 0% - 100%)**, **Geser Horizontal (X: 0% - 100%)**, dan **Perbesaran Foto (Zoom: 100% - 180%)** dengan pratinjau langsung di inspector dan kanvas.
+  - Memastikan foto wajah orang tua maupun pengantin di dalam bingkai lingkaran (`border-radius: 9999px`) atau persegi panjang tidak akan pernah terpotong kepalanya.
+- **Dynamic Harmonious Photo Gallery (1 s/d 10 Foto Anti-Ganjal)**:
+  - Panel pengaturan dinamis **"📷 Galeri Foto"** di Inspector Kanan saat memilih bagian galeri atau foto di dalamnya.
+  - Pengguna dapat memilih jumlah foto mulai dari **1 hingga 10 foto** lewat slider maupun tombol angka cepat.
+  - Tata letak otomatis disusun secara **harmonis dan proporsional** berdasarkan jumlah foto yang dipilih agar tidak ada foto yang janggal/ganjal:
+    - **1 Foto:** 1 Kartu Hero Spotlight lebar terpusat.
+    - **2 Foto:** 2 Kolom sejajar seimbang (1x2).
+    - **3 Foto:** Editorial Majalah (1 Hero atas membentang 2 kolom + 2 foto seimbang di bawah).
+    - **4 Foto:** Grid simetris rapi (2x2).
+    - **5 Foto:** Desain proporsional 2 baris (2 foto atas @ 3 kolom + 3 foto bawah @ 2 kolom dari grid 6 kolom).
+    - **6 Foto:** Grid simetris rapi (3x2).
+    - **7 Foto:** Editorial Majalah (1 Hero atas @ 3 kolom + 6 foto dalam 2 baris @ 3 kolom).
+    - **8 Foto:** Grid simetris seragam (4x2).
+    - **9 Foto:** Grid Instagram klasik simetris (3x3).
+    - **10 Foto:** Desain proporsional 3 baris (2 foto spotlight atas @ 6 kolom + 4 foto tengah + 4 foto bawah dari grid 12 kolom).
+  - Slot placeholder foto terstruktur rapi dengan tombol pratinjau yang memungkinkan pergantian foto per slot dengan satu klik.
+  - Dilengkapi optimasi tata letak responsif untuk perangkat mobile layar kecil (`@media (max-width: 640px)`).
+
+---
+
 ## [0.3.8] - 2026-11-28
 
 ### Added

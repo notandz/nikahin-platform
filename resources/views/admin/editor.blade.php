@@ -368,6 +368,71 @@
                             <button type="button" id="insp-btn-img-circle" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-rose-500 text-[10.5px] text-slate-300">⭕ Bentuk Bulat</button>
                             <button type="button" id="insp-btn-img-rounded" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-rose-500 text-[10.5px] text-slate-300">▢ Persegi Penuh</button>
                         </div>
+
+                        <!-- FOKUS & POSISI GESER FOTO (Anti-Kepala Terpotong!) -->
+                        <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-[10.5px] font-bold text-rose-300">🎯 Fokus &amp; Geser Foto:</label>
+                                <span class="text-[9.5px] text-slate-400">Anti Wajah Terpotong</span>
+                            </div>
+
+                            <!-- 3x3 Focal Presets -->
+                            <div class="flex items-center gap-2">
+                                <div class="grid grid-cols-3 gap-1 bg-slate-900 p-1.5 rounded-lg border border-slate-800 w-28 shrink-0">
+                                    <button type="button" data-focal-pos="0% 0%" title="Kiri Atas" class="h-6 rounded bg-slate-800 hover:bg-rose-600 hover:text-white text-[10px] text-slate-300 flex items-center justify-center transition">↖️</button>
+                                    <button type="button" data-focal-pos="50% 10%" title="👤 Fokus Wajah / Atas" class="h-6 rounded bg-rose-950/60 border border-rose-500/40 text-rose-300 hover:bg-rose-600 hover:text-white text-[10px] flex items-center justify-center font-bold transition">👤</button>
+                                    <button type="button" data-focal-pos="100% 0%" title="Kanan Atas" class="h-6 rounded bg-slate-800 hover:bg-rose-600 hover:text-white text-[10px] text-slate-300 flex items-center justify-center transition">↗️</button>
+                                    <button type="button" data-focal-pos="10% 50%" title="Kiri Tengah" class="h-6 rounded bg-slate-800 hover:bg-rose-600 hover:text-white text-[10px] text-slate-300 flex items-center justify-center transition">⬅️</button>
+                                    <button type="button" data-focal-pos="50% 50%" title="🎯 Posisi Tengah" class="h-6 rounded bg-slate-800 hover:bg-rose-600 hover:text-white text-[10px] text-slate-300 flex items-center justify-center transition">🎯</button>
+                                    <button type="button" data-focal-pos="90% 50%" title="Kanan Tengah" class="h-6 rounded bg-slate-800 hover:bg-rose-600 hover:text-white text-[10px] text-slate-300 flex items-center justify-center transition">➡️</button>
+                                    <button type="button" data-focal-pos="0% 100%" title="Kiri Bawah" class="h-6 rounded bg-slate-800 hover:bg-rose-600 hover:text-white text-[10px] text-slate-300 flex items-center justify-center transition">↙️</button>
+                                    <button type="button" data-focal-pos="50% 90%" title="Bawah / Kaki" class="h-6 rounded bg-slate-800 hover:bg-rose-600 hover:text-white text-[10px] text-slate-300 flex items-center justify-center transition">⬇️</button>
+                                    <button type="button" data-focal-pos="100% 100%" title="Kanan Bawah" class="h-6 rounded bg-slate-800 hover:bg-rose-600 hover:text-white text-[10px] text-slate-300 flex items-center justify-center transition">↘️</button>
+                                </div>
+                                <div class="text-[10px] text-slate-400 leading-tight space-y-1">
+                                    <p><span class="text-rose-400 font-semibold">Tip Wajah:</span> Klik <strong class="text-rose-300">👤 (Atas)</strong> untuk menaikkan foto agar kepala/wajah orang tua &amp; mempelai terlihat utuh.</p>
+                                </div>
+                            </div>
+
+                            <!-- Vertical Pan Slider (Y: Atas - Bawah) -->
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-[10px]">
+                                    <span class="text-slate-400">Geser Vertikal (Y - Atas/Bawah):</span>
+                                    <span id="insp-img-pos-y-val" class="font-mono text-rose-300">50%</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[9px] text-slate-500">Atas</span>
+                                    <input id="insp-img-pos-y" type="range" min="0" max="100" value="50" class="flex-1 accent-rose-500 cursor-pointer">
+                                    <span class="text-[9px] text-slate-500">Bawah</span>
+                                </div>
+                            </div>
+
+                            <!-- Horizontal Pan Slider (X: Kiri - Kanan) -->
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-[10px]">
+                                    <span class="text-slate-400">Geser Horizontal (X - Kiri/Kanan):</span>
+                                    <span id="insp-img-pos-x-val" class="font-mono text-rose-300">50%</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[9px] text-slate-500">Kiri</span>
+                                    <input id="insp-img-pos-x" type="range" min="0" max="100" value="50" class="flex-1 accent-rose-500 cursor-pointer">
+                                    <span class="text-[9px] text-slate-500">Kanan</span>
+                                </div>
+                            </div>
+
+                            <!-- Scale / Zoom Slider -->
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-[10px]">
+                                    <span class="text-slate-400">Perbesaran Foto (Zoom):</span>
+                                    <span id="insp-img-zoom-val" class="font-mono text-rose-300">100%</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[9px] text-slate-500">100%</span>
+                                    <input id="insp-img-zoom" type="range" min="100" max="180" value="100" class="flex-1 accent-rose-500 cursor-pointer">
+                                    <span class="text-[9px] text-slate-500">180%</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- SECTION D: SHAPE CONTROLS (ONLY for shape) -->
@@ -506,6 +571,48 @@
                         </button>
                     </div>
 
+                    <!-- SECTION E5: DYNAMIC GALLERY CONTROLS (1-10 Photos, Harmonious Layout) -->
+                    <div id="insp-sec-gallery" class="hidden p-3 rounded-xl bg-slate-950 border border-amber-500/30 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">📷 Galeri Foto (1-10 Foto)</span>
+                            <span id="insp-gallery-count-badge" class="text-[10px] text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded font-mono font-bold border border-amber-500/20">4 Foto</span>
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-amber-950/30 border border-amber-500/20 text-[10.5px] text-amber-200/90 leading-relaxed">
+                            Pilih jumlah foto yang ingin ditampilkan. Tata letak akan <strong>disusun otomatis secara harmonis dan seimbang</strong> tanpa ada foto yang janggal/ganjal.
+                        </div>
+
+                        <!-- Foto Count Selector Slider & Buttons -->
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-slate-300 font-semibold">Jumlah Foto:</span>
+                                <span id="insp-gallery-count-val" class="text-xs font-bold text-amber-400 font-mono">4 Foto</span>
+                            </div>
+                            <input id="insp-gallery-count-slider" type="range" min="1" max="10" value="4" class="w-full accent-amber-500 cursor-pointer">
+                            
+                            <div class="grid grid-cols-5 gap-1 pt-1">
+                                <button type="button" data-gallery-set-count="1" class="py-1 rounded bg-slate-900 border border-slate-700 hover:border-amber-500 text-[10px] font-mono text-slate-300 hover:text-white transition">1</button>
+                                <button type="button" data-gallery-set-count="2" class="py-1 rounded bg-slate-900 border border-slate-700 hover:border-amber-500 text-[10px] font-mono text-slate-300 hover:text-white transition">2</button>
+                                <button type="button" data-gallery-set-count="3" class="py-1 rounded bg-slate-900 border border-slate-700 hover:border-amber-500 text-[10px] font-mono text-slate-300 hover:text-white transition">3</button>
+                                <button type="button" data-gallery-set-count="4" class="py-1 rounded bg-slate-900 border border-slate-700 hover:border-amber-500 text-[10px] font-mono text-slate-300 hover:text-white transition">4</button>
+                                <button type="button" data-gallery-set-count="5" class="py-1 rounded bg-slate-900 border border-slate-700 hover:border-amber-500 text-[10px] font-mono text-slate-300 hover:text-white transition">5</button>
+                                <button type="button" data-gallery-set-count="6" class="py-1 rounded bg-slate-900 border border-slate-700 hover:border-amber-500 text-[10px] font-mono text-slate-300 hover:text-white transition">6</button>
+                                <button type="button" data-gallery-set-count="7" class="py-1 rounded bg-slate-900 border border-slate-700 hover:border-amber-500 text-[10px] font-mono text-slate-300 hover:text-white transition">7</button>
+                                <button type="button" data-gallery-set-count="8" class="py-1 rounded bg-slate-900 border border-slate-700 hover:border-amber-500 text-[10px] font-mono text-slate-300 hover:text-white transition">8</button>
+                                <button type="button" data-gallery-set-count="9" class="py-1 rounded bg-slate-900 border border-slate-700 hover:border-amber-500 text-[10px] font-mono text-slate-300 hover:text-white transition">9</button>
+                                <button type="button" data-gallery-set-count="10" class="py-1 rounded bg-slate-900 border border-slate-700 hover:border-amber-500 text-[10px] font-mono text-slate-300 hover:text-white transition">10</button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Slots List (Placeholders) -->
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <label class="block text-[10.5px] text-slate-400">Daftar Slot Foto (Klik untuk ganti):</label>
+                            <div id="insp-gallery-slots-list" class="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1">
+                                <!-- Dynamically populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- SECTION F: TYPOGRAPHY (ONLY for text & button — NEVER shown on parent containers!) -->
                     <div id="insp-sec-typography" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
                         <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">🔤 Tipografi &amp; Tulisan</div>
@@ -611,6 +718,14 @@
                                     <button type="button" id="insp-btn-remove-bg-img" class="px-2 py-1 rounded bg-red-950/80 hover:bg-red-600 text-red-300 hover:text-white text-[10px] font-semibold transition">
                                         Hapus
                                     </button>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 mb-1">Posisi Fokus Latar:</label>
+                                    <select id="insp-bg-position-select" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200">
+                                        <option value="center center">🎯 Tengah (Default)</option>
+                                        <option value="center top">👤 Atas / Fokus Wajah</option>
+                                        <option value="center bottom">Bawah</option>
+                                    </select>
                                 </div>
                                 <div>
                                     <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
