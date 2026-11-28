@@ -634,6 +634,54 @@
                         </div>
                     </div>
 
+                    <!-- SECTION I: SCROLL ANIMATION (AOS EFFECTS) -->
+                    <div id="insp-sec-animation" class="hidden p-3 rounded-xl bg-slate-950 border border-purple-500/30 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-purple-300 uppercase tracking-wider">✨ Animasi Muncul (Scroll)</span>
+                            <span class="text-[10px] text-purple-400/80 bg-purple-500/10 px-1.5 py-0.5 rounded">Efek Halus</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1">Pilihan Efek Animasi:</label>
+                            <select id="insp-anim-type" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-purple-400">
+                                <option value="">— Tanpa Animasi —</option>
+                                <option value="fade-up">⬆️ Fade Up (Muncul dari Bawah)</option>
+                                <option value="fade-down">⬇️ Fade Down (Muncul dari Atas)</option>
+                                <option value="fade-left">⬅️ Fade Left (Meluncur dari Kanan)</option>
+                                <option value="fade-right">➡️ Fade Right (Meluncur dari Kiri)</option>
+                                <option value="zoom-in">🔍 Zoom In (Memperbesar Elegan)</option>
+                                <option value="zoom-out">🔎 Zoom Out (Mengecil Lembut)</option>
+                                <option value="flip-up">🔄 Flip Up (Efek Terbuka 3D)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10.5px] text-slate-400 mb-1">Durasi:</label>
+                                <select id="insp-anim-duration" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200">
+                                    <option value="600">Cepat (0.6s)</option>
+                                    <option value="1000" selected>Normal (1.0s)</option>
+                                    <option value="1500">Lambat (1.5s)</option>
+                                    <option value="2000">Sangat Lambat (2.0s)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10.5px] text-slate-400 mb-1">Jeda Waktu (Delay):</label>
+                                <select id="insp-anim-delay" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200">
+                                    <option value="0" selected>Langsung (0s)</option>
+                                    <option value="200">+0.2s</option>
+                                    <option value="400">+0.4s</option>
+                                    <option value="600">+0.6s</option>
+                                    <option value="800">+0.8s</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="button" id="insp-btn-test-anim" class="w-full py-1.5 px-3 rounded-lg bg-purple-950/80 hover:bg-purple-700 text-purple-200 hover:text-white border border-purple-500/40 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                            <span>▶️</span><span>Uji Animasi di Kanvas</span>
+                        </button>
+                    </div>
+
                 </div>
             </div>
         </aside>

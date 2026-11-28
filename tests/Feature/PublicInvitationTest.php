@@ -181,6 +181,9 @@ class PublicInvitationTest extends TestCase
         $res->assertSee('btn-music-toggle', false);
         $res->assertSee('wedding-audio', false);
         $res->assertSee('https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3', false);
+        $res->assertSee('wedding-locked', false);
+        $res->assertSee('data-aos', false);
+        $res->assertSee('openInvitation', false);
 
         // 2. Uji jika musik dimatikan (enabled = false)
         $invitation->update([
@@ -193,7 +196,9 @@ class PublicInvitationTest extends TestCase
 
         $resDisabled = $this->get('/u/' . $invitation->slug);
         $resDisabled->assertSuccessful();
-        $resDisabled->assertDontSee('wedding-floating-music', false);
+        $resDisabled->assertDontSee('id="wedding-floating-music"', false);
+        $resDisabled->assertDontSee('class="btn-music-toggle"', false);
+        $resDisabled->assertDontSee('<audio id="wedding-audio"', false);
 
         // 3. Uji jika menggunakan SoundCloud
         $invitation->update([

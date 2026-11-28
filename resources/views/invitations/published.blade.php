@@ -13,6 +13,10 @@
     <!-- SoundCloud Widget API untuk audio streaming -->
     <script src="https://w.soundcloud.com/player/api.js"></script>
 
+    <!-- AOS (Animate on Scroll) Library -->
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -25,6 +29,42 @@
         }
         img {
             max-width: 100%;
+        }
+
+        /* Scroll Lock State sebelum Buka Undangan diklik */
+        html.wedding-locked, body.wedding-locked {
+            overflow: hidden !important;
+            height: 100vh !important;
+            touch-action: none;
+            -ms-touch-action: none;
+        }
+
+        /* Sembunyikan Navigasi Melayang dan Tombol Musik sebelum Buka Undangan */
+        body.wedding-locked .wedding-bottom-nav,
+        body.wedding-locked #wedding-floating-music {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: translateY(20px) !important;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .wedding-bottom-nav,
+        #wedding-floating-music {
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        /* Built-in Keyframe Fallback jika AOS offline / CDN lambat */
+        [data-aos="fade-up"]:not(.aos-animate) { opacity: 0; transform: translateY(35px); }
+        [data-aos="fade-down"]:not(.aos-animate) { opacity: 0; transform: translateY(-35px); }
+        [data-aos="fade-left"]:not(.aos-animate) { opacity: 0; transform: translateX(35px); }
+        [data-aos="fade-right"]:not(.aos-animate) { opacity: 0; transform: translateX(-35px); }
+        [data-aos="zoom-in"]:not(.aos-animate) { opacity: 0; transform: scale(0.88); }
+        [data-aos="zoom-out"]:not(.aos-animate) { opacity: 0; transform: scale(1.12); }
+        [data-aos="flip-up"]:not(.aos-animate) { opacity: 0; transform: perspective(800px) rotateX(35deg); }
+
+        [data-aos].aos-animate {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         /* Animasi Piringan Musik Berputar */
@@ -68,6 +108,45 @@
     <!-- RUNTIME SCRIPTS UNTUK KOMPONEN INTERAKTIF (COUNTDOWN, COPY REKENING, AUDIO, GUEST NAME) -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            // 0. Cover Gate Scroll Lock & Buka Undangan Handling
+            const openBtns = document.querySelectorAll('.btn-open-invitation, .wd-open-btn, a[href="#mempelai"], [data-gjs-custom-name*="Buka Undangan"]');
+            const coverSection = document.querySelector('#sampul, .cover-section, .wd-cover-gate');
+
+            if (openBtns.length > 0 && coverSection) {
+                document.documentElement.classList.add('wedding-locked');
+                document.body.classList.add('wedding-locked');
+                window.scrollTo(0, 0);
+            }
+
+            function openInvitation() {
+                document.documentElement.classList.remove('wedding-locked');
+                document.body.classList.remove('wedding-locked');
+
+                // Trigger audio jika autoplay diaktifkan
+                @if($isMusicEnabled && $isAutoplay)
+                    toggleAudio(true);
+                @endif
+
+                // Scroll mulus ke section berikutnya
+                const targetSection = document.getElementById('mempelai') || (coverSection && coverSection.nextElementSibling);
+                if (targetSection) {
+                    targetSection.scrollIntoView({ behavior: 'smooth' });
+                }
+
+                // Inisialisasi atau refresh animasi scroll AOS
+                if (window.AOS) {
+                    window.AOS.refresh();
+                } else {
+                    triggerAnimationObserver();
+                }
+            }
+
+            openBtns.forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    openInvitation();
+                });
+            });
+
             // 1. Dynamic Guest Name replacement dari ?to=... jika masih ada placeholder
             const urlParams = new URLSearchParams(window.location.search);
             const guest = urlParams.get('to');
@@ -131,16 +210,6 @@
             if (musicBtn) {
                 musicBtn.addEventListener('click', () => toggleAudio());
             }
-
-            // Trigger buka undangan
-            const openBtns = document.querySelectorAll('.btn-open-invitation, a[href="#mempelai"]');
-            openBtns.forEach(btn => {
-                btn.addEventListener('click', function () {
-                    @if($isMusicEnabled && $isAutoplay)
-                        toggleAudio(true);
-                    @endif
-                });
-            });
 
             @if($isMusicEnabled && $isAutoplay)
                 const triggerAutoplayOnce = function () {
@@ -213,6 +282,33 @@
                 updateCountdown();
                 setInterval(updateCountdown, 1000);
             });
+
+            // 5. Inisialisasi Animasi Scroll (AOS & IntersectionObserver Fallback)
+            function triggerAnimationObserver() {
+                const animEls = document.querySelectorAll('[data-aos], [data-animate]');
+                if (!animEls.length) return;
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('aos-animate');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                animEls.forEach(el => observer.observe(el));
+            }
+
+            if (window.AOS) {
+                window.AOS.init({
+                    duration: 1000,
+                    once: true,
+                    offset: 60,
+                });
+            } else {
+                triggerAnimationObserver();
+            }
         });
     </script>
 </body>

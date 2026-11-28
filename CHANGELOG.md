@@ -5,6 +5,32 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.7] - 2026-11-28
+
+### Added
+- **Cover Gate Scroll Lock System (`wedding-locked`)**:
+  - Saat tamu pertama kali membuka tautan undangan, halaman secara otomatis terkunci pada bagian sampul (*Cover Gate*). Tamu tidak dapat melakukan *scroll* ke bawah sebelum mengklik tombol **"💌 Buka Undangan"**.
+  - Navigasi melayang bawah (*Bottom Navigation Bar*) dan tombol musik mengambang disembunyikan secara elegan selama halaman terkunci di sampul.
+  - Mengklik tombol **"💌 Buka Undangan"** akan:
+    1. Membuka kunci *scroll* halaman (`html, body.wedding-locked`).
+    2. Memicu *autoplay* musik latar secara mulus.
+    3. Melakukan *smooth scroll* transisi ke bagian mempelai atau konten berikutnya.
+    4. Memunculkan navigasi melayang dan tombol musik.
+    5. Mengaktifkan *Scroll Animation Observer*.
+- **Scroll Animation Inspector & Live Canvas Preview**:
+  - Menambahkan panel **"✨ Animasi Muncul (Scroll)"** pada Inspector Kanan Studio Editor untuk setiap section/kartu/elemen.
+  - Menyediakan pilihan animasi kaya berbasis atribut `data-aos`:
+    - `fade-up`: ⬆️ Fade Up (Melayang dari Bawah)
+    - `fade-down`: ⬇️ Fade Down (Melayang dari Atas)
+    - `fade-left`: ⬅️ Fade Left (Meluncur dari Kanan)
+    - `fade-right`: ➡️ Fade Right (Meluncur dari Kiri)
+    - `zoom-in`: 🔍 Zoom In (Memperbesar Elegan)
+    - `zoom-out`: 🔎 Zoom Out (Mengecil Lembut)
+    - `flip-up`: 🔄 Flip Up (Efek Terbuka 3D)
+  - Pengaturan durasi (*0.6s*, *1.0s*, *1.5s*, *2.0s*) dan jeda *delay* waktu (*0s - 0.8s*).
+  - Tombol **`▶️ Uji Animasi di Kanvas`**: Menjalankan animasi secara instan langsung pada elemen yang dipilih di dalam kanvas Studio Editor.
+  - Runtime di undangan publik didukung oleh pustaka **AOS** dan *built-in IntersectionObserver keyframe fallback* tanpa ketergantungan jaringan.
+
 ## [0.3.6] - 2026-11-28
 
 ### Added

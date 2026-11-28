@@ -778,6 +778,49 @@ window.initWeddingEditor = function (config) {
         if (secsEl) secsEl.components(String(s).padStart(2, '0'));
     }
 
+    function previewAnimationOnComponent(comp, animName) {
+        if (!comp) return;
+        const el = comp.getEl();
+        if (!el) return;
+
+        const doc = editor.Canvas.getDocument();
+        if (doc && !doc.getElementById('wedding-anim-keyframes')) {
+            const style = doc.createElement('style');
+            style.id = 'wedding-anim-keyframes';
+            style.textContent = `
+                @keyframes animFadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+                @keyframes animFadeDown { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
+                @keyframes animFadeLeft { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateY(0); } }
+                @keyframes animFadeRight { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateY(0); } }
+                @keyframes animZoomIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+                @keyframes animZoomOut { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: scale(1); } }
+                @keyframes animFlipUp { from { opacity: 0; transform: perspective(800px) rotateX(40deg); } to { opacity: 1; transform: perspective(800px) rotateX(0deg); } }
+            `;
+            doc.head.appendChild(style);
+        }
+
+        const animMap = {
+            'fade-up': 'animFadeUp',
+            'fade-down': 'animFadeDown',
+            'fade-left': 'animFadeLeft',
+            'fade-right': 'animFadeRight',
+            'zoom-in': 'animZoomIn',
+            'zoom-out': 'animZoomOut',
+            'flip-up': 'animFlipUp',
+        };
+
+        const keyframe = animMap[animName] || 'animFadeUp';
+        const dur = (parseInt(comp.getAttributes()?.['data-aos-duration'] || '1000', 10) || 1000) / 1000;
+
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = `${keyframe} ${dur}s cubic-bezier(0.16, 1, 0.3, 1) both`;
+
+        setTimeout(() => {
+            el.style.animation = '';
+        }, dur * 1000 + 100);
+    }
+
     // ==========================================
     // ROLE-BASED RIGHT INSPECTOR (CONTEXTUAL FIGMA PANEL)
     // ==========================================
@@ -862,6 +905,8 @@ window.initWeddingEditor = function (config) {
         document.getElementById('insp-sec-background')?.classList.toggle('hidden', !showBackground);
         document.getElementById('insp-bg-image-block')?.classList.toggle('hidden', !showBgImageControls);
         document.getElementById('insp-sec-spacing')?.classList.toggle('hidden', !showSpacingBorder);
+        const showAnimation = role !== 'root';
+        document.getElementById('insp-sec-animation')?.classList.toggle('hidden', !showAnimation);
 
         // Populate Decoration PNG Inspector
         if (showDecoration) {
@@ -1090,6 +1135,21 @@ window.initWeddingEditor = function (config) {
             setVal('insp-radius', Math.min(100, Math.max(0, radius))); setTxt('insp-radius-val', radius >= 999 ? 'Bulat' : `${radius}px`);
             setVal('insp-border-w', Math.min(8, Math.max(0, borderW)));
             setVal('insp-border-color', borderHex);
+        }
+
+        // Populate Animation Inspector
+        if (showAnimation) {
+            const animType = attrs['data-aos'] || attrs['data-animate'] || '';
+            const animDur = attrs['data-aos-duration'] || '1000';
+            const animDel = attrs['data-aos-delay'] || '0';
+
+            const selAnim = document.getElementById('insp-anim-type');
+            const selDur = document.getElementById('insp-anim-duration');
+            const selDel = document.getElementById('insp-anim-delay');
+
+            if (selAnim) selAnim.value = animType;
+            if (selDur) selDur.value = animDur;
+            if (selDel) selDel.value = animDel;
         }
     }
 
@@ -1634,6 +1694,47 @@ window.initWeddingEditor = function (config) {
             videoComp.addAttributes({ src: embedUrl });
             markDirty();
             showToast('🎬 Video embed berhasil diperbarui!');
+        });
+
+        // Scroll Animation Controls (AOS & Keyframes)
+        on('insp-anim-type', 'change', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            const val = e.target.value;
+            if (val) {
+                sel.addAttributes({ 'data-aos': val, 'data-animate': val });
+                previewAnimationOnComponent(sel, val);
+                showToast(`✨ Efek animasi ${val} dipasang!`);
+            } else {
+                sel.removeAttributes(['data-aos', 'data-animate']);
+                showToast('Animasi dinonaktifkan.');
+            }
+            markDirty();
+        });
+
+        on('insp-anim-duration', 'change', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            sel.addAttributes({ 'data-aos-duration': e.target.value });
+            markDirty();
+        });
+
+        on('insp-anim-delay', 'change', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            sel.addAttributes({ 'data-aos-delay': e.target.value });
+            markDirty();
+        });
+
+        on('insp-btn-test-anim', 'click', () => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            const anim = sel.getAttributes()?.['data-aos'] || document.getElementById('insp-anim-type')?.value;
+            if (!anim) {
+                showToast('Pilih jenis animasi terlebih dahulu.', 'info');
+                return;
+            }
+            previewAnimationOnComponent(sel, anim);
         });
 
         // Left Gallery Direct Upload

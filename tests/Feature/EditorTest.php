@@ -269,6 +269,8 @@ class EditorTest extends TestCase
         $response->assertSee('insp-sec-countdown', false);
         $response->assertSee('insp-sec-bank', false);
         $response->assertSee('insp-sec-video', false);
+        $response->assertSee('insp-sec-animation', false);
+        $response->assertSee('insp-anim-type', false);
         $response->assertSee('btnOpenMusicModal', false);
 
         // Memastikan Controller dapat menyimpan meta_data musik global
