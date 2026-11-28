@@ -52,16 +52,16 @@
             transition: opacity 0.6s ease, transform 0.6s ease;
         }
 
-        /* Built-in Keyframe Fallback jika AOS offline / CDN lambat */
-        [data-aos="fade-up"]:not(.aos-animate) { opacity: 0; transform: translateY(35px); }
-        [data-aos="fade-down"]:not(.aos-animate) { opacity: 0; transform: translateY(-35px); }
-        [data-aos="fade-left"]:not(.aos-animate) { opacity: 0; transform: translateX(35px); }
-        [data-aos="fade-right"]:not(.aos-animate) { opacity: 0; transform: translateX(-35px); }
-        [data-aos="zoom-in"]:not(.aos-animate) { opacity: 0; transform: scale(0.88); }
-        [data-aos="zoom-out"]:not(.aos-animate) { opacity: 0; transform: scale(1.12); }
-        [data-aos="flip-up"]:not(.aos-animate) { opacity: 0; transform: perspective(800px) rotateX(35deg); }
+        /* Built-in Keyframe Fallback HANYA aktif jika AOS offline / CDN gagal dimuat */
+        html.aos-fallback [data-aos="fade-up"]:not(.aos-animate) { opacity: 0; transform: translateY(35px); }
+        html.aos-fallback [data-aos="fade-down"]:not(.aos-animate) { opacity: 0; transform: translateY(-35px); }
+        html.aos-fallback [data-aos="fade-left"]:not(.aos-animate) { opacity: 0; transform: translateX(35px); }
+        html.aos-fallback [data-aos="fade-right"]:not(.aos-animate) { opacity: 0; transform: translateX(-35px); }
+        html.aos-fallback [data-aos="zoom-in"]:not(.aos-animate) { opacity: 0; transform: scale(0.88); }
+        html.aos-fallback [data-aos="zoom-out"]:not(.aos-animate) { opacity: 0; transform: scale(1.12); }
+        html.aos-fallback [data-aos="flip-up"]:not(.aos-animate) { opacity: 0; transform: perspective(800px) rotateX(35deg); }
 
-        [data-aos].aos-animate {
+        html.aos-fallback [data-aos].aos-animate {
             opacity: 1 !important;
             transform: none !important;
             transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
@@ -76,23 +76,34 @@
             animation: spinSlow 4s linear infinite;
         }
 
-        /* Dynamic Gallery Mobile Responsive Harmonizer */
+        {!! $css ?? '' !!}
+
+        /* Dynamic Gallery Mobile Responsive Harmonizer (ditempatkan SETELAH compiled CSS agar tidak tertimpa) */
         @media (max-width: 640px) {
             [data-gallery-grid] {
                 grid-template-columns: repeat(2, 1fr) !important;
                 gap: 10px !important;
+                max-width: 100% !important;
             }
             [data-gallery-grid] > img {
-                height: 180px !important;
+                grid-column: span 1 !important;
+                height: 175px !important;
             }
-            [data-gallery-grid] > img[style*="span 3"],
-            [data-gallery-grid] > img[style*="span 6"] {
+            [data-gallery-grid][data-gallery-count="1"] {
+                grid-template-columns: 1fr !important;
+            }
+            [data-gallery-grid][data-gallery-count="1"] > img {
+                grid-column: span 1 !important;
+                height: 280px !important;
+            }
+            [data-gallery-grid][data-gallery-count="3"] > img:first-child,
+            [data-gallery-grid][data-gallery-count="5"] > img:first-child,
+            [data-gallery-grid][data-gallery-count="7"] > img:first-child,
+            [data-gallery-grid][data-gallery-count="9"] > img:first-child {
                 grid-column: span 2 !important;
-                height: 240px !important;
+                height: 230px !important;
             }
         }
-
-        {!! $css ?? '' !!}
     </style>
 </head>
 <body>
@@ -101,7 +112,9 @@
     @php
         $musicConfig = $metaData['music'] ?? [];
         $isMusicEnabled = !empty($musicConfig['enabled']);
-        $musicUrl = $musicConfig['url'] ?? 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3';
+        $musicUrl = !empty($musicConfig['url'])
+            ? $musicConfig['url']
+            : 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3';
         $musicPos = ($musicConfig['position'] ?? 'bottom-right') === 'bottom-left' ? 'left: 20px;' : 'right: 20px;';
         $isSoundCloud = str_contains($musicUrl, 'soundcloud.com');
         $isAutoplay = !empty($musicConfig['autoplay']);
@@ -127,8 +140,10 @@
             // 0. Cover Gate Scroll Lock & Buka Undangan Handling
             const openBtns = document.querySelectorAll('.btn-open-invitation, .wd-open-btn, [data-action="open-invitation"], [data-gjs-custom-name*="Buka Undangan"], .cover-section a.btn, #sampul a');
             const coverSection = document.querySelector('#sampul, .cover-section, .wd-cover-gate');
+            const hasCoverGate = openBtns.length > 0 && Boolean(coverSection);
+            let hasUserToggledMusic = false;
 
-            if (openBtns.length > 0 && coverSection) {
+            if (hasCoverGate) {
                 document.documentElement.classList.add('wedding-locked');
                 document.body.classList.add('wedding-locked');
                 window.scrollTo(0, 0);
@@ -138,9 +153,11 @@
                 document.documentElement.classList.remove('wedding-locked');
                 document.body.classList.remove('wedding-locked');
 
-                // Trigger audio jika autoplay diaktifkan
+                // Trigger audio jika autoplay diaktifkan dan user belum manual mematikan musik
                 @if($isMusicEnabled && $isAutoplay)
-                    toggleAudio(true);
+                    if (!hasUserToggledMusic) {
+                        toggleAudio(true);
+                    }
                 @endif
 
                 // Tentukan target scroll dinamis dari href tombol atau data-scroll-to
@@ -167,12 +184,18 @@
                     targetSection.scrollIntoView({ behavior: 'smooth' });
                 }
 
-                // Inisialisasi atau refresh animasi scroll AOS
-                if (window.AOS) {
-                    window.AOS.refresh();
-                } else {
-                    triggerAnimationObserver();
-                }
+                // Hitung ulang offset AOS setelah kunci tinggi 100vh dibuka
+                setTimeout(() => {
+                    if (window.AOS) {
+                        if (typeof window.AOS.refreshHard === 'function') {
+                            window.AOS.refreshHard();
+                        } else {
+                            window.AOS.refresh();
+                        }
+                    } else {
+                        triggerAnimationObserver();
+                    }
+                }, 60);
             }
 
             openBtns.forEach(btn => {
@@ -246,38 +269,79 @@
             }
 
             if (musicBtn) {
-                musicBtn.addEventListener('click', () => toggleAudio());
+                musicBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    hasUserToggledMusic = true;
+                    toggleAudio();
+                });
             }
 
             @if($isMusicEnabled && $isAutoplay)
-                const triggerAutoplayOnce = function () {
-                    toggleAudio(true);
-                    document.removeEventListener('click', triggerAutoplayOnce);
-                    document.removeEventListener('touchstart', triggerAutoplayOnce);
-                };
-                document.addEventListener('click', triggerAutoplayOnce, { once: true });
-                document.addEventListener('touchstart', triggerAutoplayOnce, { once: true });
+                // Hanya pasang autoplay pada klik dokumen bebas jika TIDAK ada cover gate terkunci
+                if (!hasCoverGate) {
+                    const triggerAutoplayOnce = function (e) {
+                        if (e.target && e.target.closest && e.target.closest('#wedding-floating-music')) {
+                            return;
+                        }
+                        if (!hasUserToggledMusic) {
+                            toggleAudio(true);
+                        }
+                        document.removeEventListener('click', triggerAutoplayOnce);
+                        document.removeEventListener('touchstart', triggerAutoplayOnce);
+                    };
+                    document.addEventListener('click', triggerAutoplayOnce);
+                    document.addEventListener('touchstart', triggerAutoplayOnce);
+                }
             @endif
 
-            // 3. Tombol Salin Nomor Rekening (Copy to Clipboard)
+            // 3. Tombol Salin Nomor Rekening (Copy to Clipboard + Fallback Non-HTTPS)
+            function copyTextFallback(text) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    return navigator.clipboard.writeText(text);
+                }
+                return new Promise((resolve, reject) => {
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.focus();
+                        ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                        resolve();
+                    } catch (err) {
+                        reject(err);
+                    }
+                });
+            }
+
             document.querySelectorAll('.btn-copy-rekening').forEach(btn => {
                 btn.addEventListener('click', function () {
+                    if (this.dataset.copying === '1') return;
                     let textToCopy = this.getAttribute('data-copy-text');
                     if (!textToCopy) {
                         const rekEl = this.closest('[data-el-type="card"]')?.querySelector('.rek-number');
                         if (rekEl) textToCopy = rekEl.innerText.replace(/[^0-9]/g, '');
                     }
                     if (textToCopy) {
-                        navigator.clipboard.writeText(textToCopy).then(() => {
-                            const original = this.innerHTML;
+                        this.dataset.copying = '1';
+                        const original = this.innerHTML;
+                        const origBg = this.style.backgroundColor;
+                        const origColor = this.style.color;
+                        copyTextFallback(textToCopy).then(() => {
                             this.innerHTML = '✅ Tersalin!';
                             this.style.backgroundColor = '#10b981';
                             this.style.color = '#ffffff';
                             setTimeout(() => {
                                 this.innerHTML = original;
-                                this.style.backgroundColor = '';
-                                this.style.color = '';
+                                this.style.backgroundColor = origBg;
+                                this.style.color = origColor;
+                                this.dataset.copying = '0';
                             }, 2000);
+                        }).catch(() => {
+                            this.dataset.copying = '0';
                         });
                     }
                 });
@@ -298,7 +362,7 @@
                     const now = new Date().getTime();
                     const diff = targetDate - now;
 
-                    if (diff <= 0) {
+                    if (Number.isNaN(targetDate) || diff <= 0) {
                         if (daysEl) daysEl.textContent = '00';
                         if (hoursEl) hoursEl.textContent = '00';
                         if (minutesEl) minutesEl.textContent = '00';
@@ -323,6 +387,7 @@
 
             // 5. Inisialisasi Animasi Scroll (AOS & IntersectionObserver Fallback)
             function triggerAnimationObserver() {
+                document.documentElement.classList.add('aos-fallback');
                 const animEls = document.querySelectorAll('[data-aos], [data-animate]');
                 if (!animEls.length) return;
 

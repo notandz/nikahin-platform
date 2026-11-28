@@ -218,4 +218,48 @@ class PublicInvitationTest extends TestCase
         $resSC->assertSee('sc-widget', false);
         $resSC->assertSee('left: 20px;', false);
     }
+
+    public function test_public_invitation_replaces_guest_placeholder_and_falls_back_empty_music_url(): void
+    {
+        $package = Package::create(['name' => 'Gold', 'slug' => 'gold-4', 'price' => 150000]);
+        $template = Template::create(['name' => 'Royal', 'slug' => 'royal-4', 'category' => 'Modern']);
+        $order = Order::create([
+            'template_id' => $template->id,
+            'package_id' => $package->id,
+            'customer_name' => 'Budi & Sari',
+            'customer_whatsapp' => '081234567890',
+            'total_amount' => 150000,
+        ]);
+        $invitation = $order->createWorkingCopyInvitation();
+        $invitation->update([
+            'published_html' => '<section id="sampul"><div class="guest">{{guest_name}}</div></section>',
+            'published_css' => '#g1 { grid-template-columns: repeat(12, 1fr); }',
+            'meta_data' => [
+                'music' => [
+                    'enabled' => true,
+                    'autoplay' => true,
+                    'url' => '',
+                    'position' => 'bottom-right',
+                ],
+            ],
+        ]);
+
+        // Tanpa ?to= tidak boleh muncul raw {{guest_name}} di HTML konten
+        $resDefault = $this->get('/u/' . $invitation->slug);
+        $resDefault->assertSuccessful();
+        $resDefault->assertSee('<div class="guest">Tamu Undangan Yang Berbahagia</div>', false);
+        // Empty url harus fallback ke default MP3, bukan src=""
+        $resDefault->assertSee('https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3', false);
+        // Mobile gallery CSS harus berada SETELAH compiled CSS agar tidak tertimpa selector ID
+        $content = $resDefault->getContent();
+        $this->assertGreaterThan(
+            strpos($content, '#g1 { grid-template-columns: repeat(12, 1fr); }'),
+            strpos($content, '[data-gallery-grid][data-gallery-count="3"]')
+        );
+
+        // Dengan ?to= harus terisi nama tamu ter-escape
+        $resGuest = $this->get('/u/' . $invitation->slug . '?to=Dr.+Andi+Wijaya');
+        $resGuest->assertSuccessful();
+        $resGuest->assertSee('<div class="guest">Dr. Andi Wijaya</div>', false);
+    }
 }

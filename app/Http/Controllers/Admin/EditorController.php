@@ -26,14 +26,14 @@ class EditorController extends Controller
             'enabled' => true,
             'autoplay' => true,
             'source' => 'preset',
-            'preset' => 'wedding_waltz',
+            'preset' => 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3',
             'url' => 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3',
             'position' => 'bottom-right',
         ];
 
-        $metaData = array_merge([
+        $metaData = array_replace_recursive([
             'music' => $defaultMusic,
-        ], $invitation->meta_data ?? []);
+        ], is_array($invitation->meta_data) ? $invitation->meta_data : []);
 
         return view('admin.editor', [
             'invitation' => $invitation,

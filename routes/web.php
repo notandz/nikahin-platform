@@ -34,9 +34,11 @@ Route::get('/demo/{slug}', function (string $slug) {
 
     if ($template && ! empty($template->design_data)) {
         $html = trim((string) preg_replace('/^\s*<body[^>]*>|<\/body>\s*$/i', '', $template->design_data));
-        $guestName = request()->query('to', 'Tamu Undangan Yang Berbahagia');
-        if ($guestName !== 'Tamu Undangan Yang Berbahagia') {
-            $html = str_replace('Tamu Undangan Yang Berbahagia', e($guestName), $html);
+        $guestName = request()->query('to');
+        $displayGuest = $guestName ? e($guestName) : 'Tamu Undangan Yang Berbahagia';
+        $html = str_replace('{{guest_name}}', $displayGuest, $html);
+        if ($guestName) {
+            $html = str_replace('Tamu Undangan Yang Berbahagia', $displayGuest, $html);
         }
 
         return view('invitations.published', [
@@ -64,9 +66,10 @@ Route::get('/u/{slug}', function (string $slug) {
     if ($invitation && ! empty($invitation->published_html)) {
         $html = trim((string) preg_replace('/^\s*<body[^>]*>|<\/body>\s*$/i', '', $invitation->published_html));
         $guestName = request()->query('to');
+        $displayGuest = $guestName ? e($guestName) : 'Tamu Undangan Yang Berbahagia';
+        $html = str_replace('{{guest_name}}', $displayGuest, $html);
         if ($guestName) {
-            $safeGuest = e($guestName);
-            $html = str_replace('Tamu Undangan Yang Berbahagia', $safeGuest, $html);
+            $html = str_replace('Tamu Undangan Yang Berbahagia', $displayGuest, $html);
         }
 
         return view('invitations.published', [

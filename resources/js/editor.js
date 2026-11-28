@@ -73,12 +73,15 @@ window.initWeddingEditor = function (config) {
     }
 
     function computeObjectViewBox(zoomPct, posX = 50, posY = 50) {
-        const z = parseInt(zoomPct, 10) || 100;
+        const parsedZ = parseInt(zoomPct, 10);
+        const z = Number.isNaN(parsedZ) ? 100 : parsedZ;
         if (z <= 100) return null;
         const scale = z / 100;
         const crop = 1 - 1 / scale;
-        const fx = Math.min(100, Math.max(0, parseInt(posX, 10) || 50)) / 100;
-        const fy = Math.min(100, Math.max(0, parseInt(posY, 10) || 50)) / 100;
+        const parsedX = parseInt(posX, 10);
+        const parsedY = parseInt(posY, 10);
+        const fx = Math.min(100, Math.max(0, Number.isNaN(parsedX) ? 50 : parsedX)) / 100;
+        const fy = Math.min(100, Math.max(0, Number.isNaN(parsedY) ? 50 : parsedY)) / 100;
 
         const topInset = (fy * crop * 100).toFixed(2);
         const bottomInset = ((1 - fy) * crop * 100).toFixed(2);
@@ -587,12 +590,13 @@ window.initWeddingEditor = function (config) {
                 ? `linear-gradient(rgba(6, 10, 23, ${opacity}), rgba(6, 10, 23, ${Math.min(0.96, opacity + 0.1)})), url("${src}")`
                 : `url("${src}")`;
 
+        const existingPos = getComponentRuleStyle(comp)['background-position'] || 'center center';
         applyStyle(
             comp,
             {
                 'background-image': bgImageValue,
                 'background-size': 'cover',
-                'background-position': 'center',
+                'background-position': existingPos,
                 'background-repeat': 'no-repeat',
             },
             ['background']
@@ -858,17 +862,23 @@ window.initWeddingEditor = function (config) {
 
     function applyGalleryLayout(galleryGrid, count) {
         if (!galleryGrid) return;
-        const targetCount = Math.min(10, Math.max(1, parseInt(count, 10)));
-        galleryGrid.addAttributes({ 'data-gallery-grid': 'true' });
+        const targetCount = Math.min(10, Math.max(1, parseInt(count, 10) || 4));
+        galleryGrid.addAttributes({
+            'data-gallery-grid': 'true',
+            'data-gallery-count': String(targetCount),
+        });
 
         // 1. Get existing images in the grid
         let images = galleryGrid.components().filter((c) => c.get('tagName') === 'img' || c.getAttributes()?.['data-el-type'] === 'image');
+        const prevSelected = editor.getSelected();
+        let selectedWasRemoved = false;
 
         // 2. Adjust count
         if (images.length < targetCount) {
             for (let i = images.length; i < targetCount; i++) {
                 const placeholder = GALLERY_PLACEHOLDERS[i] || GALLERY_PLACEHOLDERS[0];
                 galleryGrid.append({
+                    type: 'image',
                     tagName: 'img',
                     attributes: {
                         'data-el-type': 'image',
@@ -888,6 +898,9 @@ window.initWeddingEditor = function (config) {
             }
         } else if (images.length > targetCount) {
             for (let i = images.length - 1; i >= targetCount; i--) {
+                if (images[i] === prevSelected) {
+                    selectedWasRemoved = true;
+                }
                 images[i].remove();
             }
         }
@@ -901,6 +914,7 @@ window.initWeddingEditor = function (config) {
             display: 'grid',
             'background-color': 'transparent',
         };
+        const removeGridKeys = targetCount === 1 ? [] : ['max-width', 'margin-left', 'margin-right'];
 
         if (targetCount === 1) {
             gridStyle['grid-template-columns'] = '1fr';
@@ -982,15 +996,20 @@ window.initWeddingEditor = function (config) {
             }
         }
 
-        applyStyle(galleryGrid, gridStyle);
+        applyStyle(galleryGrid, gridStyle, removeGridKeys);
         markDirty();
         showToast(`📷 Galeri diperbarui: ${targetCount} foto (Tata Letak Harmonis)`);
-        renderRightInspector(editor.getSelected() || galleryGrid);
+        if (selectedWasRemoved) {
+            editor.select(galleryGrid);
+        } else {
+            renderRightInspector(editor.getSelected() || galleryGrid);
+        }
     }
 
     function updateCountdownDisplayInCanvas(cdComp, targetDateStr) {
         if (!cdComp) return;
         const targetDate = new Date(targetDateStr).getTime();
+        if (Number.isNaN(targetDate)) return;
         const now = new Date().getTime();
         const diff = Math.max(0, targetDate - now);
 
@@ -1004,10 +1023,10 @@ window.initWeddingEditor = function (config) {
         const minsEl = cdComp.find ? cdComp.find('.cd-minutes')[0] : null;
         const secsEl = cdComp.find ? cdComp.find('.cd-seconds')[0] : null;
 
-        if (daysEl) daysEl.components(String(d));
-        if (hoursEl) hoursEl.components(String(h).padStart(2, '0'));
-        if (minsEl) minsEl.components(String(m).padStart(2, '0'));
-        if (secsEl) secsEl.components(String(s).padStart(2, '0'));
+        if (daysEl) { daysEl.set('content', ''); daysEl.components(String(d)); }
+        if (hoursEl) { hoursEl.set('content', ''); hoursEl.components(String(h).padStart(2, '0')); }
+        if (minsEl) { minsEl.set('content', ''); minsEl.components(String(m).padStart(2, '0')); }
+        if (secsEl) { secsEl.set('content', ''); secsEl.components(String(s).padStart(2, '0')); }
     }
 
     function previewAnimationOnComponent(comp, animName) {
@@ -1022,8 +1041,8 @@ window.initWeddingEditor = function (config) {
             style.textContent = `
                 @keyframes animFadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
                 @keyframes animFadeDown { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
-                @keyframes animFadeLeft { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateY(0); } }
-                @keyframes animFadeRight { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateY(0); } }
+                @keyframes animFadeLeft { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+                @keyframes animFadeRight { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
                 @keyframes animZoomIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
                 @keyframes animZoomOut { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: scale(1); } }
                 @keyframes animFlipUp { from { opacity: 0; transform: perspective(800px) rotateX(40deg); } to { opacity: 1; transform: perspective(800px) rotateX(0deg); } }
@@ -1064,6 +1083,7 @@ window.initWeddingEditor = function (config) {
         if (!comp || comp === editor.getWrapper()) {
             emptyState.classList.remove('hidden');
             activePanel.classList.add('hidden');
+            document.getElementById('insp-role-badge')?.classList.add('hidden');
             return;
         }
 
@@ -1358,16 +1378,16 @@ window.initWeddingEditor = function (config) {
             const copyBtn = bankCard.find ? bankCard.find('.btn-copy-rekening')[0] : null;
             const rekComp = bankCard.find ? bankCard.find('.rek-number')[0] : null;
             const copyText = copyBtn ? copyBtn.getAttributes()?.['data-copy-text'] || '' : '';
-            const rekText = rekComp ? (rekComp.get('content') || rekComp.getEl()?.textContent || '').trim() : copyText;
+            const rekText = rekComp ? (rekComp.getEl()?.textContent || rekComp.get('content') || '').trim() : copyText;
 
             let bankName = '';
             let holderName = '';
             const textNodes = bankCard.find ? bankCard.find('[data-el-type="text"]') : [];
             if (textNodes.length > 0) {
-                bankName = (textNodes[0].get('content') || textNodes[0].getEl()?.textContent || '').trim();
+                bankName = (textNodes[0].getEl()?.textContent || textNodes[0].get('content') || '').trim();
             }
             textNodes.forEach((t) => {
-                const c = (t.get('content') || t.getEl()?.textContent || '').trim();
+                const c = (t.getEl()?.textContent || t.get('content') || '').trim();
                 if (c.toLowerCase().includes('atas nama:')) {
                     holderName = c.replace(/atas nama:\s*/i, '').trim();
                 }
@@ -1426,7 +1446,7 @@ window.initWeddingEditor = function (config) {
                             : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
                     }`;
                     slotDiv.innerHTML = `
-                        <img src="${src}" class="w-8 h-8 rounded object-cover border border-slate-700 shrink-0">
+                        <img src="${escapeHtml(src)}" class="w-8 h-8 rounded object-cover border border-slate-700 shrink-0">
                         <div class="flex-1 min-w-0">
                             <div class="text-[10px] font-bold ${isSelected ? 'text-amber-300' : 'text-slate-200'} truncate">Foto ${idx + 1}</div>
                             <div class="text-[9px] text-slate-400 truncate">Klik untuk edit</div>
@@ -1753,7 +1773,8 @@ window.initWeddingEditor = function (config) {
         });
         on('insp-deco-opacity', 'input', (e) => {
             const sel = editor.getSelected();
-            const pct = parseInt(e.target.value, 10) || 100;
+            const parsed = parseInt(e.target.value, 10);
+            const pct = Number.isNaN(parsed) ? 100 : parsed;
             const lbl = document.getElementById('insp-deco-opacity-val');
             if (lbl) lbl.textContent = `${pct}%`;
             applyStyle(sel, { opacity: String((pct / 100).toFixed(2)) });
@@ -1981,7 +2002,8 @@ window.initWeddingEditor = function (config) {
             applyStyle(editor.getSelected(), { 'border-radius': `${v}px` });
         });
         on('insp-shape-opacity', 'input', (e) => {
-            const pct = parseInt(e.target.value, 10) || 100;
+            const parsed = parseInt(e.target.value, 10);
+            const pct = Number.isNaN(parsed) ? 100 : parsed;
             const lbl = document.getElementById('insp-shape-opacity-val');
             if (lbl) lbl.textContent = `${pct}%`;
             applyStyle(editor.getSelected(), { opacity: String((pct / 100).toFixed(2)) });
@@ -2142,12 +2164,13 @@ window.initWeddingEditor = function (config) {
                 op > 0
                     ? `linear-gradient(rgba(6, 10, 23, ${op}), rgba(6, 10, 23, ${Math.min(0.96, op + 0.1)})), url("${bgUrl}")`
                     : `url("${bgUrl}")`;
+            const existingBgPos = getComponentRuleStyle(sel)['background-position'] || 'center center';
             applyStyle(
                 sel,
                 {
                     'background-image': bgVal,
                     'background-size': 'cover',
-                    'background-position': 'center',
+                    'background-position': existingBgPos,
                     'background-repeat': 'no-repeat',
                 },
                 ['background']
@@ -2265,7 +2288,10 @@ window.initWeddingEditor = function (config) {
             if (numInput) {
                 const cleanNumber = numInput.replace(/[^0-9]/g, '');
                 const rekComp = bankCard.find ? bankCard.find('.rek-number')[0] : null;
-                if (rekComp) rekComp.components(numInput);
+                if (rekComp) {
+                    rekComp.set('content', '');
+                    rekComp.components(numInput);
+                }
 
                 const copyBtns = bankCard.find ? bankCard.find('.btn-copy-rekening') : [];
                 copyBtns.forEach((b) => b.addAttributes({ 'data-copy-text': cleanNumber }));
@@ -2274,6 +2300,7 @@ window.initWeddingEditor = function (config) {
             if (nameInput) {
                 const textNodes = bankCard.find ? bankCard.find('[data-el-type="text"]') : [];
                 if (textNodes.length > 0) {
+                    textNodes[0].set('content', '');
                     textNodes[0].components(nameInput.toUpperCase());
                 }
             }
@@ -2281,8 +2308,9 @@ window.initWeddingEditor = function (config) {
             if (holderInput) {
                 const textNodes = bankCard.find ? bankCard.find('[data-el-type="text"]') : [];
                 textNodes.forEach((t) => {
-                    const content = t.get('content') || t.getEl()?.textContent || '';
+                    const content = t.getEl()?.textContent || t.get('content') || '';
                     if (content.toLowerCase().includes('atas nama:')) {
+                        t.set('content', '');
                         t.components(`Atas Nama: ${holderInput}`);
                     }
                 });
@@ -2307,7 +2335,10 @@ window.initWeddingEditor = function (config) {
                 embedUrl = `https://www.youtube.com/embed/${ytMatch[1]}`;
             }
 
+            videoComp.set('src', embedUrl);
             videoComp.addAttributes({ src: embedUrl });
+            const vInput = document.getElementById('insp-video-url');
+            if (vInput) vInput.value = embedUrl;
             markDirty();
             showToast('🎬 Video embed berhasil diperbarui!');
         });
@@ -2496,6 +2527,10 @@ window.initWeddingEditor = function (config) {
 
         // Penanganan Khusus untuk Lagu SoundCloud via SoundCloud Widget Player
         if (url.includes('soundcloud.com')) {
+            // Hentikan audio MP3 jika sedang berputar agar tidak tumpang tindih
+            if (!previewer.paused) {
+                previewer.pause();
+            }
             const scWrapper = document.getElementById('sc-modal-preview-wrapper');
             const scIframe = document.getElementById('sc-modal-preview-iframe');
             if (scWrapper && scIframe) {
@@ -2532,8 +2567,17 @@ window.initWeddingEditor = function (config) {
             return;
         }
 
-        // Penanganan Format Audio MP3 Biasa
-        if (!previewer.paused && previewer.src) {
+        // Hentikan SoundCloud jika sebelumnya sedang diputar agar tidak tumpang tindih
+        const scIframeActive = document.getElementById('sc-modal-preview-iframe');
+        if (scIframeActive && scIframeActive.src && window.SC && window.SC.Widget) {
+            try {
+                window.SC.Widget(scIframeActive).pause();
+            } catch (e) {}
+        }
+
+        // Penanganan Format Audio MP3 Biasa (jika lagu sama sedang diputar, jeda; jika lagu berbeda, langsung ganti & putar)
+        const resolvedUrl = new URL(url, window.location.origin).href;
+        if (!previewer.paused && previewer.src === resolvedUrl) {
             previewer.pause();
             if (btn) btn.textContent = '▶️ Putar';
             if (st) st.textContent = 'Audio dijeda';
@@ -2563,6 +2607,11 @@ window.initWeddingEditor = function (config) {
             url = document.getElementById('music-local-select')?.value || '';
         } else if (source === 'custom') {
             url = document.getElementById('music-custom-url-input')?.value?.trim() || '';
+        }
+
+        if (enabled && !url) {
+            showToast('⚠️ Pilih atau masukkan tautan musik terlebih dahulu sebelum menyimpan.', 'error');
+            return;
         }
 
         const posEl = document.querySelector('input[name="music_position"]:checked');
@@ -2614,6 +2663,8 @@ window.initWeddingEditor = function (config) {
 
                     const localSelect = document.getElementById('music-local-select');
                     if (localSelect) {
+                        const emptyOpt = localSelect.querySelector('option[value=""]');
+                        if (emptyOpt) emptyOpt.remove();
                         const opt = document.createElement('option');
                         opt.value = uploaded.src;
                         opt.textContent = uploaded.name || file.name;
@@ -2858,7 +2909,7 @@ window.initWeddingEditor = function (config) {
                 <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Galeri" style="position: relative; z-index: 10; max-width: 800px; margin-left: auto; margin-right: auto; background-color: transparent;">
                     <p data-el-type="text" data-gjs-custom-name="📝 Subjudul Galeri" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Koleksi Kenangan</p>
                     <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Galeri" style="font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: #ffffff; margin-bottom: 30px;">Momen Bahagia Kami</h2>
-                    <div data-gallery-grid="true" data-el-type="card" data-gjs-custom-name="🗂️ Grid Foto Prewedding" style="position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; background-color: transparent;">
+                    <div data-gallery-grid="true" data-gallery-count="4" data-el-type="card" data-gjs-custom-name="🗂️ Grid Foto Prewedding" style="position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; background-color: transparent;">
                         <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 1" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Galeri 1" style="width: 100%; height: 220px; object-fit: cover; object-position: 50% 50%; border-radius: 14px; border: 1px solid #3d3118; display: block;">
                         <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 2" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80" alt="Galeri 2" style="width: 100%; height: 220px; object-fit: cover; object-position: 50% 50%; border-radius: 14px; border: 1px solid #3d3118; display: block;">
                         <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 3" src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=600&q=80" alt="Galeri 3" style="width: 100%; height: 220px; object-fit: cover; object-position: 50% 50%; border-radius: 14px; border: 1px solid #3d3118; display: block;">

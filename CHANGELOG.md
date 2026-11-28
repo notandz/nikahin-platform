@@ -5,6 +5,25 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.11] - 2026-11-28
+
+### Fixed
+- **Editor Logic & Edge-Case Bug Fixes (`resources/js/editor.js`)**:
+  - Memperbaiki bug *zero-value falsy* (`0 || 50` dan `0 || 100`) pada `computeObjectViewBox()`, slider opacity dekorasi, dan slider opacity shape — menggeser posisi foto ke `0%` (paling atas/kiri) tidak lagi melompat kembali ke `50%`.
+  - Memperbaiki typo keyframe `animFadeLeft` & `animFadeRight` (`translateY(0)` -> `translateX(0)`) agar pratinjau animasi geser horizontal berjalan mulus.
+  - Memperbaiki kebocoran style `max-width: 580px` & `margin` saat mengubah jumlah foto galeri dari `1` foto ke `2..10` foto, menambahkan atribut `data-gallery-count`, `type: 'image'` pada slot baru, pengamanan seleksi jika foto terpilih terhapus, serta escaping `src` pada daftar slot galeri.
+  - Memperbaiki slider *Kegelapan Overlay* & pemasangan gambar latar agar tidak menimpa kembali `background-position` pilihan pengguna ke `center`.
+  - Memperbaiki sinkronisasi teks pada inspector *Kartu Rekening Bank*, *Countdown* (termasuk guard `NaN`), *Video Embed*, serta menyembunyikan `#insp-role-badge` saat elemen di-deselect.
+  - Memperbaiki bug tumpang tindih audio di Modal Musik Global (MP3 otomatis jeda saat SoundCloud diputar dan sebaliknya), pergantian lagu MP3 langsung memutar lagu baru, validasi URL kosong saat musik aktif, dan menghapus opsi placeholder kosong setelah MP3 lokal pertama diunggah.
+- **Public Invitation & Backend Bug Fixes (`published.blade.php`, `routes/web.php`, `EditorController.php`)**:
+  - Memindahkan CSS responsif galeri mobile (`@media (max-width: 640px)`) ke posisi **setelah** `{!! $css !!}` dan menyesuaikan aturan berdasarkan `data-gallery-count` agar tidak tertimpa selector ID GrapesJS maupun merusak kolom di HP.
+  - Memperbaiki *race condition* autoplay musik saat cover gate terkunci (musik tidak lagi berputar prematur jika tamu menyentuh area di luar tombol *Buka Undangan*, dan tombol toggle musik tidak bentrok dengan listener dokumen).
+  - Membatasi CSS fallback AOS hanya ketika library AOS offline (`html.aos-fallback`) agar durasi dan jeda animasi pilihan user tetap dihormati, serta memanggil `AOS.refreshHard()` setelah scroll lock dibuka.
+  - Memperbaiki tombol salin rekening (mencegah bug klik ganda menimpa label tombol, mengembalikan warna inline asli, dan menambahkan fallback non-HTTPS).
+  - Menambahkan guard `Number.isNaN` pada countdown publik, perbaikan fallback URL musik kosong (`!empty`), penggantian server-side placeholder `{{guest_name}}` di `routes/web.php`, serta `array_replace_recursive` untuk `meta_data` default di `EditorController::edit()`.
+
+---
+
 ## [0.3.10] - 2026-11-28
 
 ### Fixed
