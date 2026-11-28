@@ -5,6 +5,29 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.8] - 2026-11-28
+
+### Added
+- **Dynamic Scroll Destination & Open Invitation Target Picker**:
+  - Menyediakan konfigurasi visual target scroll setelah tombol **"Buka Undangan"** diklik langsung dari Panel Inspector Studio Editor.
+  - Saat tombol **"Buka Undangan"** (atau tombol apapun) diklik di kanvas, panel **"🔗 Tautan & Tujuan Scroll"** di sisi kanan akan memunculkan:
+    - Badge penanda status: `💌 Buka Undangan`.
+    - Kotak panduan khusus: `🎯 Target Scroll Setelah Buka Undangan`.
+    - Dropdown cepat tujuan bagian (*Section Target Dropdown*):
+      - 💑 Profil Mempelai (`#mempelai`)
+      - 🗓️ Rangkaian Acara (`#acara`)
+      - 📖 Salam & Ayat Suci (`#salam`)
+      - 📷 Galeri Foto (`#galeri`)
+      - 💖 Kisah Cinta (`#cerita`)
+      - 💳 Kado & Rekening (`#amplop`)
+      - 📝 Konfirmasi RSVP (`#rsvp`)
+      - Bagian/Section kustom yang ada di dalam kanvas undangan (terdeteksi otomatis).
+      - Tautan luar / URL manual (`custom`).
+    - Input teks manual untuk URL / hash link yang tersinkronisasi 2 arah (*two-way binding*) secara *real-time*.
+  - Di halaman undangan publik (`published.blade.php`), fungsi `openInvitation(triggerBtn)` sekarang membaca nilai `href` atau `data-scroll-to` dari tombol yang diklik dan melakukan *smooth scroll* dinamis ke ID section yang dipilih pengguna, dengan fallback cerdas ke `#mempelai` atau elemen setelah sampul jika target tidak ditemukan.
+
+---
+
 ## [0.3.7] - 2026-11-28
 
 ### Added

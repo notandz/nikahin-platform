@@ -109,7 +109,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // 0. Cover Gate Scroll Lock & Buka Undangan Handling
-            const openBtns = document.querySelectorAll('.btn-open-invitation, .wd-open-btn, a[href="#mempelai"], [data-gjs-custom-name*="Buka Undangan"]');
+            const openBtns = document.querySelectorAll('.btn-open-invitation, .wd-open-btn, [data-action="open-invitation"], [data-gjs-custom-name*="Buka Undangan"], .cover-section a.btn, #sampul a');
             const coverSection = document.querySelector('#sampul, .cover-section, .wd-cover-gate');
 
             if (openBtns.length > 0 && coverSection) {
@@ -118,7 +118,7 @@
                 window.scrollTo(0, 0);
             }
 
-            function openInvitation() {
+            function openInvitation(triggerBtn) {
                 document.documentElement.classList.remove('wedding-locked');
                 document.body.classList.remove('wedding-locked');
 
@@ -127,8 +127,26 @@
                     toggleAudio(true);
                 @endif
 
-                // Scroll mulus ke section berikutnya
-                const targetSection = document.getElementById('mempelai') || (coverSection && coverSection.nextElementSibling);
+                // Tentukan target scroll dinamis dari href tombol atau data-scroll-to
+                let targetSelector = '';
+                if (triggerBtn) {
+                    targetSelector = triggerBtn.getAttribute('href') || triggerBtn.getAttribute('data-scroll-to') || '';
+                }
+
+                let targetSection = null;
+                if (targetSelector && targetSelector.startsWith('#') && targetSelector.length > 1) {
+                    try {
+                        targetSection = document.querySelector(targetSelector);
+                    } catch (e) {
+                        targetSection = null;
+                    }
+                }
+
+                // Fallback jika targetSelector tidak ditemukan atau tidak berupa hash
+                if (!targetSection) {
+                    targetSection = document.getElementById('mempelai') || (coverSection && coverSection.nextElementSibling);
+                }
+
                 if (targetSection) {
                     targetSection.scrollIntoView({ behavior: 'smooth' });
                 }
@@ -143,7 +161,11 @@
 
             openBtns.forEach(btn => {
                 btn.addEventListener('click', function (e) {
-                    openInvitation();
+                    const href = this.getAttribute('href') || '';
+                    if (href.startsWith('#')) {
+                        e.preventDefault();
+                    }
+                    openInvitation(this);
                 });
             });
 

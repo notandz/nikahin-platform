@@ -407,12 +407,43 @@
                         </div>
                     </div>
 
-                    <!-- SECTION E: LINK CONTROLS (ONLY for button) -->
-                    <div id="insp-sec-link" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">🔗 Tautan Tombol</div>
+                    <!-- SECTION E: LINK & SCROLL TARGET CONTROLS (ONLY for button) -->
+                    <div id="insp-sec-link" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">🔗 Tautan &amp; Tujuan Scroll</span>
+                            <span id="insp-link-badge-open" class="hidden text-[10px] text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded font-semibold border border-rose-500/20">💌 Buka Undangan</span>
+                        </div>
+
+                        <!-- Special guidance for Buka Undangan button -->
+                        <div id="insp-open-guidance" class="hidden p-2.5 rounded-lg bg-rose-950/40 border border-rose-500/30 text-[11px] text-rose-200 space-y-1">
+                            <div class="font-bold flex items-center gap-1 text-rose-300">
+                                <span>🎯</span><span>Target Scroll Setelah Buka Undangan</span>
+                            </div>
+                            <p class="text-[10px] text-slate-300 leading-relaxed">
+                                Setelah tamu mengklik tombol ini, kunci scroll akan terbuka, musik berputar, dan layar otomatis bergeser (*smooth scroll*) ke bagian yang Anda pilih di bawah:
+                            </p>
+                        </div>
+
+                        <!-- Quick Section Target Dropdown -->
                         <div>
-                            <label class="block text-[10.5px] text-slate-400 mb-1">Link Tujuan (Maps / IG / Bagian):</label>
-                            <input id="insp-link-href" type="text" placeholder="https://maps.google.com/..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
+                            <label class="block text-[10.5px] text-slate-400 mb-1">Scroll ke Bagian / Halaman:</label>
+                            <select id="insp-link-section-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-rose-500">
+                                <option value="">— Pilih Bagian Tujuan —</option>
+                                <option value="#mempelai">💑 Profil Mempelai (#mempelai)</option>
+                                <option value="#acara">🗓️ Rangkaian Acara (#acara)</option>
+                                <option value="#salam">📖 Salam &amp; Ayat Suci (#salam)</option>
+                                <option value="#galeri">📷 Galeri Foto (#galeri)</option>
+                                <option value="#cerita">💖 Kisah Cinta (#cerita)</option>
+                                <option value="#amplop">💳 Kado &amp; Rekening (#amplop)</option>
+                                <option value="#rsvp">📝 Konfirmasi RSVP (#rsvp)</option>
+                                <option value="custom">🌐 Tautan Kustom / Link Luar...</option>
+                            </select>
+                        </div>
+
+                        <!-- Manual URL input -->
+                        <div id="insp-link-manual-wrapper">
+                            <label class="block text-[10.5px] text-slate-400 mb-1">URL / Link Lengkap:</label>
+                            <input id="insp-link-href" type="text" placeholder="#mempelai atau https://maps.google.com/..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
                         </div>
                     </div>
 

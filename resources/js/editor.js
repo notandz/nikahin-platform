@@ -878,7 +878,7 @@ window.initWeddingEditor = function (config) {
         const showDecoration = role === 'decoration';
         const showImage = role === 'image';
         const showShape = role === 'shape';
-        const showLink = role === 'button';
+        const showLink = role === 'button' || (comp.get('tagName') || '').toLowerCase() === 'a';
         const showTypography = role === 'text' || role === 'button'; // HANYA text & button! Induk (root/section/card) TIDAK boleh ubah font!
         const showBackground = role === 'root' || role === 'section' || role === 'card' || role === 'button';
         const showBgImageControls = role === 'section' || role === 'card';
@@ -989,10 +989,85 @@ window.initWeddingEditor = function (config) {
             if (soVal) soVal.textContent = `${shapeOp}%`;
         }
 
-        // Populate Link Inspector
+        // Populate Link & Scroll Target Inspector
         if (showLink) {
             const hrefInput = document.getElementById('insp-link-href');
-            if (hrefInput) hrefInput.value = attrs.href || '';
+            const secSelect = document.getElementById('insp-link-section-select');
+            const badgeOpen = document.getElementById('insp-link-badge-open');
+            const openGuidance = document.getElementById('insp-open-guidance');
+
+            const currentHref = (attrs.href || '').trim();
+
+            // Cek apakah tombol ini adalah "Buka Undangan"
+            const compClasses = comp.getClasses ? comp.getClasses() : [];
+            const customName = (comp.getAttributes()?.['data-gjs-custom-name'] || comp.get('custom-name') || '').toLowerCase();
+            const textContent = (comp.get('content') || comp.getEl()?.textContent || '').toLowerCase();
+            const isOpenBtn = compClasses.includes('btn-open-invitation') ||
+                compClasses.includes('wd-open-btn') ||
+                customName.includes('buka undangan') ||
+                textContent.includes('buka undangan') ||
+                attrs['data-action'] === 'open-invitation';
+
+            if (badgeOpen) badgeOpen.classList.toggle('hidden', !isOpenBtn);
+            if (openGuidance) openGuidance.classList.toggle('hidden', !isOpenBtn);
+
+            // Jika ini tombol Buka Undangan dan belum punya class btn-open-invitation, tambahkan untuk konsistensi
+            if (isOpenBtn && !compClasses.includes('btn-open-invitation')) {
+                comp.addClass('btn-open-invitation');
+            }
+
+            // Dynamically scan sections from canvas to add to dropdown if not already in list
+            if (secSelect) {
+                // Collect existing sections from canvas that have an ID
+                const canvasSections = editor.getWrapper().find('section, [data-el-type="section"], footer');
+                const knownValues = new Set(['', '#mempelai', '#acara', '#salam', '#galeri', '#cerita', '#amplop', '#rsvp', 'custom']);
+
+                // Remove previously added dynamic options if any
+                Array.from(secSelect.options).forEach((opt) => {
+                    if (opt.getAttribute('data-dynamic-section') === '1') {
+                        opt.remove();
+                    }
+                });
+
+                // Add any other section ID found in canvas
+                canvasSections.forEach((sec) => {
+                    const secId = sec.getId ? sec.getId() : (sec.getAttributes()?.id || '');
+                    if (secId && secId !== 'wedding-invitation' && secId !== 'sampul') {
+                        const hashId = '#' + secId;
+                        if (!knownValues.has(hashId)) {
+                            knownValues.add(hashId);
+                            const opt = document.createElement('option');
+                            opt.value = hashId;
+                            opt.setAttribute('data-dynamic-section', '1');
+                            const secName = sec.getAttributes()?.['data-gjs-custom-name'] || sec.get('custom-name') || secId;
+                            opt.textContent = `📌 ${secName} (${hashId})`;
+                            const customOpt = secSelect.querySelector('option[value="custom"]');
+                            secSelect.insertBefore(opt, customOpt);
+                        }
+                    }
+                });
+
+                // Match current href
+                let matched = false;
+                for (let i = 0; i < secSelect.options.length; i++) {
+                    if (secSelect.options[i].value === currentHref) {
+                        secSelect.selectedIndex = i;
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) {
+                    if (currentHref) {
+                        secSelect.value = 'custom';
+                    } else {
+                        secSelect.value = '';
+                    }
+                }
+            }
+
+            if (hrefInput) {
+                hrefInput.value = currentHref;
+            }
         }
 
         // Populate Countdown Inspector
@@ -1422,13 +1497,56 @@ window.initWeddingEditor = function (config) {
             applyStyle(editor.getSelected(), { opacity: String((pct / 100).toFixed(2)) });
         });
 
-        // Link controls
-        on('insp-link-href', 'change', (e) => {
+        // Link & Scroll Target controls
+        on('insp-link-section-select', 'change', (e) => {
             const sel = editor.getSelected();
-            if (sel) {
-                sel.addAttributes({ href: e.target.value.trim() || '#' });
-                showToast('🔗 Link tombol diperbarui');
+            if (!sel) return;
+            const val = e.target.value;
+            const hrefInput = document.getElementById('insp-link-href');
+
+            if (val === 'custom') {
+                if (hrefInput) {
+                    hrefInput.focus();
+                    hrefInput.select();
+                }
+            } else if (val !== '') {
+                sel.addAttributes({ href: val });
+                if (hrefInput) hrefInput.value = val;
+                markDirty();
+                showToast(`🎯 Target scroll diarahkan ke: ${val}`);
+            } else {
+                sel.addAttributes({ href: '#' });
+                if (hrefInput) hrefInput.value = '#';
+                markDirty();
             }
+        });
+
+        on('insp-link-href', 'input', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            const val = e.target.value.trim();
+            sel.addAttributes({ href: val });
+            markDirty();
+
+            // Sinkronkan select jika nilainya cocok
+            const secSelect = document.getElementById('insp-link-section-select');
+            if (secSelect) {
+                let matched = false;
+                for (let i = 0; i < secSelect.options.length; i++) {
+                    if (secSelect.options[i].value === val) {
+                        secSelect.selectedIndex = i;
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) {
+                    secSelect.value = val ? 'custom' : '';
+                }
+            }
+        });
+
+        on('insp-link-href', 'change', (e) => {
+            showToast('🔗 Link / Target scroll disimpan');
         });
 
         // Typography controls
