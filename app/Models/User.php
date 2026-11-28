@@ -78,4 +78,14 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->role === UserRole::Customer;
     }
+
+    public function orders(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Order::class, 'customer_id');
+    }
+
+    public function invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Invitation::class, 'customer_id');
+    }
 }

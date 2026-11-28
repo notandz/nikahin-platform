@@ -4,14 +4,17 @@ namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\UserRole;
 use App\Models\Package;
 use App\Models\Template;
-use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Section;
+use App\Models\User;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
 
 class OrderForm
 {
@@ -19,74 +22,135 @@ class OrderForm
     {
         return $schema
             ->components([
-                Section::make('Informasi Pesanan & Klien')
+                Section::make('Informasi Klien & Pemesan')
+                    ->description('Masukkan data calon pengantin atau pilih akun klien yang sudah terdaftar.')
+                    ->icon('heroicon-o-user-group')
                     ->schema([
                         Grid::make(2)->schema([
                             TextInput::make('order_number')
                                 ->label('Nomor Pesanan')
-                                ->disabled()
-                                ->placeholder('Dibuat otomatis oleh sistem'),
+                                ->default(fn () => 'ORD-' . date('Ym') . '-' . strtoupper(Str::random(6)))
+                                ->readOnly()
+                                ->helperText('Nomor referensi unik yang dihasilkan otomatis oleh sistem.'),
+
                             Select::make('customer_id')
-                                ->label('Akun Pengguna (Opsional)')
-                                ->relationship('customer', 'name')
+                                ->label('Akun Klien Terdaftar (Opsional)')
+                                ->relationship('customer', 'name', fn ($query) => $query->where('role', UserRole::Customer))
                                 ->searchable()
-                                ->nullable(),
+                                ->preload()
+                                ->nullable()
+                                ->helperText('Pilih akun pengguna yang sudah ada atau klik icon + untuk buat baru.')
+                                ->createOptionForm([
+                                    TextInput::make('name')
+                                        ->label('Nama Lengkap')
+                                        ->required()
+                                        ->maxLength(255),
+                                    TextInput::make('email')
+                                        ->label('Alamat Email')
+                                        ->email()
+                                        ->required()
+                                        ->unique('users', 'email'),
+                                    TextInput::make('password')
+                                        ->label('Kata Sandi')
+                                        ->password()
+                                        ->default('password123')
+                                        ->helperText('Kata sandi awal klien (bisa diubah nanti).'),
+                                ])
+                                ->createOptionUsing(function (array $data): int {
+                                    $user = User::create([
+                                        'name' => $data['name'],
+                                        'email' => $data['email'],
+                                        'password' => bcrypt($data['password'] ?? 'password123'),
+                                        'role' => UserRole::Customer,
+                                        'must_change_password' => true,
+                                    ]);
+                                    return $user->id;
+                                })
+                                ->live()
+                                ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                                    if ($state && empty($get('customer_name'))) {
+                                        $user = User::find($state);
+                                        if ($user) {
+                                            $set('customer_name', $user->name);
+                                        }
+                                    }
+                                }),
+
                             TextInput::make('customer_name')
                                 ->label('Nama Pemesan / Pengantin')
+                                ->placeholder('Contoh: Rangga & Cinta')
                                 ->required()
                                 ->maxLength(255),
+
                             TextInput::make('customer_whatsapp')
-                                ->label('Nomor WhatsApp')
-                                ->required()
+                                ->label('Nomor WhatsApp Aktif')
+                                ->placeholder('Contoh: 081234567890')
                                 ->tel()
-                                ->placeholder('0812xxxxxxxx')
-                                ->maxLength(50),
+                                ->required()
+                                ->maxLength(50)
+                                ->helperText('Digunakan untuk konfirmasi pesanan dan pengiriman tautan undangan.'),
                         ]),
                     ]),
 
-                Section::make('Template & Paket Dipilih')
+                Section::make('Pilihan Template & Paket Layanan')
+                    ->description('Tentukan cetak biru desain dan paket fitur yang diinginkan pemesan.')
+                    ->icon('heroicon-o-paint-brush')
                     ->schema([
                         Grid::make(3)->schema([
                             Select::make('template_id')
-                                ->label('Pilihan Master Template')
+                                ->label('Master Template Desain')
                                 ->relationship('template', 'name')
+                                ->searchable()
+                                ->preload()
                                 ->required()
-                                ->searchable(),
+                                ->helperText('Template dasar yang akan digandakan ke salinan kerja.'),
+
                             Select::make('package_id')
-                                ->label('Pilihan Paket Layanan')
+                                ->label('Paket Layanan')
                                 ->relationship('package', 'name')
+                                ->searchable()
+                                ->preload()
                                 ->required()
-                                ->reactive()
+                                ->live()
                                 ->afterStateUpdated(function ($state, callable $set) {
                                     $package = Package::find($state);
                                     if ($package) {
                                         $set('total_amount', $package->price);
                                     }
-                                }),
+                                })
+                                ->helperText('Total biaya akan otomatis terisi sesuai harga paket.'),
+
                             TextInput::make('total_amount')
-                                ->label('Total Biaya')
+                                ->label('Total Biaya Pesanan')
                                 ->numeric()
                                 ->prefix('Rp')
-                                ->required(),
+                                ->required()
+                                ->helperText('Dapat disesuaikan jika ada diskon atau biaya tambahan.'),
                         ]),
                     ]),
 
                 Section::make('Status Pembayaran & Pengerjaan')
+                    ->description('Kelola progres verifikasi dana dan status pengerjaan tim desain.')
+                    ->icon('heroicon-o-check-badge')
                     ->schema([
                         Grid::make(2)->schema([
                             Select::make('payment_status')
                                 ->label('Status Pembayaran')
                                 ->options(collect(PaymentStatus::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()]))
                                 ->default(PaymentStatus::Unpaid->value)
-                                ->required(),
+                                ->required()
+                                ->helperText('Ubah ke "Lunas (Paid)" jika dana sudah masuk ke rekening.'),
+
                             Select::make('order_status')
                                 ->label('Status Pengerjaan')
                                 ->options(collect(OrderStatus::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()]))
                                 ->default(OrderStatus::PendingPayment->value)
                                 ->required(),
                         ]),
+
                         Textarea::make('notes')
-                            ->label('Catatan Khusus Admin')
+                            ->label('Catatan Khusus Pesanan')
+                            ->placeholder('Tambahkan catatan seperti request font, preferensi warna, atau batas tanggal pengerjaan...')
                             ->rows(3)
                             ->nullable(),
                     ]),

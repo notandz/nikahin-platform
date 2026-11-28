@@ -145,4 +145,58 @@ class AdminOperationTest extends TestCase
         $invitationSecondCall = $order->createWorkingCopyInvitation();
         $this->assertEquals($invitation->id, $invitationSecondCall->id);
     }
+
+    public function test_admin_can_access_filament_orders_and_create_page(): void
+    {
+        $response = $this->actingAs($this->admin)->get('/admin/orders');
+        $response->assertSuccessful();
+
+        $createResponse = $this->actingAs($this->admin)->get('/admin/orders/create');
+        $createResponse->assertSuccessful();
+    }
+
+    public function test_admin_can_access_filament_templates_and_create_page(): void
+    {
+        $response = $this->actingAs($this->admin)->get('/admin/templates');
+        $response->assertSuccessful();
+
+        $createResponse = $this->actingAs($this->admin)->get('/admin/templates/create');
+        $createResponse->assertSuccessful();
+    }
+
+    public function test_admin_can_access_filament_packages_and_create_page(): void
+    {
+        $response = $this->actingAs($this->admin)->get('/admin/packages');
+        $response->assertSuccessful();
+
+        $createResponse = $this->actingAs($this->admin)->get('/admin/packages/create');
+        $createResponse->assertSuccessful();
+    }
+
+    public function test_admin_can_access_filament_invitations_and_users(): void
+    {
+        $response = $this->actingAs($this->admin)->get('/admin/invitations');
+        $response->assertSuccessful();
+
+        $usersResponse = $this->actingAs($this->admin)->get('/admin/users');
+        $usersResponse->assertSuccessful();
+    }
+
+    public function test_filament_dashboard_renders_stats_and_latest_orders_widgets(): void
+    {
+        $response = $this->actingAs($this->admin)->get('/admin');
+        $response->assertSuccessful();
+        $response->assertSee('NikahYuk Studio');
+
+        \Livewire\Livewire::actingAs($this->admin)
+            ->test(\App\Filament\Widgets\StatsOverviewWidget::class)
+            ->assertSuccessful()
+            ->assertSee('Total Pesanan')
+            ->assertSee('Omset Terverifikasi')
+            ->assertSee('Undangan Aktif');
+
+        \Livewire\Livewire::actingAs($this->admin)
+            ->test(\App\Filament\Widgets\LatestOrdersWidget::class)
+            ->assertSuccessful();
+    }
 }

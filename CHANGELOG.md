@@ -5,6 +5,25 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.4.0] - 2026-11-28
+
+### Added
+- **Filament Admin Dashboard UI/UX Overhaul**:
+  - Menambahkan widget dashboard interaktif `StatsOverviewWidget`: Total Pesanan (indikator menunggu pembayaran vs terverifikasi), Omset Terverifikasi (Rp), Undangan Aktif publik, dan Ringkasan Katalog Desain & Paket Layanan.
+  - Menambahkan widget tabel `LatestOrdersWidget` pada halaman muka admin: daftar pesanan terbaru dilengkapi aksi instan "Verifikasi Bayar" modal, "Buat Undangan", dan pintasan langsung "Buka Editor Desain".
+  - Menambahkan resource baru `InvitationResource`: manajemen langsung semua undangan klien, tautan instan `/u/{slug}`, hitungan revisi snapshot, status aktif/kedaluwarsa, dan akses langsung ke editor visual.
+  - Menambahkan resource baru `UserResource`: manajemen pengguna sistem, pemisahan role Administrator dan Klien, badge total pesanan per user, dan opsi reset password pertama kali login.
+- **Enhanced Create / Add Records Flow across Filament**:
+  - `OrderForm`: Penambahan modal pembuatan akun Klien langsung dari dropdown (`createOptionForm`), auto-fill nama klien, sinkronisasi otomatis total biaya berdasarkan pilihan paket layanan (`live()`), dan nomor pesanan unik otomatis.
+  - `TemplateForm`: Auto-generate slug dari nama via `live(onBlur: true)`, pilihan starter blueprint JSON preset (Modern Romantic, Royal Javanese, Islami Syar'i), dan pratinjau thumbnail/demo URL.
+  - `PackageForm`: Auto-generate slug dari nama, pemisahan grup spesifikasi tarif dan toggle fitur interaktif (Musik/SoundCloud, RSVP, Buku Tamu, Galeri Foto hingga 10).
+- **Navigation & Panel Theming**:
+  - Penataan navigasi ke dalam kelompok terstruktur: `💍 Transaksi & Undangan`, `🎨 Desain & Katalog`, dan `👥 Pengguna & Akses`.
+  - Penambahan badge real-time: indikator pesanan belum dibayar pada menu pesanan, total undangan aktif, total master template, dan total klien terdaftar.
+  - Penyesuaian tema warna Amber/Gold premium, collapsible sidebar, dan branding NikahYuk Studio.
+
+---
+
 ## [0.3.11] - 2026-11-28
 
 ### Fixed

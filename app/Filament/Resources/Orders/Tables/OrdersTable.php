@@ -20,81 +20,99 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('order_number')
                     ->label('No. Pesanan')
                     ->searchable()
                     ->sortable()
                     ->copyable()
-                    ->weight('bold'),
+                    ->weight('bold')
+                    ->icon(Heroicon::OutlinedDocumentText),
+
                 TextColumn::make('customer_name')
                     ->label('Nama Klien')
                     ->searchable()
-                    ->sortable(),
-                TextColumn::make('customer_whatsapp')
-                    ->label('WhatsApp')
-                    ->searchable(),
+                    ->sortable()
+                    ->description(fn (Order $record) => $record->customer_whatsapp ?: '-'),
+
                 TextColumn::make('template.name')
                     ->label('Template')
                     ->badge()
-                    ->color('gray'),
+                    ->color('gray')
+                    ->icon(Heroicon::OutlinedPaintBrush),
+
                 TextColumn::make('package.name')
                     ->label('Paket')
-                    ->badge(),
+                    ->badge()
+                    ->color('primary'),
+
                 TextColumn::make('total_amount')
-                    ->label('Total')
+                    ->label('Total Biaya')
                     ->money('IDR')
-                    ->sortable(),
+                    ->sortable()
+                    ->weight('semibold'),
+
                 TextColumn::make('payment_status')
                     ->label('Pembayaran')
                     ->badge()
                     ->formatStateUsing(fn ($state) => $state instanceof PaymentStatus ? $state->label() : PaymentStatus::tryFrom($state)?->label() ?? $state)
                     ->color(fn ($state) => ($state instanceof PaymentStatus ? $state : PaymentStatus::tryFrom($state))?->color() ?? 'gray'),
+
                 TextColumn::make('order_status')
                     ->label('Status Kerja')
                     ->badge()
                     ->formatStateUsing(fn ($state) => $state instanceof OrderStatus ? $state->label() : OrderStatus::tryFrom($state)?->label() ?? $state)
                     ->color(fn ($state) => ($state instanceof OrderStatus ? $state : OrderStatus::tryFrom($state))?->color() ?? 'gray'),
+
                 TextColumn::make('invitation.slug')
                     ->label('Salinan Kerja')
-                    ->placeholder('Belum Dibuat')
+                    ->placeholder('Belum Ada')
                     ->badge()
-                    ->color('success'),
+                    ->color(fn ($state) => $state ? 'success' : 'gray')
+                    ->url(fn (Order $record) => $record->invitation ? url('/u/' . $record->invitation->slug) : null)
+                    ->openUrlInNewTab(),
+
+                TextColumn::make('created_at')
+                    ->label('Tanggal Order')
+                    ->dateTime('d M Y, H:i')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('payment_status')
-                    ->label('Filter Pembayaran')
+                    ->label('Status Pembayaran')
                     ->options(collect(PaymentStatus::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()])),
                 SelectFilter::make('order_status')
-                    ->label('Filter Status Kerja')
+                    ->label('Status Pengerjaan')
                     ->options(collect(OrderStatus::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()])),
             ])
             ->recordActions([
                 Action::make('verifyPayment')
-                    ->label('Verifikasi Bayar')
+                    ->label('Verifikasi')
                     ->icon(Heroicon::OutlinedCheckCircle)
                     ->color('success')
                     ->visible(fn (Order $record) => $record->payment_status !== PaymentStatus::Paid)
                     ->requiresConfirmation()
-                    ->modalHeading('Konfirmasi Pembayaran Manual')
-                    ->modalDescription('Apakah Anda yakin mutasi dana untuk pesanan ini telah diterima?')
+                    ->modalHeading('Verifikasi Pembayaran Pesanan')
+                    ->modalDescription(fn (Order $record) => "Apakah Anda yakin pembayaran sebesar Rp " . number_format($record->total_amount, 0, ',', '.') . " untuk {$record->customer_name} telah masuk ke rekening?")
                     ->action(function (Order $record) {
                         $record->verifyPayment(auth()->user());
                         Notification::make()
                             ->title('Pembayaran Terverifikasi')
-                            ->body('Status pesanan telah diubah menjadi Paid.')
+                            ->body('Status pesanan berhasil diubah menjadi Paid (Lunas).')
                             ->success()
                             ->send();
                     }),
 
                 Action::make('createWorkingCopy')
-                    ->label('Buat Salinan Desain')
+                    ->label('Buat Salinan')
                     ->icon(Heroicon::OutlinedDocumentDuplicate)
                     ->color('primary')
                     ->visible(fn (Order $record) => ! $record->invitation()->exists())
                     ->requiresConfirmation()
                     ->modalHeading('Gandakan Master Template')
-                    ->modalDescription('Sistem akan membuat salinan kerja desain dari master template khusus untuk pesanan ini.')
+                    ->modalDescription('Sistem akan membuat salinan kerja desain terpisah khusus untuk pesanan ini.')
                     ->action(function (Order $record) {
                         $invitation = $record->createWorkingCopyInvitation();
                         Notification::make()
@@ -105,7 +123,7 @@ class OrdersTable
                     }),
 
                 Action::make('openEditor')
-                    ->label('Buka Editor Desain')
+                    ->label('Editor Visual')
                     ->icon(Heroicon::OutlinedPaintBrush)
                     ->color('warning')
                     ->visible(fn (Order $record) => $record->invitation()->exists())
