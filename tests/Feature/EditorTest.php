@@ -219,4 +219,43 @@ class EditorTest extends TestCase
             'design_data' => $rawHtml,
         ]);
     }
+
+    public function test_editor_source_contains_all_blueprint_component_blocks(): void
+    {
+        $editorJs = file_get_contents(resource_path('js/editor.js'));
+
+        // Kategori 1: Sampul & Sistem
+        $this->assertStringContainsString("bm.add('block-cover-gate'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-audio-player'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-bottom-nav'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-hero-header'", $editorJs);
+
+        // Kategori 2: Konten Acara & Pasangan
+        $this->assertStringContainsString("bm.add('block-greeting-quote'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-couple-profile'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-event-schedule'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-countdown'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-live-streaming'", $editorJs);
+
+        // Kategori 3: Media & Cerita
+        $this->assertStringContainsString("bm.add('block-gallery-grid'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-video-film'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-love-story'", $editorJs);
+
+        // Kategori 4: Interaktif & Kado
+        $this->assertStringContainsString("bm.add('block-digital-gift'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-qris-code'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-rsvp-form'", $editorJs);
+        $this->assertStringContainsString("bm.add('block-closing-footer'", $editorJs);
+
+        // Kategori 5: Dekorasi & Bentuk
+        $this->assertStringContainsString("bm.add('deco-corner-ornament'", $editorJs);
+        $this->assertStringContainsString("bm.add('shape-divider'", $editorJs);
+
+        // Kategori 6: Elemen Dasar
+        $this->assertStringContainsString("bm.add('basic-heading'", $editorJs);
+        $this->assertStringContainsString("bm.add('basic-text'", $editorJs);
+        $this->assertStringContainsString("bm.add('basic-image'", $editorJs);
+        $this->assertStringContainsString("bm.add('basic-button'", $editorJs);
+    }
 }

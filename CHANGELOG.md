@@ -5,6 +5,43 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.5] - 2026-11-28
+
+### Added
+- **Implementasi Penuh Katalog Building Blocks & Komponen Sesuai Blueprint ([template_engine/instruksi.md](file:///e:/undangan/template_engine/instruksi.md))**:
+  - **1. Sampul & Sistem (Cover & Ambient):**
+    - `block-cover-gate`: Cover Pembuka Fullscreen (`100vh`) dengan Monogram Inisial, Nama Pengantin, Kartu Nama Tamu (`{{guest_name}}`), dan Tombol Buka Undangan.
+    - `block-audio-player`: Pemutar Musik Melayang (*Sticky Floating Music Player*) di pojok kanan bawah dengan ikon piringan vinyl berputar.
+    - `block-bottom-nav`: Dock Navigasi Cepat Melayang di bawah layar dengan anchor link instan (`#sampul`, `#mempelai`, `#acara`, `#galeri`, `#amplop`).
+    - `block-hero-header`: Hero Header Monogram Lingkaran, Judul, Tanggal, dan Foto Utama Pasangan.
+  - **2. Konten Acara & Pasangan (Core Sections):**
+    - `block-greeting-quote`: Salam Pembuka (*Bismillah* / *Om Swastyastu*), Kaligrafi, Kutipan Doa/Ayat Suci, dan Sumber Ayat.
+    - `block-couple-profile`: Profil Mempelai Pria & Wanita berbingkai foto ornamen, gelar, orang tua, dan tombol tautan Instagram.
+    - `block-event-schedule`: Rangkaian Acara (Akad/Upacara & Resepsi) lengkap dengan tombol *Google Maps* dan *Google Calendar*.
+    - `block-countdown`: Hitung Mundur (Countdown Timer) 4 kotak waktu (Hari, Jam, Menit, Detik).
+    - `block-live-streaming`: Banner Siaran Langsung (YouTube Live / Zoom) dengan tombol tonton virtual.
+  - **3. Media & Cerita (Gallery & Story):**
+    - `block-gallery-grid`: Galeri Foto Prewedding Grid responsif dengan border aksen dan hover preview.
+    - `block-video-film`: Video Prewedding Cinematic Embed (YouTube / MP4 player 16:9).
+    - `block-love-story`: Timeline vertikal kisah cinta (*Our Love Journey*) 3 fase (Awal Bertemu, Komitmen, Lamaran Menuju Pelaminan).
+  - **4. Interaktif & Kado (Gift & RSVP):**
+    - `block-digital-gift`: Amplop Digital Bank BCA & Mandiri dengan tombol interaktif **"📋 Salin Rekening"**.
+    - `block-qris-code`: Barcode / QRIS Digital untuk donasi amplop atau check-in tamu undangan.
+    - `block-rsvp-form`: Formulir Konfirmasi Kehadiran Tamu (Nama, Status Hadir/Ragu/Tidak, Jumlah Pax, dan Doa/Ucapan).
+    - `block-closing-footer`: Bagian Penutup, Ucapan Terima Kasih Tulus, Nama Pasangan, dan Keluarga Besar.
+  - **5. Dekorasi PNG & Bentuk:**
+    - `deco-corner-ornament`: Ornamen Sudut Melayang (PNG/SVG) dengan preset posisi, rotasi, flip, dan z-index.
+    - `shape-divider`, `shape-box`, `shape-circle`: Garis dan aksen bentuk geometris tema.
+  - **6. Elemen Dasar Konten:**
+    - `basic-heading`, `basic-text`, `basic-image`, `basic-button`.
+- **Frontend Runtime Scripts & Interaktivitas ([resources/views/invitations/published.blade.php](file:///e:/undangan/resources/views/invitations/published.blade.php))**:
+  - Skrip pemicu audio otomatis saat tombol "Buka Undangan" diklik serta toggle play/pause dengan animasi putaran piringan musik.
+  - Skrip *copy-to-clipboard* nomor rekening bank dengan umpan balik visual instan ("✅ Tersalin!").
+  - Skrip perhitungan *real-time* timer hitung mundur per detik.
+  - Pengujian otomatis baru di `EditorTest` sehingga total **33 tests (182 assertions)** lulus 100%.
+
+---
+
 ## [0.3.4] - 2026-11-28
 
 ### Added

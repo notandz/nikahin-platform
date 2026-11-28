@@ -1402,107 +1402,438 @@ window.initWeddingEditor = function (config) {
     }
 
     // ==========================================
-    // SYNCHRONIZED BLOCKS FOLLOWING BUILDER RULES
+    // SYNCHRONIZED BLOCKS FOLLOWING BLUEPRINT (template_engine/instruksi.md)
     // ==========================================
     const bm = editor.BlockManager;
 
-    // 1. Dekorasi PNG & Shape
+    // ------------------------------------------
+    // KATEGORI 1: SAMPUL & SISTEM (COVER & AMBIENT)
+    // ------------------------------------------
+    bm.add('block-cover-gate', {
+        label: '<div class="text-xl mb-1">👰</div><div>Cover Undangan</div>',
+        category: '1. Sampul & Sistem',
+        content: `
+            <section data-el-type="section" data-gjs-custom-name="👰 Sampul Pembuka" id="sampul" class="cover-section" style="position: relative; overflow: hidden; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background-color: #060a17; background-image: linear-gradient(rgba(6, 10, 23, 0.75), rgba(6, 10, 23, 0.88)), url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; background-repeat: no-repeat; padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px;">
+                <img data-el-type="decoration" data-gjs-custom-name="✨ Ornamen Kiri Atas" data-pos-x="0" data-pos-y="0" data-rotate="0" data-flip-x="0" data-flip-y="0" src="${DEFAULT_ORNAMENT_SVG}" alt="Ornamen" style="position: absolute; left: 0%; top: 0%; width: 120px; height: auto; opacity: 0.85; z-index: 1; transform: rotate(0deg) scaleX(1) scaleY(1);">
+                <img data-el-type="decoration" data-gjs-custom-name="✨ Ornamen Kanan Bawah" data-pos-x="68" data-pos-y="82" data-rotate="180" data-flip-x="0" data-flip-y="0" src="${DEFAULT_ORNAMENT_SVG}" alt="Ornamen" style="position: absolute; left: 68%; top: 82%; width: 120px; height: auto; opacity: 0.85; z-index: 1; transform: rotate(180deg) scaleX(1) scaleY(1);">
+                <div data-el-type="card" data-gjs-custom-name="📦 Konten Sampul" style="position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 420px; background-color: transparent;">
+                    <div data-el-type="text" data-gjs-custom-name="🔤 Monogram Inisial" style="width: 64px; height: 64px; border-radius: 9999px; border-width: 1px; border-style: solid; border-color: #debc78; background-color: rgba(6, 10, 23, 0.45); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: #debc78; font-family: 'Cinzel', serif; font-size: 18px; letter-spacing: 2px;">R &amp; J</div>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Subjudul Sampul" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: #debc78; margin-top: 0px; margin-bottom: 10px;">The Wedding Celebration Of</p>
+                    <h1 data-el-type="text" data-gjs-custom-name="🔤 Nama Pengantin" style="font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 700; color: #ffffff; margin-top: 0px; margin-bottom: 10px; line-height: 1.2;">Romeo &amp; Juliet</h1>
+                    <div data-el-type="shape" data-gjs-custom-name="🔷 Garis Aksen Emas" style="width: 80px; height: 2px; background-color: #debc78; border-radius: 9999px; opacity: 0.85; margin-top: 4px; margin-bottom: 14px;"></div>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Tanggal & Kota" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; color: #cbd5e1; font-weight: 300; margin-top: 0px; margin-bottom: 28px;">Minggu, 15 Desember 2026 &bull; Surabaya, Jawa Timur</p>
+                    <div data-el-type="card" data-gjs-custom-name="🗂️ Kartu Nama Tamu" style="position: relative; background-color: rgba(11, 19, 41, 0.75); border-width: 1px; border-style: solid; border-color: #c59b43; border-radius: 16px; padding-top: 18px; padding-bottom: 18px; padding-left: 24px; padding-right: 24px; max-width: 360px; width: 100%; margin-bottom: 28px;">
+                        <p data-el-type="text" data-gjs-custom-name="📝 Label Kepada Yth" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #94a3b8; margin-top: 0px; margin-bottom: 6px;">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
+                        <div data-el-type="text" data-gjs-custom-name="🔤 Nama Tamu Undangan" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #e9d4a6;">{{guest_name}}</div>
+                    </div>
+                    <a data-el-type="button" data-gjs-custom-name="🔘 Tombol Buka Undangan" href="#mempelai" class="btn-open-invitation" style="display: inline-flex; align-items: center; gap: 8px; padding-top: 14px; padding-bottom: 14px; padding-left: 36px; padding-right: 36px; border-radius: 9999px; background-color: #c59b43; color: #060a17; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; text-decoration: none;">💌 Buka Undangan</a>
+                </div>
+            </section>
+        `,
+    });
+
+    bm.add('block-audio-player', {
+        label: '<div class="text-xl mb-1">🎵</div><div>Pemutar Musik</div>',
+        category: '1. Sampul & Sistem',
+        content: `
+            <div data-el-type="card" data-gjs-custom-name="🎵 Pemutar Musik Melayang" class="wedding-audio-player" style="position: fixed; right: 20px; bottom: 85px; z-index: 99; display: flex; align-items: center; justify-content: center;">
+                <button type="button" class="btn-music-toggle" aria-label="Toggle Musik" style="width: 44px; height: 44px; border-radius: 9999px; background-color: #111827; border: 2px solid #debc78; box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; color: #debc78; cursor: pointer; font-size: 18px; outline: none;">
+                    <span class="music-icon-spin" style="display: inline-block;">🎵</span>
+                </button>
+                <audio id="wedding-audio" loop src="https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3" preload="none"></audio>
+            </div>
+        `,
+    });
+
+    bm.add('block-bottom-nav', {
+        label: '<div class="text-xl mb-1">🧭</div><div>Navigasi Melayang</div>',
+        category: '1. Sampul & Sistem',
+        content: `
+            <nav data-el-type="card" data-gjs-custom-name="🧭 Navigasi Cepat Melayang" class="wedding-bottom-nav" style="position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 9999px; background-color: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(222, 188, 120, 0.4); box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-width: 90vw;">
+                <a data-el-type="button" data-gjs-custom-name="🔘 Nav Sampul" href="#sampul" style="display: flex; flex-direction: column; align-items: center; color: #debc78; font-size: 10px; font-weight: 600; text-decoration: none; padding: 4px 8px;"><span style="font-size: 15px;">🏠</span><span>Sampul</span></a>
+                <a data-el-type="button" data-gjs-custom-name="🔘 Nav Mempelai" href="#mempelai" style="display: flex; flex-direction: column; align-items: center; color: #cbd5e1; font-size: 10px; font-weight: 600; text-decoration: none; padding: 4px 8px;"><span style="font-size: 15px;">💑</span><span>Mempelai</span></a>
+                <a data-el-type="button" data-gjs-custom-name="🔘 Nav Acara" href="#acara" style="display: flex; flex-direction: column; align-items: center; color: #cbd5e1; font-size: 10px; font-weight: 600; text-decoration: none; padding: 4px 8px;"><span style="font-size: 15px;">🗓️</span><span>Acara</span></a>
+                <a data-el-type="button" data-gjs-custom-name="🔘 Nav Galeri" href="#galeri" style="display: flex; flex-direction: column; align-items: center; color: #cbd5e1; font-size: 10px; font-weight: 600; text-decoration: none; padding: 4px 8px;"><span style="font-size: 15px;">📷</span><span>Galeri</span></a>
+                <a data-el-type="button" data-gjs-custom-name="🔘 Nav Amplop" href="#amplop" style="display: flex; flex-direction: column; align-items: center; color: #cbd5e1; font-size: 10px; font-weight: 600; text-decoration: none; padding: 4px 8px;"><span style="font-size: 15px;">💳</span><span>Kado</span></a>
+            </nav>
+        `,
+    });
+
+    bm.add('block-hero-header', {
+        label: '<div class="text-xl mb-1">👑</div><div>Hero Monogram</div>',
+        category: '1. Sampul & Sistem',
+        content: `
+            <section data-el-type="section" data-gjs-custom-name="👑 Hero Header" style="position: relative; overflow: hidden; padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Hero" style="position: relative; z-index: 10; max-width: 520px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <div data-el-type="text" data-gjs-custom-name="🔤 Monogram Aksen" style="width: 54px; height: 54px; border-radius: 9999px; border: 1px solid #debc78; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; color: #debc78; font-family: 'Cinzel', serif; font-size: 16px;">R &amp; J</div>
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Hero" style="font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: #ffffff; margin-bottom: 8px;">Romeo &amp; Juliet</h2>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Tanggal Hero" style="font-size: 13px; color: #debc78; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 24px;">15 . 12 . 2026</p>
+                    <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Utama Hero" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80" alt="Hero Photo" style="width: 100%; height: 320px; object-fit: cover; border-radius: 24px; border: 2px solid #3d3118; display: block;">
+                </div>
+            </section>
+        `,
+    });
+
+    // ------------------------------------------
+    // KATEGORI 2: KONTEN ACARA & PASANGAN (CORE SECTIONS)
+    // ------------------------------------------
+    bm.add('block-greeting-quote', {
+        label: '<div class="text-xl mb-1">📖</div><div>Salam & Ayat</div>',
+        category: '2. Acara & Pasangan',
+        content: `
+            <section data-el-type="section" data-gjs-custom-name="📖 Bagian Doa & Ayat" style="position: relative; overflow: hidden; padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center; border-bottom: 1px solid #2c2416;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Ayat" style="position: relative; z-index: 10; max-width: 640px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <p data-el-type="text" data-gjs-custom-name="🔤 Bismillah / Salam" style="color: #debc78; font-size: 24px; font-family: 'Great Vibes', cursive; margin-bottom: 12px;">~ Bismillahir Rahmanir Rahim ~</p>
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Ayat" style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 16px;">Mahasuci Allah Yang Menciptakan Pasangan</h2>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Isi Ayat" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; color: #cbd5e1; font-style: italic; line-height: 1.8; margin-bottom: 16px;">
+                        &ldquo;Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.&rdquo;
+                    </p>
+                    <div data-el-type="shape" data-gjs-custom-name="🔷 Garis Pemisah" style="width: 60px; height: 2px; background-color: #c59b43; border-radius: 9999px; opacity: 0.7; margin: 0 auto 14px;"></div>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Sumber Ayat" style="font-family: 'Cinzel', serif; font-size: 12px; font-weight: 600; color: #debc78; letter-spacing: 2px; margin: 0;">— QS. Ar-Rum : 21 —</p>
+                </div>
+            </section>
+        `,
+    });
+
+    bm.add('block-couple-profile', {
+        label: '<div class="text-xl mb-1">💑</div><div>Profil Mempelai</div>',
+        category: '2. Acara & Pasangan',
+        content: `
+            <section id="mempelai" data-el-type="section" data-gjs-custom-name="💑 Bagian Profil Mempelai" style="position: relative; overflow: hidden; padding-top: 70px; padding-bottom: 70px; padding-left: 20px; padding-right: 20px; background-color: #060a17; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Profil" style="position: relative; z-index: 10; max-width: 800px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <p data-el-type="text" data-gjs-custom-name="📝 Subjudul Mempelai" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Mempelai Yang Berbahagia</p>
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Mempelai" style="font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: #ffffff; margin-bottom: 36px;">Dua Hati Menjadi Satu Janji</h2>
+                    <div data-el-type="card" data-gjs-custom-name="🗂️ Grid Mempelai" style="position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; background-color: transparent;">
+                        <!-- Pria -->
+                        <div data-el-type="card" data-gjs-custom-name="🤵 Kartu Mempelai Pria" style="position: relative; overflow: hidden; flex: 1; min-width: 260px; background-color: #0b1329; border: 1px solid #3d3118; border-radius: 24px; padding: 32px 20px;">
+                            <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Mempelai Pria" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Groom" style="width: 130px; height: 130px; border-radius: 9999px; object-fit: cover; margin: 0 auto 16px; border: 3px solid #debc78; display: block;">
+                            <h3 data-el-type="text" data-gjs-custom-name="🔤 Nama Pria" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 6px;">Dimas Prasetyo, S.T.</h3>
+                            <p data-el-type="text" data-gjs-custom-name="📝 Peran Pria" style="font-size: 12px; color: #debc78; font-weight: 600; margin-bottom: 12px;">Mempelai Pria</p>
+                            <p data-el-type="text" data-gjs-custom-name="📝 Ortu Pria" style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin-bottom: 16px;">Putra dari Bpk. Bambang Soediro &amp; Ibu Sri Utami</p>
+                            <a data-el-type="button" data-gjs-custom-name="🔘 IG Pria" href="https://instagram.com" style="display: inline-block; padding: 6px 18px; border-radius: 9999px; background-color: #16203d; border: 1px solid #c59b43; color: #debc78; font-size: 12px; text-decoration: none;">@dimas.prasetyo</a>
+                        </div>
+                        <!-- Wanita -->
+                        <div data-el-type="card" data-gjs-custom-name="👰 Kartu Mempelai Wanita" style="position: relative; overflow: hidden; flex: 1; min-width: 260px; background-color: #0b1329; border: 1px solid #3d3118; border-radius: 24px; padding: 32px 20px;">
+                            <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Mempelai Wanita" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Bride" style="width: 130px; height: 130px; border-radius: 9999px; object-fit: cover; margin: 0 auto 16px; border: 3px solid #debc78; display: block;">
+                            <h3 data-el-type="text" data-gjs-custom-name="🔤 Nama Wanita" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 6px;">dr. Anisa Rahmawati</h3>
+                            <p data-el-type="text" data-gjs-custom-name="📝 Peran Wanita" style="font-size: 12px; color: #debc78; font-weight: 600; margin-bottom: 12px;">Mempelai Wanita</p>
+                            <p data-el-type="text" data-gjs-custom-name="📝 Ortu Wanita" style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin-bottom: 16px;">Putri dari Bpk. Dr. Suryono &amp; Ibu Hj. Fatimah</p>
+                            <a data-el-type="button" data-gjs-custom-name="🔘 IG Wanita" href="https://instagram.com" style="display: inline-block; padding: 6px 18px; border-radius: 9999px; background-color: #16203d; border: 1px solid #c59b43; color: #debc78; font-size: 12px; text-decoration: none;">@anisa.rahma</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        `,
+    });
+
+    bm.add('block-event-schedule', {
+        label: '<div class="text-xl mb-1">🗓️</div><div>Jadwal Acara</div>',
+        category: '2. Acara & Pasangan',
+        content: `
+            <section id="acara" data-el-type="section" data-gjs-custom-name="🗓️ Bagian Jadwal Acara" style="position: relative; overflow: hidden; padding-top: 70px; padding-bottom: 70px; padding-left: 20px; padding-right: 20px; background-color: #060a17; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Jadwal" style="position: relative; z-index: 10; max-width: 800px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <p data-el-type="text" data-gjs-custom-name="📝 Subjudul Acara" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Agenda Bahagia</p>
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Acara" style="font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: #ffffff; margin-bottom: 36px;">Rangkaian Acara Pernikahan</h2>
+                    <div data-el-type="card" data-gjs-custom-name="🗂️ Grid Kartu Acara" style="position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; background-color: transparent;">
+                        <!-- Acara 1 -->
+                        <div data-el-type="card" data-gjs-custom-name="💍 Kartu Akad / Pokok" style="position: relative; overflow: hidden; flex: 1; min-width: 270px; background-color: #0b1329; border: 1px solid #3d3118; border-radius: 20px; padding: 32px 24px;">
+                            <div data-el-type="text" data-gjs-custom-name="🔤 Ikon Acara 1" style="font-size: 32px; margin-bottom: 12px;">💍</div>
+                            <h3 data-el-type="text" data-gjs-custom-name="🔤 Nama Acara 1" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 10px;">Akad Nikah / Pemberkatan</h3>
+                            <p data-el-type="text" data-gjs-custom-name="📝 Waktu Acara 1" style="font-size: 13px; color: #debc78; font-weight: 600; margin-bottom: 10px;">Minggu, 15 Desember 2026<br>08.00 - 10.00 WIB</p>
+                            <p data-el-type="text" data-gjs-custom-name="📝 Lokasi Acara 1" style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin-bottom: 20px;">Masjid Al-Akbar / Gedung Pernikahan<br>Jl. Pagesangan No. 1, Surabaya</p>
+                            <a data-el-type="button" data-gjs-custom-name="🔘 Tombol Maps 1" href="https://maps.google.com" target="_blank" style="display: inline-block; padding: 8px 20px; border-radius: 9999px; background-color: #c59b43; color: #060a17; font-size: 12px; font-weight: 700; text-decoration: none;">📍 Google Maps</a>
+                        </div>
+                        <!-- Acara 2 -->
+                        <div data-el-type="card" data-gjs-custom-name="🥂 Kartu Resepsi" style="position: relative; overflow: hidden; flex: 1; min-width: 270px; background-color: #0b1329; border: 1px solid #3d3118; border-radius: 20px; padding: 32px 24px;">
+                            <div data-el-type="text" data-gjs-custom-name="🔤 Ikon Acara 2" style="font-size: 32px; margin-bottom: 12px;">🥂</div>
+                            <h3 data-el-type="text" data-gjs-custom-name="🔤 Nama Acara 2" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 10px;">Resepsi Pernikahan</h3>
+                            <p data-el-type="text" data-gjs-custom-name="📝 Waktu Acara 2" style="font-size: 13px; color: #debc78; font-weight: 600; margin-bottom: 10px;">Minggu, 15 Desember 2026<br>11.30 - 15.00 WIB</p>
+                            <p data-el-type="text" data-gjs-custom-name="📝 Lokasi Acara 2" style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin-bottom: 20px;">Grand Ballroom Hotel Majapahit<br>Jl. Tunjungan No. 65, Surabaya</p>
+                            <a data-el-type="button" data-gjs-custom-name="🔘 Tombol Maps 2" href="https://maps.google.com" target="_blank" style="display: inline-block; padding: 8px 20px; border-radius: 9999px; background-color: #c59b43; color: #060a17; font-size: 12px; font-weight: 700; text-decoration: none;">📍 Google Maps</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        `,
+    });
+
+    bm.add('block-countdown', {
+        label: '<div class="text-xl mb-1">⏰</div><div>Hitung Mundur</div>',
+        category: '2. Acara & Pasangan',
+        content: `
+            <section data-el-type="section" data-gjs-custom-name="⏰ Bagian Hitung Mundur" class="wedding-countdown-section" style="position: relative; overflow: hidden; padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Countdown" style="position: relative; z-index: 10; max-width: 520px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <p data-el-type="text" data-gjs-custom-name="📝 Subjudul Countdown" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Save The Date</p>
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Countdown" style="font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #ffffff; margin-bottom: 24px;">Menghitung Hari Bahagia</h2>
+                    <div data-el-type="card" data-gjs-custom-name="🗂️ Grid 4 Kotak Waktu" class="wedding-countdown" data-target-date="2026-12-15T08:00" style="position: relative; display: flex; justify-content: center; gap: 12px; margin-bottom: 24px; background-color: transparent;">
+                        <div data-el-type="card" data-gjs-custom-name="📦 Kotak Hari" style="background-color: #16203d; border: 1px solid #3d3118; border-radius: 12px; padding: 14px; min-width: 70px;">
+                            <div data-el-type="text" data-gjs-custom-name="🔤 Angka Hari" class="cd-days" style="font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; color: #debc78;">180</div>
+                            <div data-el-type="text" data-gjs-custom-name="📝 Label Hari" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-top: 4px;">Hari</div>
+                        </div>
+                        <div data-el-type="card" data-gjs-custom-name="📦 Kotak Jam" style="background-color: #16203d; border: 1px solid #3d3118; border-radius: 12px; padding: 14px; min-width: 70px;">
+                            <div data-el-type="text" data-gjs-custom-name="🔤 Angka Jam" class="cd-hours" style="font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; color: #debc78;">12</div>
+                            <div data-el-type="text" data-gjs-custom-name="📝 Label Jam" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-top: 4px;">Jam</div>
+                        </div>
+                        <div data-el-type="card" data-gjs-custom-name="📦 Kotak Menit" style="background-color: #16203d; border: 1px solid #3d3118; border-radius: 12px; padding: 14px; min-width: 70px;">
+                            <div data-el-type="text" data-gjs-custom-name="🔤 Angka Menit" class="cd-minutes" style="font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; color: #debc78;">30</div>
+                            <div data-el-type="text" data-gjs-custom-name="📝 Label Menit" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-top: 4px;">Menit</div>
+                        </div>
+                        <div data-el-type="card" data-gjs-custom-name="📦 Kotak Detik" style="background-color: #16203d; border: 1px solid #3d3118; border-radius: 12px; padding: 14px; min-width: 70px;">
+                            <div data-el-type="text" data-gjs-custom-name="🔤 Angka Detik" class="cd-seconds" style="font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; color: #debc78;">45</div>
+                            <div data-el-type="text" data-gjs-custom-name="📝 Label Detik" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-top: 4px;">Detik</div>
+                        </div>
+                    </div>
+                    <a data-el-type="button" data-gjs-custom-name="🔘 Simpan Kalender" href="#acara" style="display: inline-block; padding: 10px 24px; border-radius: 9999px; background-color: #c59b43; color: #060a17; font-size: 12px; font-weight: 700; text-decoration: none;">📅 Tambahkan ke Google Calendar</a>
+                </div>
+            </section>
+        `,
+    });
+
+    bm.add('block-live-streaming', {
+        label: '<div class="text-xl mb-1">🎥</div><div>Siaran Langsung</div>',
+        category: '2. Acara & Pasangan',
+        content: `
+            <section data-el-type="section" data-gjs-custom-name="🎥 Bagian Live Streaming" style="position: relative; overflow: hidden; padding-top: 50px; padding-bottom: 50px; padding-left: 20px; padding-right: 20px; background-color: #060a17; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Live Stream" style="position: relative; z-index: 10; max-width: 500px; margin-left: auto; margin-right: auto; background-color: #0b1329; border: 1px solid #3d3118; border-radius: 20px; padding: 30px 24px;">
+                    <div data-el-type="text" data-gjs-custom-name="🔤 Ikon Live" style="font-size: 36px; margin-bottom: 12px;">📡</div>
+                    <h3 data-el-type="text" data-gjs-custom-name="🔤 Judul Live" style="font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #ffffff; margin-bottom: 8px;">Siaran Langsung Pernikahan</h3>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Keterangan Live" style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin-bottom: 20px;">Bagi keluarga dan kerabat yang berhalangan hadir secara langsung, silakan bergabung secara virtual:</p>
+                    <a data-el-type="button" data-gjs-custom-name="🔘 Tombol Nonton Live" href="https://youtube.com/live" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; border-radius: 9999px; background-color: #ef4444; color: #ffffff; font-weight: 700; font-size: 13px; text-decoration: none;">▶️ Tonton di YouTube Live</a>
+                </div>
+            </section>
+        `,
+    });
+
+    // ------------------------------------------
+    // KATEGORI 3: MEDIA & CERITA (GALLERY & STORY)
+    // ------------------------------------------
+    bm.add('block-gallery-grid', {
+        label: '<div class="text-xl mb-1">📷</div><div>Galeri Foto</div>',
+        category: '3. Media & Cerita',
+        content: `
+            <section id="galeri" data-el-type="section" data-gjs-custom-name="📷 Bagian Galeri Prewedding" style="position: relative; overflow: hidden; padding-top: 70px; padding-bottom: 70px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Galeri" style="position: relative; z-index: 10; max-width: 800px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <p data-el-type="text" data-gjs-custom-name="📝 Subjudul Galeri" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Koleksi Kenangan</p>
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Galeri" style="font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: #ffffff; margin-bottom: 30px;">Momen Bahagia Kami</h2>
+                    <div data-el-type="card" data-gjs-custom-name="🗂️ Grid Foto Prewedding" style="position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; background-color: transparent;">
+                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 1" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Galeri 1" style="width: 100%; height: 220px; object-fit: cover; border-radius: 14px; border: 1px solid #3d3118; display: block;">
+                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 2" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80" alt="Galeri 2" style="width: 100%; height: 220px; object-fit: cover; border-radius: 14px; border: 1px solid #3d3118; display: block;">
+                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 3" src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=600&q=80" alt="Galeri 3" style="width: 100%; height: 220px; object-fit: cover; border-radius: 14px; border: 1px solid #3d3118; display: block;">
+                        <img data-el-type="image" data-gjs-custom-name="🖼️ Foto Prewedding 4" src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=600&q=80" alt="Galeri 4" style="width: 100%; height: 220px; object-fit: cover; border-radius: 14px; border: 1px solid #3d3118; display: block;">
+                    </div>
+                </div>
+            </section>
+        `,
+    });
+
+    bm.add('block-video-film', {
+        label: '<div class="text-xl mb-1">🎬</div><div>Video Film</div>',
+        category: '3. Media & Cerita',
+        content: `
+            <section data-el-type="section" data-gjs-custom-name="🎬 Bagian Video Film" style="position: relative; overflow: hidden; padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px; background-color: #060a17; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Video" style="position: relative; z-index: 10; max-width: 640px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <p data-el-type="text" data-gjs-custom-name="📝 Subjudul Video" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Cinematic Film</p>
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Video" style="font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #ffffff; margin-bottom: 24px;">Video Prewedding</h2>
+                    <div data-el-type="card" data-gjs-custom-name="📦 Kotak Video 16:9" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 20px; border: 1px solid #3d3118; background-color: #000000;">
+                        <iframe style="position: absolute; top:0; left:0; width:100%; height:100%; border:0;" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="Video Prewedding" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </section>
+        `,
+    });
+
+    bm.add('block-love-story', {
+        label: '<div class="text-xl mb-1">💖</div><div>Cerita Cinta</div>',
+        category: '3. Media & Cerita',
+        content: `
+            <section data-el-type="section" data-gjs-custom-name="💖 Bagian Cerita Cinta" style="position: relative; overflow: hidden; padding-top: 70px; padding-bottom: 70px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Cerita" style="position: relative; z-index: 10; max-width: 600px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <p data-el-type="text" data-gjs-custom-name="📝 Subjudul Cerita" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Our Love Journey</p>
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Cerita" style="font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #ffffff; margin-bottom: 36px;">Kisah Dua Hati</h2>
+                    <div data-el-type="card" data-gjs-custom-name="🗂️ Timeline List" style="position: relative; display: flex; flex-direction: column; gap: 20px; text-align: left; background-color: transparent;">
+                        <!-- Momen 1 -->
+                        <div data-el-type="card" data-gjs-custom-name="📦 Momen Pertama Bertemu" style="background-color: #060a17; border: 1px solid #3d3118; border-radius: 16px; padding: 20px 24px;">
+                            <span data-el-type="text" data-gjs-custom-name="📝 Tahun Momen 1" style="font-size: 11px; font-weight: 700; color: #debc78; text-transform: uppercase; letter-spacing: 1.5px;">2022 &bull; Awal Pertemuan</span>
+                            <h3 data-el-type="text" data-gjs-custom-name="🔤 Judul Momen 1" style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: #ffffff; margin: 6px 0 8px;">Pandangan Pertama di Kampus</h3>
+                            <p data-el-type="text" data-gjs-custom-name="📝 Cerita Momen 1" style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin: 0;">Takdir mempertemukan kami dalam sebuah kegiatan bersama, bermula dari obrolan sederhana hingga saling mengagumi.</p>
+                        </div>
+                        <!-- Momen 2 -->
+                        <div data-el-type="card" data-gjs-custom-name="📦 Momen Komitmen" style="background-color: #060a17; border: 1px solid #3d3118; border-radius: 16px; padding: 20px 24px;">
+                            <span data-el-type="text" data-gjs-custom-name="📝 Tahun Momen 2" style="font-size: 11px; font-weight: 700; color: #debc78; text-transform: uppercase; letter-spacing: 1.5px;">2024 &bull; Menjalin Hubungan</span>
+                            <h3 data-el-type="text" data-gjs-custom-name="🔤 Judul Momen 2" style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: #ffffff; margin: 6px 0 8px;">Tumbuh Bersama &amp; Saling Mendukung</h3>
+                            <p data-el-type="text" data-gjs-custom-name="📝 Cerita Momen 2" style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin: 0;">Melewati berbagai cerita, suka maupun duka, membuat keyakinan kami semakin teguh untuk melangkah bersama.</p>
+                        </div>
+                        <!-- Momen 3 -->
+                        <div data-el-type="card" data-gjs-custom-name="📦 Momen Lamaran" style="background-color: #060a17; border: 1px solid #3d3118; border-radius: 16px; padding: 20px 24px;">
+                            <span data-el-type="text" data-gjs-custom-name="📝 Tahun Momen 3" style="font-size: 11px; font-weight: 700; color: #debc78; text-transform: uppercase; letter-spacing: 1.5px;">2026 &bull; Lamaran &amp; Pernikahan</span>
+                            <h3 data-el-type="text" data-gjs-custom-name="🔤 Judul Momen 3" style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: #ffffff; margin: 6px 0 8px;">Janji Suci Menuju Pelaminan</h3>
+                            <p data-el-type="text" data-gjs-custom-name="📝 Cerita Momen 3" style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin: 0;">Dengan restu kedua orang tua, kami mengikat janji suci untuk saling menyayangi dan mendampingi hingga akhir hayat.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        `,
+    });
+
+    // ------------------------------------------
+    // KATEGORI 4: INTERAKTIF & KADO (GIFT & RSVP)
+    // ------------------------------------------
+    bm.add('block-digital-gift', {
+        label: '<div class="text-xl mb-1">💳</div><div>Amplop Digital</div>',
+        category: '4. Interaktif & Kado',
+        content: `
+            <section id="amplop" data-el-type="section" data-gjs-custom-name="💳 Bagian Amplop Digital" style="position: relative; overflow: hidden; padding-top: 70px; padding-bottom: 70px; padding-left: 20px; padding-right: 20px; background-color: #060a17; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Amplop" style="position: relative; z-index: 10; max-width: 480px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <p data-el-type="text" data-gjs-custom-name="📝 Subjudul Amplop" style="font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #debc78; margin-bottom: 8px;">Tanda Kasih</p>
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Amplop" style="font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #ffffff; margin-bottom: 12px;">Amplop Digital</h2>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Keterangan Amplop" style="font-size: 13px; color: #94a3b8; line-height: 1.6; margin-bottom: 24px;">Doa restu Anda adalah hadiah terindah bagi kami. Bagi yang berkenan memberikan tanda kasih secara digital:</p>
+
+                    <!-- Kartu BCA -->
+                    <div data-el-type="card" data-gjs-custom-name="🏦 Kartu Bank BCA" style="position: relative; overflow: hidden; background-color: #0b1329; border: 1px solid #4f3e1d; border-radius: 20px; padding: 22px; text-align: left; margin-bottom: 16px;">
+                        <div data-el-type="text" data-gjs-custom-name="🔤 Nama Bank BCA" style="font-size: 18px; font-weight: 800; color: #60a5fa; margin-bottom: 12px;">BANK BCA</div>
+                        <p data-el-type="text" data-gjs-custom-name="📝 Label Norek BCA" style="font-size: 11px; color: #94a3b8; text-transform: uppercase; margin: 0 0 4px;">Nomor Rekening:</p>
+                        <div data-el-type="text" data-gjs-custom-name="🔤 Nomor Rekening BCA" class="rek-number" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 8px;">8290-1234-56</div>
+                        <p data-el-type="text" data-gjs-custom-name="📝 Atas Nama BCA" style="font-size: 12px; color: #cbd5e1; margin-bottom: 14px;">Atas Nama: Dimas Prasetyo</p>
+                        <button type="button" class="btn-copy-rekening" data-copy-text="8290123456" style="padding: 8px 18px; border-radius: 9999px; background-color: #16203d; border: 1px solid #c59b43; color: #debc78; font-size: 12px; font-weight: 600; cursor: pointer;">📋 Salin Rekening</button>
+                    </div>
+
+                    <!-- Kartu Mandiri -->
+                    <div data-el-type="card" data-gjs-custom-name="🏦 Kartu Bank Mandiri" style="position: relative; overflow: hidden; background-color: #0b1329; border: 1px solid #4f3e1d; border-radius: 20px; padding: 22px; text-align: left;">
+                        <div data-el-type="text" data-gjs-custom-name="🔤 Nama Bank Mandiri" style="font-size: 18px; font-weight: 800; color: #fbbf24; margin-bottom: 12px;">BANK MANDIRI</div>
+                        <p data-el-type="text" data-gjs-custom-name="📝 Label Norek Mandiri" style="font-size: 11px; color: #94a3b8; text-transform: uppercase; margin: 0 0 4px;">Nomor Rekening:</p>
+                        <div data-el-type="text" data-gjs-custom-name="🔤 Nomor Rekening Mandiri" class="rek-number" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 8px;">1420-0987-6543</div>
+                        <p data-el-type="text" data-gjs-custom-name="📝 Atas Nama Mandiri" style="font-size: 12px; color: #cbd5e1; margin-bottom: 14px;">Atas Nama: Anisa Rahmawati</p>
+                        <button type="button" class="btn-copy-rekening" data-copy-text="142009876543" style="padding: 8px 18px; border-radius: 9999px; background-color: #16203d; border: 1px solid #c59b43; color: #debc78; font-size: 12px; font-weight: 600; cursor: pointer;">📋 Salin Rekening</button>
+                    </div>
+                </div>
+            </section>
+        `,
+    });
+
+    bm.add('block-qris-code', {
+        label: '<div class="text-xl mb-1">📱</div><div>QRIS Donasi</div>',
+        category: '4. Interaktif & Kado',
+        content: `
+            <section data-el-type="section" data-gjs-custom-name="📱 Bagian QRIS Donasi" style="position: relative; overflow: hidden; padding-top: 50px; padding-bottom: 50px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah QRIS" style="position: relative; z-index: 10; max-width: 400px; margin-left: auto; margin-right: auto; background-color: #060a17; border: 1px solid #3d3118; border-radius: 20px; padding: 26px 20px;">
+                    <h3 data-el-type="text" data-gjs-custom-name="🔤 Judul QRIS" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 6px;">QRIS Donasi Digital</h3>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Keterangan QRIS" style="font-size: 12px; color: #94a3b8; margin-bottom: 16px;">Scan menggunakan GoPay, OVO, Dana, ShopeePay, atau BCA Mobile:</p>
+                    <img data-el-type="image" data-gjs-custom-name="🖼️ Gambar Barcode QRIS" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=WEDDING-DIMAS-ANISA" alt="QRIS" style="width: 170px; height: 170px; margin: 0 auto 12px; border-radius: 12px; background-color: #ffffff; padding: 8px; display: block;">
+                    <p data-el-type="text" data-gjs-custom-name="📝 Label Pemilik QRIS" style="font-size: 11px; color: #debc78; font-weight: 600; margin: 0;">Dimas &amp; Anisa Wedding</p>
+                </div>
+            </section>
+        `,
+    });
+
+    bm.add('block-rsvp-form', {
+        label: '<div class="text-xl mb-1">📝</div><div>Formulir RSVP</div>',
+        category: '4. Interaktif & Kado',
+        content: `
+            <section id="rsvp" data-el-type="section" data-gjs-custom-name="📝 Bagian Konfirmasi RSVP" style="position: relative; overflow: hidden; padding-top: 70px; padding-bottom: 70px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Formulir RSVP" style="position: relative; z-index: 10; max-width: 500px; margin-left: auto; margin-right: auto; background-color: #060a17; border: 1px solid #3d3118; border-radius: 24px; padding: 32px 24px; text-align: left;">
+                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul RSVP" style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #ffffff; text-align: center; margin-bottom: 8px;">Konfirmasi Kehadiran (RSVP)</h2>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Keterangan RSVP" style="font-size: 13px; color: #94a3b8; text-align: center; margin-bottom: 24px;">Mohon konfirmasi kehadiran Bapak/Ibu/Saudara/i untuk kenyamanan acara:</p>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600;">Nama Lengkap</label>
+                        <input type="text" placeholder="Masukkan nama Anda" style="width: 100%; padding: 10px 14px; border-radius: 10px; background-color: #0b1329; border: 1px solid #3d3118; color: #ffffff; font-size: 13px; outline: none; box-sizing: border-box;">
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600;">Status Kehadiran</label>
+                        <select style="width: 100%; padding: 10px 14px; border-radius: 10px; background-color: #0b1329; border: 1px solid #3d3118; color: #ffffff; font-size: 13px; outline: none; box-sizing: border-box;">
+                            <option value="hadir">✅ Hadir</option>
+                            <option value="ragu">❓ Ragu-ragu</option>
+                            <option value="tidak_hadir">❌ Maaf, Tidak Bisa Hadir</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600;">Doa &amp; Ucapan Selamat</label>
+                        <textarea rows="3" placeholder="Tuliskan ucapan dan doa terbaik untuk kedua mempelai..." style="width: 100%; padding: 10px 14px; border-radius: 10px; background-color: #0b1329; border: 1px solid #3d3118; color: #ffffff; font-size: 13px; outline: none; box-sizing: border-box; resize: vertical;"></textarea>
+                    </div>
+
+                    <button type="button" style="width: 100%; padding: 12px; border-radius: 9999px; background-color: #c59b43; color: #060a17; font-weight: 700; font-size: 13px; border: none; cursor: pointer;">💌 Kirim Konfirmasi</button>
+                </div>
+            </section>
+        `,
+    });
+
+    bm.add('block-closing-footer', {
+        label: '<div class="text-xl mb-1">💌</div><div>Penutup & Doa</div>',
+        category: '4. Interaktif & Kado',
+        content: `
+            <footer data-el-type="section" data-gjs-custom-name="💌 Bagian Penutup" style="position: relative; overflow: hidden; padding-top: 50px; padding-bottom: 50px; padding-left: 20px; padding-right: 20px; background-color: #060a17; border-top: 1px solid #2c2416; text-align: center;">
+                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Penutup" style="position: relative; z-index: 10; max-width: 480px; margin-left: auto; margin-right: auto; background-color: transparent;">
+                    <p data-el-type="text" data-gjs-custom-name="📝 Ucapan Terima Kasih" style="font-size: 13px; color: #94a3b8; line-height: 1.6; margin-bottom: 16px;">
+                        Terima kasih atas segala doa restu dan kehadiran Bapak/Ibu/Saudara/i di hari bahagia kami.
+                    </p>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Salam Penutup" style="font-family: 'Playfair Display', serif; font-size: 14px; font-style: italic; color: #debc78; margin-bottom: 20px;">
+                        Wassalamu'alaikum Warahmatullahi Wabarakatuh
+                    </p>
+                    <div data-el-type="text" data-gjs-custom-name="🔤 Nama Pengantin Penutup" style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 8px;">
+                        Dimas &amp; Anisa
+                    </div>
+                    <p data-el-type="text" data-gjs-custom-name="📝 Nama Keluarga Besar" style="font-size: 11px; color: #64748b; margin: 0;">
+                        Keluarga Besar Bpk. Ir. Bambang Soediro &bull; Keluarga Besar Bpk. Dr. H. Suryono
+                    </p>
+                </div>
+            </footer>
+        `,
+    });
+
+    // ------------------------------------------
+    // KATEGORI 5: DEKORASI PNG & BENTUK
+    // ------------------------------------------
     bm.add('deco-corner-ornament', {
         label: '<div class="text-xl mb-1">✨</div><div>Ornamen Sudut</div>',
-        category: 'Dekorasi PNG & Shape',
+        category: '5. Dekorasi & Bentuk',
         content: `<img data-el-type="decoration" data-gjs-custom-name="✨ Ornamen Sudut" data-pos-x="0" data-pos-y="0" data-rotate="0" data-flip-x="0" data-flip-y="0" src="${DEFAULT_ORNAMENT_SVG}" alt="Ornamen" style="position: absolute; left: 0%; top: 0%; width: 120px; height: auto; opacity: 0.85; z-index: 25; transform: rotate(0deg) scaleX(1) scaleY(1);">`,
     });
 
     bm.add('shape-divider', {
-        label: '<div class="text-xl mb-1">➖</div><div>Garis Emas</div>',
-        category: 'Dekorasi PNG & Shape',
-        content: `<div data-el-type="shape" data-gjs-custom-name="🔷 Garis Pemisah" style="width: 100px; height: 2px; background-color: #debc78; border-radius: 9999px; opacity: 0.85; margin-left: auto; margin-right: auto; margin-top: 12px; margin-bottom: 12px;"></div>`,
+        label: '<div class="text-xl mb-1">➖</div><div>Garis Pemisah</div>',
+        category: '5. Dekorasi & Bentuk',
+        content: `<div data-el-type="shape" data-gjs-custom-name="🔷 Garis Pemisah" style="width: 100px; height: 2px; background-color: #debc78; border-radius: 9999px; opacity: 0.85; margin: 12px auto;"></div>`,
     });
 
     bm.add('shape-box', {
         label: '<div class="text-xl mb-1">🔷</div><div>Kotak Aksen</div>',
-        category: 'Dekorasi PNG & Shape',
-        content: `<div data-el-type="shape" data-gjs-custom-name="🔷 Kotak Aksen" style="width: 120px; height: 12px; background-color: #c59b43; border-radius: 6px; opacity: 0.9; margin-left: auto; margin-right: auto; margin-top: 10px; margin-bottom: 10px;"></div>`,
+        category: '5. Dekorasi & Bentuk',
+        content: `<div data-el-type="shape" data-gjs-custom-name="🔷 Kotak Aksen" style="width: 120px; height: 12px; background-color: #c59b43; border-radius: 6px; opacity: 0.9; margin: 10px auto;"></div>`,
     });
 
     bm.add('shape-circle', {
         label: '<div class="text-xl mb-1">⚪</div><div>Lingkaran</div>',
-        category: 'Dekorasi PNG & Shape',
-        content: `<div data-el-type="shape" data-gjs-custom-name="🔷 Lingkaran Aksen" style="width: 48px; height: 48px; background-color: #c59b43; border-radius: 9999px; opacity: 0.35; margin-left: auto; margin-right: auto; margin-top: 10px; margin-bottom: 10px;"></div>`,
+        category: '5. Dekorasi & Bentuk',
+        content: `<div data-el-type="shape" data-gjs-custom-name="🔷 Lingkaran Aksen" style="width: 48px; height: 48px; background-color: #c59b43; border-radius: 9999px; opacity: 0.35; margin: 10px auto;"></div>`,
     });
 
-    // 2. Elemen Konten (Text, Foto, Tombol, Kartu)
+    // ------------------------------------------
+    // KATEGORI 6: ELEMEN DASAR
+    // ------------------------------------------
     bm.add('basic-heading', {
         label: '<div class="text-xl mb-1">🔤</div><div>Judul Teks</div>',
-        category: 'Elemen Konten',
+        category: '6. Elemen Dasar',
         content: `<h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Baru" style="font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #ffffff; text-align: center; padding-top: 8px; padding-bottom: 8px;">Judul Bagian Baru</h2>`,
     });
 
     bm.add('basic-text', {
         label: '<div class="text-xl mb-1">✍️</div><div>Paragraf</div>',
-        category: 'Elemen Konten',
+        category: '6. Elemen Dasar',
         content: `<p data-el-type="text" data-gjs-custom-name="📝 Paragraf Baru" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; color: #cbd5e1; line-height: 1.6; text-align: center; padding-top: 8px; padding-bottom: 8px;">Klik dua kali untuk menulis teks atau doa Anda di sini.</p>`,
     });
 
     bm.add('basic-image', {
         label: '<div class="text-xl mb-1">🖼️</div><div>Foto Konten</div>',
-        category: 'Elemen Konten',
+        category: '6. Elemen Dasar',
         content: `<img data-el-type="image" data-gjs-custom-name="🖼️ Foto Baru" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Foto" style="width: 100%; height: 220px; object-fit: cover; border-radius: 16px; display: block;">`,
     });
 
     bm.add('basic-button', {
         label: '<div class="text-xl mb-1">🔘</div><div>Tombol Link</div>',
-        category: 'Elemen Konten',
+        category: '6. Elemen Dasar',
         content: `<a data-el-type="button" data-gjs-custom-name="🔘 Tombol Baru" href="https://maps.google.com" target="_blank" style="display: inline-block; padding-top: 12px; padding-bottom: 12px; padding-left: 28px; padding-right: 28px; border-radius: 9999px; background-color: #c59b43; color: #060a17; font-weight: 700; font-size: 13px; text-decoration: none;">Klik Di Sini</a>`,
-    });
-
-    // 3. Bagian Lengkap (Section)
-    bm.add('section-blank', {
-        label: '<div class="text-xl mb-1">📦</div><div>Bagian Baru</div>',
-        category: 'Bagian (Section)',
-        content: `
-            <section data-el-type="section" data-gjs-custom-name="📦 Bagian Baru" style="position: relative; overflow: hidden; padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
-                <div data-el-type="card" data-gjs-custom-name="🗂️ Konten Bagian" style="position: relative; z-index: 10; max-width: 600px; margin-left: auto; margin-right: auto; background-color: transparent;">
-                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Bagian" style="font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #ffffff; margin-bottom: 12px;">Judul Bagian</h2>
-                    <p data-el-type="text" data-gjs-custom-name="📝 Keterangan" style="font-size: 13px; color: #cbd5e1; line-height: 1.6;">Klik dua kali untuk mengubah isi bagian ini, atau tambahkan dekorasi PNG.</p>
-                </div>
-            </section>
-        `,
-    });
-
-    bm.add('section-events', {
-        label: '<div class="text-xl mb-1">📅</div><div>Jadwal Acara</div>',
-        category: 'Bagian (Section)',
-        content: `
-            <section data-el-type="section" data-gjs-custom-name="📅 Bagian Jadwal Acara" style="position: relative; overflow: hidden; padding-top: 60px; padding-bottom: 60px; padding-left: 20px; padding-right: 20px; background-color: #0b1329; text-align: center;">
-                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Jadwal" style="position: relative; z-index: 10; max-width: 500px; margin-left: auto; margin-right: auto; background-color: transparent;">
-                    <h2 data-el-type="text" data-gjs-custom-name="🔤 Judul Jadwal" style="font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #ffffff; margin-bottom: 24px;">Waktu &amp; Tempat</h2>
-                    <div data-el-type="card" data-gjs-custom-name="💍 Kartu Acara" style="position: relative; overflow: hidden; background-color: #060a17; border-width: 1px; border-style: solid; border-color: #3d3118; border-radius: 20px; padding-top: 26px; padding-bottom: 26px; padding-left: 20px; padding-right: 20px;">
-                        <h3 data-el-type="text" data-gjs-custom-name="🔤 Nama Acara" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #debc78; margin-bottom: 6px;">Akad Nikah</h3>
-                        <p data-el-type="text" data-gjs-custom-name="📝 Waktu Acara" style="font-size: 13px; color: #ffffff; font-weight: 600; margin-bottom: 8px;">Minggu, 15 Desember 2026 &bull; 08.00 WIB</p>
-                        <p data-el-type="text" data-gjs-custom-name="📝 Lokasi Acara" style="font-size: 13px; color: #cbd5e1; margin-bottom: 16px;">Masjid Nasional Al-Akbar Surabaya</p>
-                        <a data-el-type="button" data-gjs-custom-name="🔘 Tombol Maps" href="https://maps.google.com" target="_blank" style="display: inline-block; padding-top: 10px; padding-bottom: 10px; padding-left: 24px; padding-right: 24px; border-radius: 10px; background-color: #c59b43; color: #060a17; font-weight: 700; font-size: 12px; text-decoration: none;">📍 Buka Google Maps</a>
-                    </div>
-                </div>
-            </section>
-        `,
-    });
-
-    bm.add('section-gift', {
-        label: '<div class="text-xl mb-1">💳</div><div>Amplop Digital</div>',
-        category: 'Bagian (Section)',
-        content: `
-            <section data-el-type="section" data-gjs-custom-name="💳 Bagian Amplop Digital" style="position: relative; overflow: hidden; padding-top: 50px; padding-bottom: 50px; padding-left: 20px; padding-right: 20px; background-color: #060a17; text-align: center;">
-                <div data-el-type="card" data-gjs-custom-name="🗂️ Wadah Amplop" style="position: relative; z-index: 10; max-width: 400px; margin-left: auto; margin-right: auto; background-color: transparent;">
-                    <h3 data-el-type="text" data-gjs-custom-name="🔤 Judul Amplop" style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 16px;">Amplop Digital</h3>
-                    <div data-el-type="card" data-gjs-custom-name="🏦 Kartu Rekening" style="position: relative; overflow: hidden; background-color: #0b1329; border-width: 1px; border-style: solid; border-color: #4f3e1d; border-radius: 18px; padding-top: 20px; padding-bottom: 20px; padding-left: 20px; padding-right: 20px; text-align: left;">
-                        <div data-el-type="text" data-gjs-custom-name="🔤 Nama Bank" style="font-size: 16px; font-weight: 800; color: #60a5fa; margin-bottom: 8px;">BANK BCA</div>
-                        <div data-el-type="text" data-gjs-custom-name="🔤 Nomor Rekening" style="font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 6px;">8290-1234-56</div>
-                        <p data-el-type="text" data-gjs-custom-name="📝 Atas Nama" style="font-size: 12px; color: #cbd5e1; margin: 0px;">Atas Nama: Dimas Prasetyo</p>
-                    </div>
-                </div>
-            </section>
-        `,
     });
 
     // ==========================================
