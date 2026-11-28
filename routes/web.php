@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
+use App\Http\Controllers\Customer\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -109,9 +110,11 @@ Route::middleware('auth')->group(function () {
 
     // Area Khusus Pelanggan (Host Acara)
     Route::middleware(['customer', 'password.changed'])->prefix('customer')->name('customer.')->group(function () {
-        Route::get('/', function () {
-            return view('customer.dashboard');
-        })->name('dashboard');
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::post('/guests', [DashboardController::class, 'storeGuest'])->name('guests.store');
+        Route::post('/guests/bulk', [DashboardController::class, 'storeBulkGuests'])->name('guests.bulk');
+        Route::patch('/guests/{guest}/toggle-sent', [DashboardController::class, 'toggleSent'])->name('guests.toggle-sent');
+        Route::delete('/guests/{guest}', [DashboardController::class, 'destroyGuest'])->name('guests.destroy');
     });
 
     // Area Visual Editor Admin (GrapesJS)

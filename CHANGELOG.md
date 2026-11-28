@@ -5,6 +5,21 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.5.0] - 2026-11-28
+
+### Added
+- **Customer / Host Dashboard & Guest List Generator (`/customer`)**:
+  - Model & Migration `Guest` (`invitation_id`, `name`, `phone`, `category`, `is_sent`, `sent_at`).
+  - Scoping keamanan kepemilikan mutlak: klien hanya dapat mengakses dan mengelola pesanan & undangan miliknya sendiri (`auth()->user()->orders`).
+  - Formulir Tambah Tamu Tunggal (Nama, WhatsApp, Kategori) & Generator Cepat Banyak Tamu (Bulk Paste dari Excel/Notes).
+  - Generator tautan personal dinamis: `/u/{slug}?to={nama_tamu}`.
+  - Integrasi WhatsApp Share sekali klik (`https://api.whatsapp.com/send?phone=...&text=...`) dengan kustomisasi draf pesan di sisi klien (tersinkron otomatis ke `localStorage`).
+  - Tombol salin tautan personal ke clipboard dengan indikator feedback visual.
+  - Pelacak status pengiriman WhatsApp (Terkirim / Belum) dan ringkasan statistik undangan real-time.
+  - Pengujian komprehensif `CustomerGuestTest` mencakup otorisasi 403, bulk import, format tautan personal, dan pembuatan URL WhatsApp.
+
+---
+
 ## [0.4.0] - 2026-11-28
 
 ### Added

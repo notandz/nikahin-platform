@@ -55,6 +55,11 @@ class Invitation extends Model
         return $this->hasMany(InvitationMedia::class)->latest();
     }
 
+    public function guests(): HasMany
+    {
+        return $this->hasMany(Guest::class)->latest();
+    }
+
     /**
      * Simpan snapshot versi baru untuk riwayat revisi dan rollback.
      */
