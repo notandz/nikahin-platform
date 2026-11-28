@@ -1690,7 +1690,17 @@ window.initWeddingEditor = function (config) {
             if (localSelect && music.url) localSelect.value = music.url;
         } else if (source === 'custom') {
             const customInput = document.getElementById('music-custom-url-input');
-            if (customInput && music.url) customInput.value = music.url;
+            if (customInput && music.url) {
+                customInput.value = music.url;
+                if (music.url.includes('soundcloud.com')) {
+                    const scWrapper = document.getElementById('sc-modal-preview-wrapper');
+                    const scIframe = document.getElementById('sc-modal-preview-iframe');
+                    if (scWrapper && scIframe) {
+                        scWrapper.classList.remove('hidden');
+                        scIframe.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(music.url)}&color=%23debc78&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
+                    }
+                }
+            }
         }
 
         const posRadios = document.querySelectorAll('input[name="music_position"]');
@@ -1709,6 +1719,19 @@ window.initWeddingEditor = function (config) {
             previewer.pause();
             previewer.src = '';
         }
+
+        const scIframe = document.getElementById('sc-modal-preview-iframe');
+        if (scIframe) {
+            if (window.SC && window.SC.Widget) {
+                try {
+                    window.SC.Widget(scIframe).pause();
+                } catch (e) {}
+            }
+            scIframe.src = '';
+        }
+        const scWrapper = document.getElementById('sc-modal-preview-wrapper');
+        if (scWrapper) scWrapper.classList.add('hidden');
+
         const btn = document.getElementById('btn-test-preview-audio');
         if (btn) btn.textContent = '▶️ Putar';
         const st = document.getElementById('music-preview-status');
@@ -1739,13 +1762,6 @@ window.initWeddingEditor = function (config) {
         const st = document.getElementById('music-preview-status');
         if (!previewer) return;
 
-        if (!previewer.paused && previewer.src) {
-            previewer.pause();
-            if (btn) btn.textContent = '▶️ Putar';
-            if (st) st.textContent = 'Audio dijeda';
-            return;
-        }
-
         let url = '';
         const src = window.__activeMusicSource || 'preset';
         if (src === 'preset') {
@@ -1753,7 +1769,7 @@ window.initWeddingEditor = function (config) {
         } else if (src === 'upload') {
             url = document.getElementById('music-local-select')?.value;
         } else if (src === 'custom') {
-            url = document.getElementById('music-custom-url-input')?.value;
+            url = document.getElementById('music-custom-url-input')?.value?.trim();
         }
 
         if (!url) {
@@ -1761,9 +1777,49 @@ window.initWeddingEditor = function (config) {
             return;
         }
 
+        // Penanganan Khusus untuk Lagu SoundCloud via SoundCloud Widget Player
         if (url.includes('soundcloud.com')) {
-            if (st) st.textContent = 'SoundCloud track dipilih (diuji di pratinjau publik)';
-            showToast('🎵 Tautan SoundCloud valid!', 'info');
+            const scWrapper = document.getElementById('sc-modal-preview-wrapper');
+            const scIframe = document.getElementById('sc-modal-preview-iframe');
+            if (scWrapper && scIframe) {
+                scWrapper.classList.remove('hidden');
+                const encodedUrl = encodeURIComponent(url);
+                const targetSrc = `https://w.soundcloud.com/player/?url=${encodedUrl}&color=%23debc78&auto_play=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
+
+                if (!scIframe.src || !scIframe.src.includes(encodedUrl)) {
+                    scIframe.src = targetSrc;
+                    if (btn) btn.textContent = '⏸️ Jeda';
+                    if (st) st.textContent = 'Memuat & memutar SoundCloud...';
+                    showToast('📻 Memutar lagu dari SoundCloud!', 'info');
+                    return;
+                }
+
+                if (window.SC && window.SC.Widget) {
+                    const widget = window.SC.Widget(scIframe);
+                    widget.isPaused((isPaused) => {
+                        if (isPaused) {
+                            widget.play();
+                            if (btn) btn.textContent = '⏸️ Jeda';
+                            if (st) st.textContent = 'Sedang memutar SoundCloud...';
+                        } else {
+                            widget.pause();
+                            if (btn) btn.textContent = '▶️ Putar';
+                            if (st) st.textContent = 'SoundCloud dijeda';
+                        }
+                    });
+                } else {
+                    scIframe.contentWindow.postMessage('{"method":"toggle"}', '*');
+                    if (btn) btn.textContent = btn.textContent === '⏸️ Jeda' ? '▶️ Putar' : '⏸️ Jeda';
+                }
+            }
+            return;
+        }
+
+        // Penanganan Format Audio MP3 Biasa
+        if (!previewer.paused && previewer.src) {
+            previewer.pause();
+            if (btn) btn.textContent = '▶️ Putar';
+            if (st) st.textContent = 'Audio dijeda';
             return;
         }
 
@@ -1859,6 +1915,28 @@ window.initWeddingEditor = function (config) {
                 showToast('❌ Terjadi kesalahan koneksi saat upload.', 'error');
             }
             e.target.value = '';
+        });
+    }
+
+    // Auto-detect SoundCloud URL on typing/paste
+    const customUrlInput = document.getElementById('music-custom-url-input');
+    if (customUrlInput) {
+        customUrlInput.addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            const scWrapper = document.getElementById('sc-modal-preview-wrapper');
+            const scIframe = document.getElementById('sc-modal-preview-iframe');
+            if (val.includes('soundcloud.com')) {
+                if (scWrapper && scIframe) {
+                    scWrapper.classList.remove('hidden');
+                    const encoded = encodeURIComponent(val);
+                    if (!scIframe.src || !scIframe.src.includes(encoded)) {
+                        scIframe.src = `https://w.soundcloud.com/player/?url=${encoded}&color=%23debc78&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
+                    }
+                }
+            } else if (scWrapper) {
+                scWrapper.classList.add('hidden');
+                if (scIframe) scIframe.src = '';
+            }
         });
     }
 

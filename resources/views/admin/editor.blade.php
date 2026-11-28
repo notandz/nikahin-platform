@@ -9,6 +9,9 @@
     <!-- Tailwind CSS untuk UI Studio -->
     <script src="https://cdn.tailwindcss.com"></script>
 
+    <!-- SoundCloud Widget API untuk pemutaran musik streaming -->
+    <script src="https://w.soundcloud.com/player/api.js"></script>
+
     <!-- grapesjs self-hosted studio bundle via vite -->
     @vite(['resources/css/editor.css', 'resources/js/editor.js'])
 </head>
@@ -739,6 +742,14 @@
                     <label class="block text-[11px] text-slate-400">Tautan Streaming Audio / SoundCloud Track:</label>
                     <input id="music-custom-url-input" type="text" placeholder="https://soundcloud.com/... atau https://example.com/audio.mp3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
                     <p class="text-[10px] text-slate-500">Mendukung link langsung file audio .mp3 atau tautan publik SoundCloud.</p>
+
+                    <!-- Mini SoundCloud Embedded Player -->
+                    <div id="sc-modal-preview-wrapper" class="hidden mt-2 p-2 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+                        <div class="text-[10px] text-amber-300 font-semibold flex items-center gap-1">
+                            <span>📻</span><span>Pemutar Musik SoundCloud:</span>
+                        </div>
+                        <iframe id="sc-modal-preview-iframe" width="100%" height="120" scrolling="no" frameborder="no" allow="autoplay" src="" class="rounded-lg"></iframe>
+                    </div>
                 </div>
 
                 <!-- Position Selector -->

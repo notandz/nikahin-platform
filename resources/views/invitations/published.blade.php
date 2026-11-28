@@ -10,6 +10,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
+    <!-- SoundCloud Widget API untuk audio streaming -->
+    <script src="https://w.soundcloud.com/player/api.js"></script>
+
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -55,7 +58,7 @@
                 <span class="music-icon-spin" style="display: inline-block;">🎵</span>
             </button>
             @if($isSoundCloud)
-                <iframe id="sc-widget" style="display:none; width:1px; height:1px;" allow="autoplay" src="https://w.soundcloud.com/player/?url={{ urlencode($musicUrl) }}&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false"></iframe>
+                <iframe id="sc-widget" style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0;" allow="autoplay" src="https://w.soundcloud.com/player/?url={{ urlencode($musicUrl) }}&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false"></iframe>
             @else
                 <audio id="wedding-audio" loop src="{{ $musicUrl }}" preload="auto"></audio>
             @endif
@@ -81,18 +84,33 @@
             const scIframe = document.getElementById('sc-widget');
             const musicBtn = document.querySelector('.btn-music-toggle');
             const musicIcon = document.querySelector('.music-icon-spin');
-            let isSCPlaying = false;
+
+            function getSCWidget() {
+                if (scIframe && window.SC && window.SC.Widget) {
+                    return window.SC.Widget(scIframe);
+                }
+                return null;
+            }
 
             function toggleAudio(play) {
-                if (scIframe) {
-                    if (play === true || (play === undefined && !isSCPlaying)) {
-                        scIframe.contentWindow.postMessage('{"method":"play"}', '*');
-                        isSCPlaying = true;
+                const scWidget = getSCWidget();
+                if (scWidget) {
+                    if (play === true) {
+                        scWidget.play();
                         if (musicIcon) musicIcon.classList.add('music-spin-active');
-                    } else if (play === false || (play === undefined && isSCPlaying)) {
-                        scIframe.contentWindow.postMessage('{"method":"pause"}', '*');
-                        isSCPlaying = false;
+                    } else if (play === false) {
+                        scWidget.pause();
                         if (musicIcon) musicIcon.classList.remove('music-spin-active');
+                    } else {
+                        scWidget.isPaused(function(isPaused) {
+                            if (isPaused) {
+                                scWidget.play();
+                                if (musicIcon) musicIcon.classList.add('music-spin-active');
+                            } else {
+                                scWidget.pause();
+                                if (musicIcon) musicIcon.classList.remove('music-spin-active');
+                            }
+                        });
                     }
                     return;
                 }
