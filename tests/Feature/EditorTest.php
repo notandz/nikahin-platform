@@ -224,9 +224,9 @@ class EditorTest extends TestCase
     {
         $editorJs = file_get_contents(resource_path('js/editor.js'));
 
-        // Kategori 1: Sampul & Sistem
+        // Kategori 1: Sampul & Sistem (Audio player dipindahkan ke Global Settings agar tidak masuk ke kanvas elemen)
         $this->assertStringContainsString("bm.add('block-cover-gate'", $editorJs);
-        $this->assertStringContainsString("bm.add('block-audio-player'", $editorJs);
+        $this->assertStringNotContainsString("bm.add('block-audio-player'", $editorJs);
         $this->assertStringContainsString("bm.add('block-bottom-nav'", $editorJs);
         $this->assertStringContainsString("bm.add('block-hero-header'", $editorJs);
 
@@ -257,5 +257,47 @@ class EditorTest extends TestCase
         $this->assertStringContainsString("bm.add('basic-text'", $editorJs);
         $this->assertStringContainsString("bm.add('basic-image'", $editorJs);
         $this->assertStringContainsString("bm.add('basic-button'", $editorJs);
+    }
+
+    public function test_editor_has_global_music_settings_and_dynamic_inspector_panels(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.editor', $this->invitation));
+        $response->assertStatus(200);
+
+        // Memastikan modal musik global dan inspector dinamis hadir
+        $response->assertSee('music-settings-modal', false);
+        $response->assertSee('insp-sec-countdown', false);
+        $response->assertSee('insp-sec-bank', false);
+        $response->assertSee('insp-sec-video', false);
+        $response->assertSee('btnOpenMusicModal', false);
+
+        // Memastikan Controller dapat menyimpan meta_data musik global
+        $savePayload = [
+            'design_data' => ['pages' => []],
+            'html' => '<section id="sampul"><h1>Save Test</h1></section>',
+            'css' => 'h1 { color: red; }',
+            'meta_data' => [
+                'music' => [
+                    'enabled' => true,
+                    'autoplay' => true,
+                    'source' => 'custom',
+                    'url' => 'https://soundcloud.com/artist/romantic-track',
+                    'position' => 'bottom-right',
+                ],
+            ],
+        ];
+
+        $saveResponse = $this->actingAs($this->admin)->postJson(
+            route('admin.editor.save', $this->invitation),
+            $savePayload
+        );
+
+        $saveResponse->assertStatus(200);
+        $saveResponse->assertJson(['success' => true]);
+
+        $this->invitation->refresh();
+        $this->assertIsArray($this->invitation->meta_data);
+        $this->assertEquals('https://soundcloud.com/artist/romantic-track', $this->invitation->meta_data['music']['url']);
+        $this->assertTrue($this->invitation->meta_data['music']['autoplay']);
     }
 }

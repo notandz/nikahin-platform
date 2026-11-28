@@ -15,9 +15,23 @@ window.initWeddingEditor = function (config) {
         csrfToken,
         initialDesignData,
         initialAssets = [],
+        initialMetaData = {},
     } = config;
 
     let mediaAssets = Array.isArray(initialAssets) ? [...initialAssets] : [];
+
+    let editorMetaData = {
+        music: {
+            enabled: true,
+            autoplay: true,
+            source: 'preset',
+            preset: 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3',
+            url: 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3',
+            position: 'bottom-right',
+        },
+        ...(initialMetaData || {}),
+    };
+    window.__editorMetaData = editorMetaData;
 
     const DEFAULT_ORNAMENT_SVG =
         "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none'%3E%3Cpath d='M12 188V28C12 19.163 19.163 12 28 12H188' stroke='%23debc78' stroke-width='2.5' stroke-opacity='0.8'/%3E%3Cpath d='M24 160V36C24 29.373 29.373 24 36 24H160' stroke='%23debc78' stroke-width='1.2' stroke-opacity='0.5'/%3E%3Ccircle cx='28' cy='28' r='5' fill='%23debc78'/%3E%3Cpath d='M48 24C58 40 72 44 84 44C72 48 58 58 48 76C44 58 34 48 24 44C36 44 44 38 48 24Z' fill='%23debc78' fill-opacity='0.4'/%3E%3C/svg%3E";
@@ -687,6 +701,84 @@ window.initWeddingEditor = function (config) {
     }
 
     // ==========================================
+    // DYNAMIC COMPONENT HELPERS (COUNTDOWN, BANK CARD, VIDEO)
+    // ==========================================
+    function findCountdownComponent(comp) {
+        if (!comp) return null;
+        if (comp.getAttributes()?.['data-target-date'] || (comp.getClasses && comp.getClasses().includes('wedding-countdown'))) {
+            return comp;
+        }
+        const children = comp.find ? comp.find('.wedding-countdown, [data-target-date]') : [];
+        if (children && children.length > 0) return children[0];
+        let parent = comp.parent && comp.parent();
+        while (parent && parent !== editor.getWrapper()) {
+            if (parent.getAttributes()?.['data-target-date'] || (parent.getClasses && parent.getClasses().includes('wedding-countdown'))) {
+                return parent;
+            }
+            parent = parent.parent && parent.parent();
+        }
+        return null;
+    }
+
+    function findBankCardComponent(comp) {
+        if (!comp) return null;
+        const attrs = comp.getAttributes() || {};
+        const customName = attrs['data-gjs-custom-name'] || comp.get('custom-name') || '';
+        if (customName.toLowerCase().includes('bank') || attrs['data-copy-text'] || (comp.find && comp.find('.btn-copy-rekening').length > 0)) {
+            return comp;
+        }
+        let parent = comp.parent && comp.parent();
+        while (parent && parent !== editor.getWrapper()) {
+            const pAttrs = parent.getAttributes() || {};
+            const pName = pAttrs['data-gjs-custom-name'] || parent.get('custom-name') || '';
+            if (pName.toLowerCase().includes('bank') || (parent.find && parent.find('.btn-copy-rekening').length > 0)) {
+                return parent;
+            }
+            parent = parent.parent && parent.parent();
+        }
+        return null;
+    }
+
+    function findVideoComponent(comp) {
+        if (!comp) return null;
+        const tag = (comp.get('tagName') || '').toLowerCase();
+        if (tag === 'iframe') return comp;
+        const iframes = comp.find ? comp.find('iframe') : [];
+        if (iframes && iframes.length > 0) return iframes[0];
+        let parent = comp.parent && comp.parent();
+        while (parent && parent !== editor.getWrapper()) {
+            const pTag = (parent.get('tagName') || '').toLowerCase();
+            if (pTag === 'iframe') return parent;
+            const pIframes = parent.find ? parent.find('iframe') : [];
+            if (pIframes && pIframes.length > 0) return pIframes[0];
+            parent = parent.parent && parent.parent();
+        }
+        return null;
+    }
+
+    function updateCountdownDisplayInCanvas(cdComp, targetDateStr) {
+        if (!cdComp) return;
+        const targetDate = new Date(targetDateStr).getTime();
+        const now = new Date().getTime();
+        const diff = Math.max(0, targetDate - now);
+
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+        const daysEl = cdComp.find ? cdComp.find('.cd-days')[0] : null;
+        const hoursEl = cdComp.find ? cdComp.find('.cd-hours')[0] : null;
+        const minsEl = cdComp.find ? cdComp.find('.cd-minutes')[0] : null;
+        const secsEl = cdComp.find ? cdComp.find('.cd-seconds')[0] : null;
+
+        if (daysEl) daysEl.components(String(d));
+        if (hoursEl) hoursEl.components(String(h).padStart(2, '0'));
+        if (minsEl) minsEl.components(String(m).padStart(2, '0'));
+        if (secsEl) secsEl.components(String(s).padStart(2, '0'));
+    }
+
+    // ==========================================
     // ROLE-BASED RIGHT INSPECTOR (CONTEXTUAL FIGMA PANEL)
     // ==========================================
     function renderRightInspector(comp) {
@@ -749,11 +841,23 @@ window.initWeddingEditor = function (config) {
         const showBgImageControls = role === 'section' || role === 'card';
         const showSpacingBorder = role === 'section' || role === 'card' || role === 'button' || role === 'image' || role === 'text';
 
+        // Dynamic Inspector Detection (Countdown, Bank, Video)
+        const cdComp = findCountdownComponent(comp);
+        const bankCard = findBankCardComponent(comp);
+        const videoComp = findVideoComponent(comp);
+
+        const showCountdown = Boolean(cdComp);
+        const showBank = Boolean(bankCard);
+        const showVideo = Boolean(videoComp);
+
         document.getElementById('insp-sec-container')?.classList.toggle('hidden', !showContainerTools);
         document.getElementById('insp-sec-decoration')?.classList.toggle('hidden', !showDecoration);
         document.getElementById('insp-sec-image')?.classList.toggle('hidden', !showImage);
         document.getElementById('insp-sec-shape')?.classList.toggle('hidden', !showShape);
         document.getElementById('insp-sec-link')?.classList.toggle('hidden', !showLink);
+        document.getElementById('insp-sec-countdown')?.classList.toggle('hidden', !showCountdown);
+        document.getElementById('insp-sec-bank')?.classList.toggle('hidden', !showBank);
+        document.getElementById('insp-sec-video')?.classList.toggle('hidden', !showVideo);
         document.getElementById('insp-sec-typography')?.classList.toggle('hidden', !showTypography);
         document.getElementById('insp-sec-background')?.classList.toggle('hidden', !showBackground);
         document.getElementById('insp-bg-image-block')?.classList.toggle('hidden', !showBgImageControls);
@@ -844,6 +948,49 @@ window.initWeddingEditor = function (config) {
         if (showLink) {
             const hrefInput = document.getElementById('insp-link-href');
             if (hrefInput) hrefInput.value = attrs.href || '';
+        }
+
+        // Populate Countdown Inspector
+        if (showCountdown && cdComp) {
+            const cdAttrs = cdComp.getAttributes() || {};
+            const targetDateStr = cdAttrs['data-target-date'] || '2026-12-15T08:00';
+            const cdInput = document.getElementById('insp-countdown-target');
+            if (cdInput) cdInput.value = targetDateStr;
+        }
+
+        // Populate Bank Rekening Inspector
+        if (showBank && bankCard) {
+            const copyBtn = bankCard.find ? bankCard.find('.btn-copy-rekening')[0] : null;
+            const rekComp = bankCard.find ? bankCard.find('.rek-number')[0] : null;
+            const copyText = copyBtn ? copyBtn.getAttributes()?.['data-copy-text'] || '' : '';
+            const rekText = rekComp ? (rekComp.get('content') || rekComp.getEl()?.textContent || '').trim() : copyText;
+
+            let bankName = '';
+            let holderName = '';
+            const textNodes = bankCard.find ? bankCard.find('[data-el-type="text"]') : [];
+            if (textNodes.length > 0) {
+                bankName = (textNodes[0].get('content') || textNodes[0].getEl()?.textContent || '').trim();
+            }
+            textNodes.forEach((t) => {
+                const c = (t.get('content') || t.getEl()?.textContent || '').trim();
+                if (c.toLowerCase().includes('atas nama:')) {
+                    holderName = c.replace(/atas nama:\s*/i, '').trim();
+                }
+            });
+
+            const nameIn = document.getElementById('insp-bank-name');
+            const numIn = document.getElementById('insp-bank-number');
+            const holderIn = document.getElementById('insp-bank-holder');
+            if (nameIn) nameIn.value = bankName;
+            if (numIn) numIn.value = rekText || copyText;
+            if (holderIn) holderIn.value = holderName;
+        }
+
+        // Populate Video Inspector
+        if (showVideo && videoComp) {
+            const vAttrs = videoComp.getAttributes() || {};
+            const vInput = document.getElementById('insp-video-url');
+            if (vInput) vInput.value = vAttrs.src || '';
         }
 
         // Populate Typography Inspector (ONLY text & button)
@@ -1394,9 +1541,323 @@ window.initWeddingEditor = function (config) {
             applyStyle(editor.getSelected(), { 'border-width': `${w}px`, 'border-style': 'solid', 'border-color': e.target.value }, ['border']);
         });
 
+        // Dynamic Countdown Controls
+        on('insp-countdown-target', 'input', (e) => {
+            const sel = editor.getSelected();
+            const cdComp = findCountdownComponent(sel);
+            if (!cdComp) return;
+            const targetVal = e.target.value;
+            cdComp.addAttributes({ 'data-target-date': targetVal });
+            updateCountdownDisplayInCanvas(cdComp, targetVal);
+            markDirty();
+        });
+
+        document.querySelectorAll('.btn-cd-preset').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sel = editor.getSelected();
+                const cdComp = findCountdownComponent(sel);
+                if (!cdComp) return;
+                const days = parseInt(btn.getAttribute('data-days') || '30', 10);
+                const target = new Date();
+                target.setDate(target.getDate() + days);
+                const yyyy = target.getFullYear();
+                const mm = String(target.getMonth() + 1).padStart(2, '0');
+                const dd = String(target.getDate()).padStart(2, '0');
+                const hh = String(target.getHours()).padStart(2, '0');
+                const min = String(target.getMinutes()).padStart(2, '0');
+                const formatted = `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+
+                const input = document.getElementById('insp-countdown-target');
+                if (input) input.value = formatted;
+                cdComp.addAttributes({ 'data-target-date': formatted });
+                updateCountdownDisplayInCanvas(cdComp, formatted);
+                markDirty();
+                showToast(`⏰ Tanggal target diubah (+${days} hari)!`);
+            });
+        });
+
+        // Dynamic Bank Rekening Controls
+        on('insp-btn-apply-bank', 'click', () => {
+            const sel = editor.getSelected();
+            const bankCard = findBankCardComponent(sel);
+            if (!bankCard) return;
+
+            const nameInput = document.getElementById('insp-bank-name')?.value?.trim();
+            const numInput = document.getElementById('insp-bank-number')?.value?.trim();
+            const holderInput = document.getElementById('insp-bank-holder')?.value?.trim();
+
+            if (numInput) {
+                const cleanNumber = numInput.replace(/[^0-9]/g, '');
+                const rekComp = bankCard.find ? bankCard.find('.rek-number')[0] : null;
+                if (rekComp) rekComp.components(numInput);
+
+                const copyBtns = bankCard.find ? bankCard.find('.btn-copy-rekening') : [];
+                copyBtns.forEach((b) => b.addAttributes({ 'data-copy-text': cleanNumber }));
+            }
+
+            if (nameInput) {
+                const textNodes = bankCard.find ? bankCard.find('[data-el-type="text"]') : [];
+                if (textNodes.length > 0) {
+                    textNodes[0].components(nameInput.toUpperCase());
+                }
+            }
+
+            if (holderInput) {
+                const textNodes = bankCard.find ? bankCard.find('[data-el-type="text"]') : [];
+                textNodes.forEach((t) => {
+                    const content = t.get('content') || t.getEl()?.textContent || '';
+                    if (content.toLowerCase().includes('atas nama:')) {
+                        t.components(`Atas Nama: ${holderInput}`);
+                    }
+                });
+            }
+
+            markDirty();
+            showToast('🏦 Kartu rekening berhasil diperbarui!');
+        });
+
+        // Dynamic Video Embed Controls
+        on('insp-btn-apply-video', 'click', () => {
+            const sel = editor.getSelected();
+            const videoComp = findVideoComponent(sel);
+            if (!videoComp) return;
+
+            let url = document.getElementById('insp-video-url')?.value?.trim() || '';
+            if (!url) return;
+
+            let embedUrl = url;
+            const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/))([\w-]{11})/);
+            if (ytMatch && ytMatch[1]) {
+                embedUrl = `https://www.youtube.com/embed/${ytMatch[1]}`;
+            }
+
+            videoComp.addAttributes({ src: embedUrl });
+            markDirty();
+            showToast('🎬 Video embed berhasil diperbarui!');
+        });
+
         // Left Gallery Direct Upload
         on('left-gallery-upload-input', 'change', (e) => {
             uploadFilesToServer(e.target.files);
+            e.target.value = '';
+        });
+    }
+
+    // ==========================================
+    // GLOBAL MUSIC SETTINGS MODAL CONTROLLERS
+    // ==========================================
+    window.openGlobalMusicModal = function () {
+        const modal = document.getElementById('music-settings-modal');
+        if (!modal) return;
+
+        const music = window.__editorMetaData?.music || {
+            enabled: true,
+            autoplay: true,
+            source: 'preset',
+            preset: 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3',
+            url: 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3',
+            position: 'bottom-right',
+        };
+
+        const enabledToggle = document.getElementById('music-enabled-toggle');
+        const autoplayToggle = document.getElementById('music-autoplay-toggle');
+        if (enabledToggle) enabledToggle.checked = Boolean(music.enabled);
+        if (autoplayToggle) autoplayToggle.checked = Boolean(music.autoplay);
+
+        const localSelect = document.getElementById('music-local-select');
+        if (localSelect) {
+            localSelect.innerHTML = '';
+            const audioAssets = mediaAssets.filter((m) => m.type === 'audio' || (m.src && m.src.endsWith('.mp3')));
+            if (audioAssets.length === 0) {
+                localSelect.innerHTML = '<option value="">— Belum ada MP3 di galeri —</option>';
+            } else {
+                audioAssets.forEach((a) => {
+                    const opt = document.createElement('option');
+                    opt.value = a.src;
+                    opt.textContent = a.name || a.src.split('/').pop();
+                    localSelect.appendChild(opt);
+                });
+            }
+        }
+
+        const source = music.source || 'preset';
+        window.switchMusicSource(source);
+
+        if (source === 'preset') {
+            const presetSelect = document.getElementById('music-preset-select');
+            if (presetSelect && music.url) presetSelect.value = music.url;
+        } else if (source === 'upload') {
+            if (localSelect && music.url) localSelect.value = music.url;
+        } else if (source === 'custom') {
+            const customInput = document.getElementById('music-custom-url-input');
+            if (customInput && music.url) customInput.value = music.url;
+        }
+
+        const posRadios = document.querySelectorAll('input[name="music_position"]');
+        posRadios.forEach((r) => {
+            r.checked = r.value === (music.position || 'bottom-right');
+        });
+
+        modal.classList.remove('hidden');
+    };
+
+    window.closeGlobalMusicModal = function () {
+        const modal = document.getElementById('music-settings-modal');
+        if (modal) modal.classList.add('hidden');
+        const previewer = document.getElementById('global-music-previewer');
+        if (previewer) {
+            previewer.pause();
+            previewer.src = '';
+        }
+        const btn = document.getElementById('btn-test-preview-audio');
+        if (btn) btn.textContent = '▶️ Putar';
+        const st = document.getElementById('music-preview-status');
+        if (st) st.textContent = 'Uji dengar audio...';
+    };
+
+    window.switchMusicSource = function (source) {
+        window.__activeMusicSource = source;
+        const tabs = ['preset', 'upload', 'custom'];
+        tabs.forEach((t) => {
+            const tabBtn = document.getElementById(`tab-music-${t}`);
+            const panel = document.getElementById(`panel-music-${t}`);
+            const isActive = t === source;
+            if (tabBtn) {
+                tabBtn.className = isActive
+                    ? 'music-src-tab py-2 px-2.5 rounded-xl border border-rose-500 bg-rose-950/40 text-rose-300 font-semibold text-center transition'
+                    : 'music-src-tab py-2 px-2.5 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200 font-semibold text-center transition';
+            }
+            if (panel) {
+                panel.classList.toggle('hidden', !isActive);
+            }
+        });
+    };
+
+    window.testAudioPreview = function () {
+        const previewer = document.getElementById('global-music-previewer');
+        const btn = document.getElementById('btn-test-preview-audio');
+        const st = document.getElementById('music-preview-status');
+        if (!previewer) return;
+
+        if (!previewer.paused && previewer.src) {
+            previewer.pause();
+            if (btn) btn.textContent = '▶️ Putar';
+            if (st) st.textContent = 'Audio dijeda';
+            return;
+        }
+
+        let url = '';
+        const src = window.__activeMusicSource || 'preset';
+        if (src === 'preset') {
+            url = document.getElementById('music-preset-select')?.value;
+        } else if (src === 'upload') {
+            url = document.getElementById('music-local-select')?.value;
+        } else if (src === 'custom') {
+            url = document.getElementById('music-custom-url-input')?.value;
+        }
+
+        if (!url) {
+            showToast('⚠️ Silakan pilih atau masukkan URL audio.', 'error');
+            return;
+        }
+
+        if (url.includes('soundcloud.com')) {
+            if (st) st.textContent = 'SoundCloud track dipilih (diuji di pratinjau publik)';
+            showToast('🎵 Tautan SoundCloud valid!', 'info');
+            return;
+        }
+
+        previewer.src = url;
+        previewer.play().then(() => {
+            if (btn) btn.textContent = '⏸️ Jeda';
+            if (st) st.textContent = 'Sedang memutar musik...';
+        }).catch((e) => {
+            console.error(e);
+            if (st) st.textContent = 'Gagal memutar audio';
+            showToast('❌ Gagal memutar audio.', 'error');
+        });
+    };
+
+    window.saveGlobalMusicSettings = function () {
+        const enabled = document.getElementById('music-enabled-toggle')?.checked ?? true;
+        const autoplay = document.getElementById('music-autoplay-toggle')?.checked ?? true;
+        const source = window.__activeMusicSource || 'preset';
+
+        let url = '';
+        if (source === 'preset') {
+            url = document.getElementById('music-preset-select')?.value || 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3';
+        } else if (source === 'upload') {
+            url = document.getElementById('music-local-select')?.value || '';
+        } else if (source === 'custom') {
+            url = document.getElementById('music-custom-url-input')?.value?.trim() || '';
+        }
+
+        const posEl = document.querySelector('input[name="music_position"]:checked');
+        const position = posEl ? posEl.value : 'bottom-right';
+
+        window.__editorMetaData = {
+            ...(window.__editorMetaData || {}),
+            music: {
+                enabled,
+                autoplay,
+                source,
+                url,
+                position,
+            },
+        };
+
+        markDirty();
+        showToast('✅ Pengaturan musik latar global tersimpan!');
+        window.closeGlobalMusicModal();
+    };
+
+    // Upload MP3 handler from Music Modal
+    const musicFileInput = document.getElementById('music-file-upload-input');
+    if (musicFileInput) {
+        musicFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const st = document.getElementById('music-upload-status');
+            if (st) {
+                st.textContent = `⏳ Mengunggah ${file.name}...`;
+                st.classList.remove('hidden');
+            }
+
+            const formData = new FormData();
+            formData.append('files[]', file);
+
+            try {
+                const res = await fetch(uploadUrl, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': csrfToken, Accept: 'application/json' },
+                    body: formData,
+                });
+                const data = await res.json();
+                if (data.data && data.data.length > 0) {
+                    const uploaded = data.data[0];
+                    mediaAssets.push(uploaded);
+                    renderLeftGallery();
+
+                    const localSelect = document.getElementById('music-local-select');
+                    if (localSelect) {
+                        const opt = document.createElement('option');
+                        opt.value = uploaded.src;
+                        opt.textContent = uploaded.name || file.name;
+                        localSelect.appendChild(opt);
+                        localSelect.value = uploaded.src;
+                    }
+                    if (st) st.textContent = `✅ Berhasil mengunggah ${file.name}`;
+                    showToast('✅ Musik MP3 berhasil diunggah!');
+                } else {
+                    if (st) st.textContent = '❌ Gagal mengunggah file';
+                    showToast('❌ ' + (data.error || 'Gagal mengunggah file'), 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                if (st) st.textContent = '❌ Terjadi kesalahan saat mengunggah';
+                showToast('❌ Terjadi kesalahan koneksi saat upload.', 'error');
+            }
             e.target.value = '';
         });
     }
@@ -1429,19 +1890,6 @@ window.initWeddingEditor = function (config) {
                     <a data-el-type="button" data-gjs-custom-name="🔘 Tombol Buka Undangan" href="#mempelai" class="btn-open-invitation" style="display: inline-flex; align-items: center; gap: 8px; padding-top: 14px; padding-bottom: 14px; padding-left: 36px; padding-right: 36px; border-radius: 9999px; background-color: #c59b43; color: #060a17; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; text-decoration: none;">💌 Buka Undangan</a>
                 </div>
             </section>
-        `,
-    });
-
-    bm.add('block-audio-player', {
-        label: '<div class="text-xl mb-1">🎵</div><div>Pemutar Musik</div>',
-        category: '1. Sampul & Sistem',
-        content: `
-            <div data-el-type="card" data-gjs-custom-name="🎵 Pemutar Musik Melayang" class="wedding-audio-player" style="position: fixed; right: 20px; bottom: 85px; z-index: 99; display: flex; align-items: center; justify-content: center;">
-                <button type="button" class="btn-music-toggle" aria-label="Toggle Musik" style="width: 44px; height: 44px; border-radius: 9999px; background-color: #111827; border: 2px solid #debc78; box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; color: #debc78; cursor: pointer; font-size: 18px; outline: none;">
-                    <span class="music-icon-spin" style="display: inline-block;">🎵</span>
-                </button>
-                <audio id="wedding-audio" loop src="https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3" preload="none"></audio>
-            </div>
         `,
     });
 
@@ -1928,6 +2376,7 @@ window.initWeddingEditor = function (config) {
                     design_data: editor.getProjectData(),
                     html: editor.getHtml(),
                     css: editor.getCss(),
+                    meta_data: window.__editorMetaData || initialMetaData,
                     summary: 'Simpan dari studio editor ' + new Date().toLocaleTimeString(),
                 }),
             });

@@ -39,6 +39,29 @@
 <body>
     {!! $html !!}
 
+    @php
+        $musicConfig = $metaData['music'] ?? [];
+        $isMusicEnabled = !empty($musicConfig['enabled']);
+        $musicUrl = $musicConfig['url'] ?? 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3';
+        $musicPos = ($musicConfig['position'] ?? 'bottom-right') === 'bottom-left' ? 'left: 20px;' : 'right: 20px;';
+        $isSoundCloud = str_contains($musicUrl, 'soundcloud.com');
+        $isAutoplay = !empty($musicConfig['autoplay']);
+    @endphp
+
+    @if($isMusicEnabled)
+        <!-- Floating Ambient Music Widget (Global Setting) -->
+        <div id="wedding-floating-music" style="position: fixed; {{ $musicPos }} bottom: 85px; z-index: 9999; display: flex; align-items: center; justify-content: center;">
+            <button type="button" class="btn-music-toggle" aria-label="Toggle Musik" style="width: 44px; height: 44px; border-radius: 9999px; background-color: #111827; border: 2px solid #debc78; box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; color: #debc78; cursor: pointer; font-size: 18px; outline: none; transition: transform 0.2s ease;">
+                <span class="music-icon-spin" style="display: inline-block;">🎵</span>
+            </button>
+            @if($isSoundCloud)
+                <iframe id="sc-widget" style="display:none; width:1px; height:1px;" allow="autoplay" src="https://w.soundcloud.com/player/?url={{ urlencode($musicUrl) }}&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false"></iframe>
+            @else
+                <audio id="wedding-audio" loop src="{{ $musicUrl }}" preload="auto"></audio>
+            @endif
+        </div>
+    @endif
+
     <!-- RUNTIME SCRIPTS UNTUK KOMPONEN INTERAKTIF (COUNTDOWN, COPY REKENING, AUDIO, GUEST NAME) -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -55,10 +78,25 @@
 
             // 2. Audio Player & Autoplay trigger saat "Buka Undangan" diklik
             const audio = document.getElementById('wedding-audio');
+            const scIframe = document.getElementById('sc-widget');
             const musicBtn = document.querySelector('.btn-music-toggle');
             const musicIcon = document.querySelector('.music-icon-spin');
+            let isSCPlaying = false;
 
             function toggleAudio(play) {
+                if (scIframe) {
+                    if (play === true || (play === undefined && !isSCPlaying)) {
+                        scIframe.contentWindow.postMessage('{"method":"play"}', '*');
+                        isSCPlaying = true;
+                        if (musicIcon) musicIcon.classList.add('music-spin-active');
+                    } else if (play === false || (play === undefined && isSCPlaying)) {
+                        scIframe.contentWindow.postMessage('{"method":"pause"}', '*');
+                        isSCPlaying = false;
+                        if (musicIcon) musicIcon.classList.remove('music-spin-active');
+                    }
+                    return;
+                }
+
                 if (!audio) return;
                 if (play === true || (play === undefined && audio.paused)) {
                     audio.play().then(() => {
@@ -66,13 +104,13 @@
                     }).catch(() => {
                         // Browser autoplay policy
                     });
-                } else {
+                } else if (play === false || (play === undefined && !audio.paused)) {
                     audio.pause();
                     if (musicIcon) musicIcon.classList.remove('music-spin-active');
                 }
             }
 
-            if (musicBtn && audio) {
+            if (musicBtn) {
                 musicBtn.addEventListener('click', () => toggleAudio());
             }
 
@@ -80,9 +118,21 @@
             const openBtns = document.querySelectorAll('.btn-open-invitation, a[href="#mempelai"]');
             openBtns.forEach(btn => {
                 btn.addEventListener('click', function () {
-                    toggleAudio(true);
+                    @if($isMusicEnabled && $isAutoplay)
+                        toggleAudio(true);
+                    @endif
                 });
             });
+
+            @if($isMusicEnabled && $isAutoplay)
+                const triggerAutoplayOnce = function () {
+                    toggleAudio(true);
+                    document.removeEventListener('click', triggerAutoplayOnce);
+                    document.removeEventListener('touchstart', triggerAutoplayOnce);
+                };
+                document.addEventListener('click', triggerAutoplayOnce, { once: true });
+                document.addEventListener('touchstart', triggerAutoplayOnce, { once: true });
+            @endif
 
             // 3. Tombol Salin Nomor Rekening (Copy to Clipboard)
             document.querySelectorAll('.btn-copy-rekening').forEach(btn => {

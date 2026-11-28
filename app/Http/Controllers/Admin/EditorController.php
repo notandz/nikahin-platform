@@ -22,6 +22,19 @@ class EditorController extends Controller
     {
         $invitation->load(['order.package', 'order.material', 'versions', 'media']);
 
+        $defaultMusic = [
+            'enabled' => true,
+            'autoplay' => true,
+            'source' => 'preset',
+            'preset' => 'wedding_waltz',
+            'url' => 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3',
+            'position' => 'bottom-right',
+        ];
+
+        $metaData = array_merge([
+            'music' => $defaultMusic,
+        ], $invitation->meta_data ?? []);
+
         return view('admin.editor', [
             'invitation' => $invitation,
             'order' => $invitation->order,
@@ -29,6 +42,7 @@ class EditorController extends Controller
             'package' => $invitation->order?->package,
             'versions' => $invitation->versions,
             'media' => $invitation->media,
+            'metaData' => $metaData,
         ]);
     }
 
@@ -42,6 +56,7 @@ class EditorController extends Controller
             'html' => ['nullable', 'string'],
             'css' => ['nullable', 'string'],
             'summary' => ['nullable', 'string', 'max:255'],
+            'meta_data' => ['nullable'],
         ]);
 
         $designData = is_array($validated['design_data'])
@@ -60,8 +75,13 @@ class EditorController extends Controller
             ? trim((string) preg_replace('/^\s*<body[^>]*>|<\/body>\s*$/i', '', $validated['html']))
             : null;
 
+        $metaData = isset($validated['meta_data'])
+            ? (is_array($validated['meta_data']) ? $validated['meta_data'] : json_decode((string) $validated['meta_data'], true))
+            : $invitation->meta_data;
+
         // Update compiled html/css jika disertakan
         $invitation->update([
+            'meta_data' => $metaData,
             'published_html' => $cleanHtml ?? $invitation->published_html,
             'published_css' => $validated['css'] ?? $invitation->published_css,
         ]);

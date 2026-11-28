@@ -145,4 +145,72 @@ class PublicInvitationTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('/^\s*<body/i', $html);
         }
     }
+
+    public function test_public_invitation_renders_floating_music_widget_and_handles_meta_data(): void
+    {
+        $package = Package::create(['name' => 'Music Test Pack', 'slug' => 'music-pack-' . uniqid(), 'price' => 150000]);
+        $template = Template::create(['name' => 'Music Template', 'slug' => 'music-tmpl-' . uniqid(), 'category' => 'Modern']);
+        $order = Order::create([
+            'template_id' => $template->id,
+            'package_id' => $package->id,
+            'customer_name' => 'Dimas & Anisa',
+            'customer_whatsapp' => '081234567890',
+            'total_amount' => 150000,
+        ]);
+
+        // 1. Uji pemutar musik aktif standar (Preset Mixkit MP3)
+        $invitation = $order->createWorkingCopyInvitation();
+        $invitation->update([
+            'status' => 'published',
+            'published_html' => '<section id="sampul"><h1>Undangan Dimas &amp; Anisa</h1></section>',
+            'published_css' => 'h1 { color: #fff; }',
+            'meta_data' => [
+                'music' => [
+                    'enabled' => true,
+                    'autoplay' => true,
+                    'source' => 'preset',
+                    'url' => 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3',
+                    'position' => 'bottom-right',
+                ],
+            ],
+        ]);
+
+        $res = $this->get('/u/' . $invitation->slug);
+        $res->assertSuccessful();
+        $res->assertSee('wedding-floating-music', false);
+        $res->assertSee('btn-music-toggle', false);
+        $res->assertSee('wedding-audio', false);
+        $res->assertSee('https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3', false);
+
+        // 2. Uji jika musik dimatikan (enabled = false)
+        $invitation->update([
+            'meta_data' => [
+                'music' => [
+                    'enabled' => false,
+                ],
+            ],
+        ]);
+
+        $resDisabled = $this->get('/u/' . $invitation->slug);
+        $resDisabled->assertSuccessful();
+        $resDisabled->assertDontSee('wedding-floating-music', false);
+
+        // 3. Uji jika menggunakan SoundCloud
+        $invitation->update([
+            'meta_data' => [
+                'music' => [
+                    'enabled' => true,
+                    'autoplay' => false,
+                    'source' => 'custom',
+                    'url' => 'https://soundcloud.com/wedding-tunes/romantic-acoustic',
+                    'position' => 'bottom-left',
+                ],
+            ],
+        ]);
+
+        $resSC = $this->get('/u/' . $invitation->slug);
+        $resSC->assertSuccessful();
+        $resSC->assertSee('sc-widget', false);
+        $resSC->assertSee('left: 20px;', false);
+    }
 }

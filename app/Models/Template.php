@@ -18,12 +18,14 @@ class Template extends Model
         'thumbnail_url',
         'demo_url',
         'design_data',
+        'meta_data',
         'is_active',
     ];
 
     protected function casts(): array
     {
         return [
+            'meta_data' => 'array',
             'is_active' => 'boolean',
         ];
     }

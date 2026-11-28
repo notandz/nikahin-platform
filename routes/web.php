@@ -43,6 +43,14 @@ Route::get('/demo/{slug}', function (string $slug) {
             'title' => 'Demo: ' . $template->name,
             'html' => $html,
             'css' => '',
+            'metaData' => $template->meta_data ?? [
+                'music' => [
+                    'enabled' => true,
+                    'autoplay' => true,
+                    'url' => 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3',
+                    'position' => 'bottom-right',
+                ]
+            ],
         ]);
     }
 
@@ -65,6 +73,14 @@ Route::get('/u/{slug}', function (string $slug) {
             'title' => $invitation->title,
             'html' => $html,
             'css' => $invitation->published_css ?? '',
+            'metaData' => $invitation->meta_data ?? [
+                'music' => [
+                    'enabled' => true,
+                    'autoplay' => true,
+                    'url' => 'https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3',
+                    'position' => 'bottom-right',
+                ]
+            ],
         ]);
     }
 

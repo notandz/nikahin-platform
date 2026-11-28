@@ -70,8 +70,13 @@
             </div>
         </div>
 
-        <!-- Right: Versions & Save -->
+        <!-- Right: Versions, Music Settings & Save -->
         <div class="flex items-center gap-2.5">
+            <button type="button" id="btnOpenMusicModal" onclick="openGlobalMusicModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1.5 transition" title="Pengaturan Musik Latar Global">
+                <span>🎵</span>
+                <span class="hidden sm:inline">Musik Latar</span>
+            </button>
+
             <select id="versionSelect" onchange="switchEditorVersion(this.value)" class="hidden lg:block bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-rose-500">
                 <option value="current">Versi Aktif</option>
                 @foreach($versions as $ver)
@@ -408,6 +413,65 @@
                         </div>
                     </div>
 
+                    <!-- SECTION E2: DYNAMIC COUNTDOWN CONTROLS -->
+                    <div id="insp-sec-countdown" class="hidden p-3 rounded-xl bg-slate-950 border border-amber-500/30 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">⏰ Waktu Acara (Countdown)</span>
+                            <span class="text-[10px] text-amber-400/80 bg-amber-500/10 px-1.5 py-0.5 rounded">Otomatis</span>
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1">Target Tanggal &amp; Waktu:</label>
+                            <input id="insp-countdown-target" type="datetime-local" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <span class="text-[10px] text-slate-400">Cepat:</span>
+                            <button type="button" class="btn-cd-preset px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold" data-days="30">+30 Hari</button>
+                            <button type="button" class="btn-cd-preset px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold" data-days="90">+90 Hari</button>
+                            <button type="button" class="btn-cd-preset px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold" data-days="180">+6 Bulan</button>
+                        </div>
+                        <p class="text-[10px] text-slate-400 leading-relaxed">
+                            💡 Waktu hitung mundur di undangan otomatis menghitung detik, menit, jam, &amp; hari menuju tanggal ini secara real-time.
+                        </p>
+                    </div>
+
+                    <!-- SECTION E3: DYNAMIC BANK & E-WALLET REKENING CONTROLS -->
+                    <div id="insp-sec-bank" class="hidden p-3 rounded-xl bg-slate-950 border border-blue-500/30 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-blue-300 uppercase tracking-wider">🏦 Amplop &amp; Rekening Bank</span>
+                            <span class="text-[10px] text-blue-400/80 bg-blue-500/10 px-1.5 py-0.5 rounded">Salin Norek</span>
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1">Nama Bank / Dompet Digital:</label>
+                            <input id="insp-bank-name" type="text" placeholder="Contoh: BANK BCA / MANDIRI / DANA" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-blue-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1">Nomor Rekening / Akun:</label>
+                            <input id="insp-bank-number" type="text" placeholder="Contoh: 8290-1234-56" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-blue-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1">Atas Nama Pemilik:</label>
+                            <input id="insp-bank-holder" type="text" placeholder="Contoh: Dimas Prasetyo" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-blue-400">
+                        </div>
+                        <button type="button" id="insp-btn-apply-bank" class="w-full py-1.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+                            Terapkan ke Kartu Bank
+                        </button>
+                    </div>
+
+                    <!-- SECTION E4: DYNAMIC VIDEO EMBED CONTROLS -->
+                    <div id="insp-sec-video" class="hidden p-3 rounded-xl bg-slate-950 border border-rose-500/30 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-rose-300 uppercase tracking-wider">🎬 Video Player / YouTube</span>
+                            <span class="text-[10px] text-rose-400/80 bg-rose-500/10 px-1.5 py-0.5 rounded">Embed 16:9</span>
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1">URL Video YouTube / Embed:</label>
+                            <input id="insp-video-url" type="text" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-rose-400">
+                        </div>
+                        <button type="button" id="insp-btn-apply-video" class="w-full py-1.5 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
+                            Perbarui Video
+                        </button>
+                    </div>
+
                     <!-- SECTION F: TYPOGRAPHY (ONLY for text & button — NEVER shown on parent containers!) -->
                     <div id="insp-sec-typography" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
                         <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">🔤 Tipografi &amp; Tulisan</div>
@@ -585,6 +649,138 @@
         </button>
     </nav>
 
+    <!-- Global Music Settings Modal -->
+    <div id="music-settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 transition-all">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl">🎵</span>
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Pengaturan Musik Latar Global</h3>
+                        <p class="text-[11px] text-slate-400">Musik melayang independen di luar susunan halaman</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGlobalMusicModal()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-xs transition">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 space-y-4 overflow-y-auto text-xs text-slate-300">
+                <!-- Toggle 1: Enable Music -->
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800">
+                    <div>
+                        <div class="font-semibold text-slate-200">Aktifkan Musik Latar</div>
+                        <div class="text-[11px] text-slate-400">Tampilkan tombol pemutar musik mengambang pada undangan</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="music-enabled-toggle" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600"></div>
+                    </label>
+                </div>
+
+                <!-- Toggle 2: Autoplay on Open -->
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800">
+                    <div>
+                        <div class="font-semibold text-slate-200">Putar Otomatis (Autoplay)</div>
+                        <div class="text-[11px] text-slate-400">Otomatis berputar saat tamu mengklik tombol "Buka Undangan"</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="music-autoplay-toggle" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600"></div>
+                    </label>
+                </div>
+
+                <!-- Source Selector -->
+                <div class="space-y-2">
+                    <label class="block font-semibold text-slate-200">Sumber Musik:</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" id="tab-music-preset" onclick="switchMusicSource('preset')" class="music-src-tab py-2 px-2.5 rounded-xl border border-rose-500 bg-rose-950/40 text-rose-300 font-semibold text-center transition">
+                            📻 Pilihan Bawaan
+                        </button>
+                        <button type="button" id="tab-music-upload" onclick="switchMusicSource('upload')" class="music-src-tab py-2 px-2.5 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200 font-semibold text-center transition">
+                            📁 File Lokal (MP3)
+                        </button>
+                        <button type="button" id="tab-music-custom" onclick="switchMusicSource('custom')" class="music-src-tab py-2 px-2.5 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200 font-semibold text-center transition">
+                            🔗 URL / SoundCloud
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Source 1 Panel: Preset -->
+                <div id="panel-music-preset" class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                    <label class="block text-[11px] text-slate-400">Pilih Musik Romantis Bebas Royalti:</label>
+                    <select id="music-preset-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
+                        <option value="https://assets.mixkit.co/music/preview/mixkit-wedding-waltz-296.mp3">Wedding Waltz (Romantis Klasik Orchestra)</option>
+                        <option value="https://assets.mixkit.co/music/preview/mixkit-serene-view-443.mp3">Serene View (Petikan Akustik Syahdu)</option>
+                        <option value="https://assets.mixkit.co/music/preview/mixkit-sweet-love-121.mp3">Sweet Love (Piano Hangat &amp; Menenangkan)</option>
+                        <option value="https://assets.mixkit.co/music/preview/mixkit-beautiful-dream-493.mp3">Beautiful Dream (Sinematik Lembut)</option>
+                    </select>
+                </div>
+
+                <!-- Source 2 Panel: Local Upload / Media Gallery -->
+                <div id="panel-music-upload" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                    <label class="block text-[11px] text-slate-400">Pilih Musik dari Galeri Media atau Unggah File Baru:</label>
+                    <div class="flex items-center gap-2">
+                        <select id="music-local-select" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
+                            <option value="">— Belum ada MP3 di galeri —</option>
+                        </select>
+                        <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs cursor-pointer border border-slate-700 transition shrink-0">
+                            ⬆️ Unggah MP3
+                            <input id="music-file-upload-input" type="file" accept=".mp3,audio/*" class="hidden">
+                        </label>
+                    </div>
+                    <div id="music-upload-status" class="text-[11px] text-emerald-400 hidden"></div>
+                </div>
+
+                <!-- Source 3 Panel: Custom URL / SoundCloud -->
+                <div id="panel-music-custom" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                    <label class="block text-[11px] text-slate-400">Tautan Streaming Audio / SoundCloud Track:</label>
+                    <input id="music-custom-url-input" type="text" placeholder="https://soundcloud.com/... atau https://example.com/audio.mp3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
+                    <p class="text-[10px] text-slate-500">Mendukung link langsung file audio .mp3 atau tautan publik SoundCloud.</p>
+                </div>
+
+                <!-- Position Selector -->
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                    <label class="block font-semibold text-slate-200">Posisi Tombol Melayang:</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer hover:border-slate-700">
+                            <input type="radio" name="music_position" value="bottom-right" checked class="text-rose-600 focus:ring-0">
+                            <span class="text-xs text-slate-300">Kanan Bawah (Standar)</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer hover:border-slate-700">
+                            <input type="radio" name="music_position" value="bottom-left" class="text-rose-600 focus:ring-0">
+                            <span class="text-xs text-slate-300">Kiri Bawah</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Audio Test Player -->
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <div class="flex items-center gap-2 text-xs text-slate-400">
+                        <span>🎧</span>
+                        <span id="music-preview-status">Uji dengar audio...</span>
+                    </div>
+                    <button type="button" id="btn-test-preview-audio" onclick="testAudioPreview()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+                        ▶️ Putar
+                    </button>
+                    <audio id="global-music-previewer" preload="none" class="hidden"></audio>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-end gap-2 bg-slate-950/60">
+                <button type="button" onclick="closeGlobalMusicModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                    Batal
+                </button>
+                <button type="button" onclick="saveGlobalMusicSettings()" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-md transition">
+                    Simpan Musik Latar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Floating Toast Notification -->
     <div id="editor-toast" class="hidden opacity-0"></div>
 
@@ -600,6 +796,7 @@
                     csrfToken: document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
                     initialDesignData: {!! json_encode($invitation->design_data) !!},
                     initialAssets: {!! json_encode($media->map(fn($m) => ['id' => $m->id, 'src' => $m->url, 'name' => $m->original_name, 'type' => $m->file_type])) !!},
+                    initialMetaData: {!! json_encode($metaData) !!},
                     invitationId: {{ $invitation->id }},
                 });
             } else {

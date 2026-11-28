@@ -5,6 +5,25 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.6] - 2026-11-28
+
+### Added
+- **Global Background Music Player Modal & Settings**:
+  - Memisahkan background audio player dari kanvas elemen DOM GrapesJS agar tidak merusak struktur susunan template dan halaman.
+  - Menambahkan modal pengaturan musik latar global (`🎵 Musik Latar`) di top bar Studio Editor dengan konfigurasi:
+    - Toggle On/Off musik latar.
+    - Toggle Autoplay (berputar otomatis saat tamu mengklik tombol "Buka Undangan").
+    - Pilihan sumber musik fleksibel: Preset bebas royalti (Mixkit), Upload MP3 lokal dari komputer / Galeri Media, serta Custom Streaming URL / SoundCloud track link.
+    - Pilihan posisi tombol melayang (*bottom-right* atau *bottom-left*).
+    - Fitur uji dengar audio langsung (*Preview Audio Player*) di dalam modal.
+  - Menyimpan konfigurasi musik ke kolom `meta_data` JSON pada tabel `invitations` dan `templates`.
+  - Merender pemutar musik melayang secara global di `resources/views/invitations/published.blade.php` di luar `{!! $html !!}`.
+  - Mendukung SoundCloud widget API / iframe streaming dan HTML5 `<audio>`.
+- **Dynamic Contextual Inspector Controls**:
+  - **Hitung Mundur (Countdown Timer)**: Kontrol tanggal & waktu target acara (`datetime-local`) dengan tombol cepat (+30 Hari, +90 Hari, +6 Bulan), yang otomatis menghitung dan memperbarui angka hari/jam/menit/detik secara langsung di kanvas.
+  - **Amplop & Rekening Bank**: Kontrol input Nama Bank/E-Wallet, Nomor Rekening, dan Atas Nama Pemilik yang otomatis memperbarui teks kartu dan atribut `data-copy-text` untuk tombol salin.
+  - **Video Film / Live Streaming**: Input URL YouTube (mendukung tautan biasa `watch?v=`, `youtu.be`, dan Shorts) yang otomatis dikonversi ke format embed YouTube (`embed/ID`).
+
 ## [0.3.5] - 2026-11-28
 
 ### Added

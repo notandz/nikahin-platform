@@ -17,6 +17,7 @@ class Invitation extends Model
         'slug',
         'title',
         'design_data',
+        'meta_data',
         'published_html',
         'published_css',
         'published_at',
@@ -27,6 +28,7 @@ class Invitation extends Model
     protected function casts(): array
     {
         return [
+            'meta_data' => 'array',
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
             'is_active' => 'boolean',
