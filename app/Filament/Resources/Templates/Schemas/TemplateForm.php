@@ -38,7 +38,7 @@ class TemplateForm
                                     'Islami' => 'Nuansa Islami',
                                     'Floral' => 'Floral & Botanical',
                                     'Rustic' => 'Rustic / Vintage',
-                                    'Elegan' => 'Luxury & Elegant',
+                                    'Luxury' => 'Luxury & Elegant',
                                 ])
                                 ->default('Modern')
                                 ->required(),

@@ -12,7 +12,13 @@ use Illuminate\Support\Facades\Route;
 
 // Halaman Publik / Landing Page
 Route::get('/', function () {
-    return view('welcome');
+    try {
+        $templates = \App\Models\Template::where('is_active', true)->get();
+    } catch (\Throwable $e) {
+        $templates = collect();
+    }
+
+    return view('welcome', compact('templates'));
 })->name('home');
 
 // Demo Langsung Template Wedding Elegan
@@ -21,6 +27,27 @@ Route::get('/demo/wedding-elegance', function () {
         'title' => 'Walimatul Ursy: Dimas & Anisa',
     ]);
 })->name('demo.wedding');
+
+// Rute Demo Interaktif untuk Seluruh Katalog Template
+Route::get('/demo/{slug}', function (string $slug) {
+    $template = \App\Models\Template::where('slug', $slug)->first();
+
+    if ($template && ! empty($template->design_data)) {
+        $html = trim((string) preg_replace('/^\s*<body[^>]*>|<\/body>\s*$/i', '', $template->design_data));
+        $guestName = request()->query('to', 'Tamu Undangan Yang Berbahagia');
+        if ($guestName !== 'Tamu Undangan Yang Berbahagia') {
+            $html = str_replace('Tamu Undangan Yang Berbahagia', e($guestName), $html);
+        }
+
+        return view('invitations.published', [
+            'title' => 'Demo: ' . $template->name,
+            'html' => $html,
+            'css' => '',
+        ]);
+    }
+
+    abort(404, 'Template tidak ditemukan');
+})->name('template.demo');
 
 // Rute Publik Undangan (/u/{slug})
 Route::get('/u/{slug}', function (string $slug) {

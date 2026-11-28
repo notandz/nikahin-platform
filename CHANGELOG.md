@@ -5,6 +5,28 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.4] - 2026-11-28
+
+### Added
+- **Adaptasi Tema dari Katalog Ascarya Photo (`ascaryaphoto.com/tema/`)**:
+  - Mengintegrasikan 4 varian tema premium unggulan yang diselaraskan 100% dengan Template Engine & Skema Builder Rules (`data-el-type`):
+    - **Obsidian Midnight Gold (`obsidian-midnight-gold`)**: Terinspirasi dari Ascarya Tema 06. Nuansa hitam obsidian pekat (`#090a0f`), aksen emas berkilau (`#d1a442`), tipografi serif megah (`Playfair Display`), dan ornamen sudut emas mewah.
+    - **Champagne Ivory & Botanical (`champagne-ivory-botanical`)**: Terinspirasi dari Ascarya Tema 03. Nuansa putih gading (`#fbf9f5`) dengan aksen champagne gold (`#b08e42`), daun botanical lembut, dan layout romantis bersih.
+    - **Crimson Royal Velvet (`crimson-royal-velvet`)**: Terinspirasi dari Ascarya Tema 08. Nuansa merah marun kerajaan (`#2b030b`), aksen rose gold (`#ecdebd`), dan atmosfer agung.
+    - **Earthy Terracotta & Sand (`earthy-terracotta-sand`)**: Terinspirasi dari Ascarya Tema 10 & 01. Nuansa hangat tanah liat terracotta (`#945237`), warm sand beige (`#f6f1ea`), dan aesthetic bohemian Bali alami.
+  - Membangun [app/Services/TemplateCatalogService.php](file:///e:/undangan/app/Services/TemplateCatalogService.php) untuk memprogrammatic seluruh tema secara rapi dan modular.
+- **Rute Demo Interaktif Publik (`/demo/{slug}`)**:
+  - Akses preview instan untuk semua master template langsung dari browser.
+  - Mendukung personalisasi dinamis nama tamu undangan melalui query parameter `?to=...`.
+- **Katalog Etalase Tema di Halaman Depan ([welcome.blade.php](file:///e:/undangan/resources/views/welcome.blade.php))**:
+  - Menampilkan grid kartu tema interaktif lengkap dengan kategori, thumbnail visual, tombol *Lihat Demo*, dan *Pesan via WhatsApp*.
+- **Integrasi Filament Admin Template Table**:
+  - Menambahkan tombol aksi *Lihat Demo* (ikon mata) di tabel template untuk membuka preview template di tab baru.
+- **Pengujian Otomatis Komprehensif**:
+  - Menambahkan uji integrasi untuk seluruh tema Ascarya, builder rules, atribut ornamen melayang, dan personalisasi tamu, mencapai **32 tests (160 assertions)** lulus 100%.
+
+---
+
 ## [0.3.3] - 2026-11-27
 
 ### Added

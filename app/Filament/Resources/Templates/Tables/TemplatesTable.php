@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\Templates\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -48,10 +50,16 @@ class TemplatesTable
                         'Islami' => 'Nuansa Islami',
                         'Floral' => 'Floral & Botanical',
                         'Rustic' => 'Rustic / Vintage',
-                        'Elegan' => 'Luxury & Elegant',
+                        'Luxury' => 'Luxury & Elegant',
                     ]),
             ])
             ->recordActions([
+                Action::make('preview')
+                    ->label('Lihat Demo')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->color('info')
+                    ->url(fn (\App\Models\Template $record) => url('/demo/' . $record->slug))
+                    ->openUrlInNewTab(),
                 EditAction::make(),
             ])
             ->toolbarActions([

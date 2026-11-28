@@ -77,4 +77,72 @@ class PublicInvitationTest extends TestCase
         $response->assertSee('Ibu Siti Aminah');
         $response->assertSee('h1 { color: #debc78; }', false);
     }
+
+    public function test_ascarya_inspired_themes_can_be_rendered_via_demo_slug(): void
+    {
+        $this->seed(\Database\Seeders\WeddingTemplateSeeder::class);
+
+        // Uji Tema 06: Obsidian Midnight Gold
+        $resObsidian = $this->get('/demo/obsidian-midnight-gold');
+        $resObsidian->assertSuccessful();
+        $resObsidian->assertSee('data-el-type="root"', false);
+        $resObsidian->assertSee('Bagus &amp; Santi', false);
+        $resObsidian->assertSee('Bagus Surya Darma');
+        $resObsidian->assertSee('Santi Purnama Dewi');
+
+        // Uji Tema 03: Champagne Ivory
+        $resChampagne = $this->get('/demo/champagne-ivory-botanical');
+        $resChampagne->assertSuccessful();
+        $resChampagne->assertSee('Wahyu Pradipta');
+        $resChampagne->assertSee('Ika Kartika Sari');
+
+        // Uji Tema 08: Crimson Royal Velvet
+        $resCrimson = $this->get('/demo/crimson-royal-velvet');
+        $resCrimson->assertSuccessful();
+        $resCrimson->assertSee('Bagus Wicaksono');
+        $resCrimson->assertSee('Sekar Kinanti');
+
+        // Uji Tema 10: Earthy Terracotta
+        $resBoho = $this->get('/demo/earthy-terracotta-sand');
+        $resBoho->assertSuccessful();
+        $resBoho->assertSee('Wayan Eri');
+        $resBoho->assertSee('Yunita Lestari');
+    }
+
+    public function test_ascarya_theme_demo_personalizes_guest_name(): void
+    {
+        $this->seed(\Database\Seeders\WeddingTemplateSeeder::class);
+
+        $response = $this->get('/demo/obsidian-midnight-gold?to=Bpk.+Prabowo+Subianto');
+        $response->assertSuccessful();
+        $response->assertSee('Bpk. Prabowo Subianto');
+        $response->assertDontSee('Tamu Undangan Yang Berbahagia');
+    }
+
+    public function test_all_catalog_themes_adhere_to_builder_rules(): void
+    {
+        $themes = \App\Services\TemplateCatalogService::getThemes();
+
+        foreach ($themes as $slug => $themeConfig) {
+            $html = \App\Services\TemplateCatalogService::buildHtml($themeConfig);
+
+            // 1. Verifikasi tipe-tipe elemen baku sesuai docs/09-builder-rules.md
+            $this->assertStringContainsString('data-el-type="root"', $html, "Theme {$slug} missing root");
+            $this->assertStringContainsString('data-el-type="section"', $html, "Theme {$slug} missing section");
+            $this->assertStringContainsString('data-el-type="card"', $html, "Theme {$slug} missing card");
+            $this->assertStringContainsString('data-el-type="text"', $html, "Theme {$slug} missing text");
+            $this->assertStringContainsString('data-el-type="button"', $html, "Theme {$slug} missing button");
+            $this->assertStringContainsString('data-el-type="image"', $html, "Theme {$slug} missing image");
+            $this->assertStringContainsString('data-el-type="decoration"', $html, "Theme {$slug} missing decoration");
+            $this->assertStringContainsString('data-el-type="shape"', $html, "Theme {$slug} missing shape");
+
+            // 2. Verifikasi ornamen melayang memiliki atribut posisi
+            $this->assertStringContainsString('data-pos-x=', $html);
+            $this->assertStringContainsString('data-pos-y=', $html);
+            $this->assertStringContainsString('data-rotate=', $html);
+
+            // 3. Verifikasi ketiadaan tag <body> luar
+            $this->assertDoesNotMatchRegularExpression('/^\s*<body/i', $html);
+        }
+    }
 }
