@@ -5,6 +5,18 @@ Format penulisan berpedoman pada [Keep a Changelog](https://keepachangelog.com/e
 
 ---
 
+## [0.3.10] - 2026-11-28
+
+### Fixed
+- **In-Frame Image Zoom (`object-view-box` & Independent Container Sizing)**:
+  - Memperbaiki bug perbesaran foto (*zoom bug*): sebelumnya pengaturan zoom menerapkan `transform: scale(...)` langsung pada elemen `<img>`, yang menyebabkan seluruh kotak/border/lingkaran container ikut membesar dan melar keluar dari layout.
+  - Sekarang zoom foto menggunakan standar CSS `object-view-box: inset(...)` yang dikombinasikan dengan titik fokus (`posX` & `posY`).
+  - Efeknya: **hanya konten foto di dalam bingkai yang diperbesar (*inner crop zoom*)**, sedangkan ukuran lingkaran, border emas/garis tepi, margin, dan tata letak container **tetap 100% stabil dan tidak melar sedikitpun**.
+  - Menghapus otomatis `transform: scale` warisan dari elemen agar tidak ada efek melar yang tersisa.
+  - Menambahkan input mandiri **"Lebar Bingkai"** dan **"Tinggi Bingkai"** pada panel inspector agar pengguna dapat mengubah ukuran bingkai kontainer secara terpisah dan terkontrol jika memang diinginkan.
+
+---
+
 ## [0.3.9] - 2026-11-28
 
 ### Added

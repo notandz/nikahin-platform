@@ -350,13 +350,17 @@
                             <input id="insp-img-url" type="text" placeholder="https://..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-rose-500">
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-3 gap-1.5">
                             <div>
-                                <label class="block text-[10.5px] text-slate-400 mb-1">Tinggi (px):</label>
+                                <label class="block text-[10px] text-slate-400 mb-1">Lebar Bingkai:</label>
+                                <input id="insp-img-width" type="text" placeholder="130px / 100%" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Tinggi Bingkai:</label>
                                 <input id="insp-img-height" type="number" min="20" max="1200" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200">
                             </div>
                             <div>
-                                <label class="block text-[10.5px] text-slate-400 mb-1">Potongan:</label>
+                                <label class="block text-[10px] text-slate-400 mb-1">Potongan:</label>
                                 <select id="insp-img-fit" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200">
                                     <option value="cover">Penuh (Cover)</option>
                                     <option value="contain">Utuh (Contain)</option>
@@ -420,16 +424,19 @@
                                 </div>
                             </div>
 
-                            <!-- Scale / Zoom Slider -->
+                            <!-- Scale / Zoom Slider (HANYA Zoom Konten di Dalam Bingkai!) -->
                             <div class="space-y-1">
                                 <div class="flex items-center justify-between text-[10px]">
-                                    <span class="text-slate-400">Perbesaran Foto (Zoom):</span>
+                                    <span class="text-rose-300 font-semibold">Zoom Foto di Dalam Bingkai:</span>
                                     <span id="insp-img-zoom-val" class="font-mono text-rose-300">100%</span>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <span class="text-[9px] text-slate-500">100%</span>
-                                    <input id="insp-img-zoom" type="range" min="100" max="180" value="100" class="flex-1 accent-rose-500 cursor-pointer">
-                                    <span class="text-[9px] text-slate-500">180%</span>
+                                    <input id="insp-img-zoom" type="range" min="100" max="220" value="100" class="flex-1 accent-rose-500 cursor-pointer">
+                                    <span class="text-[9px] text-slate-500">220%</span>
+                                </div>
+                                <div class="text-[9.5px] text-slate-400 leading-tight">
+                                    *Hanya memperbesar foto di dalam frame. Ukuran &amp; border bingkai tetap rapi dan tidak membesar.
                                 </div>
                             </div>
                         </div>

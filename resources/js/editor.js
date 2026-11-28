@@ -72,6 +72,22 @@ window.initWeddingEditor = function (config) {
         return [Number.isNaN(single) ? 50 : single, 50];
     }
 
+    function computeObjectViewBox(zoomPct, posX = 50, posY = 50) {
+        const z = parseInt(zoomPct, 10) || 100;
+        if (z <= 100) return null;
+        const scale = z / 100;
+        const crop = 1 - 1 / scale;
+        const fx = Math.min(100, Math.max(0, parseInt(posX, 10) || 50)) / 100;
+        const fy = Math.min(100, Math.max(0, parseInt(posY, 10) || 50)) / 100;
+
+        const topInset = (fy * crop * 100).toFixed(2);
+        const bottomInset = ((1 - fy) * crop * 100).toFixed(2);
+        const leftInset = (fx * crop * 100).toFixed(2);
+        const rightInset = ((1 - fx) * crop * 100).toFixed(2);
+
+        return `inset(${topInset}% ${rightInset}% ${bottomInset}% ${leftInset}%)`;
+    }
+
     const ROLE_META = {
         root: { label: 'Halaman Utama', badge: '💌 Halaman', badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40' },
         section: { label: 'Bagian (Induk)', badge: '📦 Bagian', badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
@@ -1173,10 +1189,12 @@ window.initWeddingEditor = function (config) {
             const preview = document.getElementById('insp-img-preview');
             const urlInput = document.getElementById('insp-img-url');
             const fitSelect = document.getElementById('insp-img-fit');
+            const widthInput = document.getElementById('insp-img-width');
             const heightInput = document.getElementById('insp-img-height');
             if (preview) preview.src = src;
             if (urlInput) urlInput.value = src;
             if (fitSelect) fitSelect.value = styles['object-fit'] || cs?.objectFit || 'cover';
+            if (widthInput) widthInput.value = styles['width'] || (cs ? cs.width : '130px');
             if (heightInput) {
                 const h = parseInt(styles['height'] || cs?.height || '160', 10);
                 heightInput.value = Number.isNaN(h) ? '' : h;
@@ -1195,24 +1213,29 @@ window.initWeddingEditor = function (config) {
             if (valY) valY.textContent = `${posY}%`;
             if (valX) valX.textContent = `${posX}%`;
 
-            if (preview) {
-                preview.style.objectPosition = `${posX}% ${posY}%`;
-                preview.style.objectFit = styles['object-fit'] || cs?.objectFit || 'cover';
+            // Populate Zoom (HANYA Zoom Konten di Dalam Bingkai!)
+            let zoomPct = parseInt(attrs['data-img-zoom'] || '100', 10);
+            if (Number.isNaN(zoomPct) || zoomPct < 100) {
+                const matchScale = (styles['transform'] || cs?.transform || '').match(/scale\(([\d.]+)\)/);
+                zoomPct = matchScale && matchScale[1] ? Math.round(parseFloat(matchScale[1]) * 100) : 100;
             }
 
-            // Populate Zoom / Scale
-            const currentTransform = styles['transform'] || cs?.transform || '';
-            let zoomPct = 100;
-            const matchScale = currentTransform.match(/scale\(([\d.]+)\)/);
-            if (matchScale && matchScale[1]) {
-                zoomPct = Math.round(parseFloat(matchScale[1]) * 100);
-            }
             const sliderZoom = document.getElementById('insp-img-zoom');
             const valZoom = document.getElementById('insp-img-zoom-val');
             if (sliderZoom) sliderZoom.value = zoomPct;
             if (valZoom) valZoom.textContent = `${zoomPct}%`;
+
+            const ovb = computeObjectViewBox(zoomPct, posX, posY);
             if (preview) {
-                preview.style.transform = zoomPct > 100 ? `scale(${zoomPct / 100})` : 'none';
+                preview.style.objectPosition = `${posX}% ${posY}%`;
+                preview.style.objectFit = styles['object-fit'] || cs?.objectFit || 'cover';
+                preview.style.objectViewBox = ovb || 'none';
+                preview.style.transform = 'none';
+            }
+
+            // Hapus transform scale legacy jika ada pada elemen agar container tidak melar
+            if (styles['transform'] && styles['transform'].includes('scale(')) {
+                applyStyle(comp, { transform: null, 'object-view-box': ovb });
             }
         }
 
@@ -1764,6 +1787,15 @@ window.initWeddingEditor = function (config) {
             if (sel && e.target.value.trim()) applyImageSource(sel, e.target.value.trim());
         });
         on('insp-img-fit', 'change', (e) => applyStyle(editor.getSelected(), { 'object-fit': e.target.value }));
+        on('insp-img-width', 'change', (e) => {
+            const sel = editor.getSelected();
+            if (!sel) return;
+            const v = e.target.value.trim();
+            if (v) {
+                applyStyle(sel, { width: /^\d+$/.test(v) ? `${v}px` : v });
+                markDirty();
+            }
+        });
         on('insp-img-height', 'input', (e) => {
             const v = parseInt(e.target.value, 10);
             if (!Number.isNaN(v) && v > 0) applyStyle(editor.getSelected(), { height: `${v}px` });
@@ -1781,16 +1813,22 @@ window.initWeddingEditor = function (config) {
             renderRightInspector(sel);
         });
 
-        // Image Focal Point & Pan Controls (Anti-Wajah Terpotong!)
+        // Image Focal Point & Pan Controls (Anti-Wajah Terpotong & Anti-Container Melar!)
         document.querySelectorAll('[data-focal-pos]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const sel = editor.getSelected();
                 if (!sel) return;
                 const posStr = btn.getAttribute('data-focal-pos') || '50% 50%';
                 const [x, y] = parseObjectPosition(posStr);
+                const sliderZ = document.getElementById('insp-img-zoom');
+                const z = sliderZ ? parseInt(sliderZ.value, 10) : 100;
+                const ovb = computeObjectViewBox(z, x, y);
+
                 applyStyle(sel, {
                     'object-position': `${x}% ${y}%`,
+                    'object-view-box': ovb,
                     'object-fit': 'cover',
+                    transform: null, // Jangan pernah scale container elemen!
                 });
                 const sliderY = document.getElementById('insp-img-pos-y');
                 const sliderX = document.getElementById('insp-img-pos-x');
@@ -1804,7 +1842,9 @@ window.initWeddingEditor = function (config) {
                 const preview = document.getElementById('insp-img-preview');
                 if (preview) {
                     preview.style.objectPosition = `${x}% ${y}%`;
+                    preview.style.objectViewBox = ovb || 'none';
                     preview.style.objectFit = 'cover';
+                    preview.style.transform = 'none';
                 }
                 markDirty();
                 showToast(`🎯 Posisi foto disetel: ${x}% ${y}%`);
@@ -1816,17 +1856,25 @@ window.initWeddingEditor = function (config) {
             if (!sel) return;
             const y = parseInt(e.target.value, 10);
             const sliderX = document.getElementById('insp-img-pos-x');
+            const sliderZ = document.getElementById('insp-img-zoom');
             const x = sliderX ? parseInt(sliderX.value, 10) : 50;
+            const z = sliderZ ? parseInt(sliderZ.value, 10) : 100;
+
+            const ovb = computeObjectViewBox(z, x, y);
             applyStyle(sel, {
                 'object-position': `${x}% ${y}%`,
+                'object-view-box': ovb,
                 'object-fit': 'cover',
+                transform: null,
             });
             const valY = document.getElementById('insp-img-pos-y-val');
             if (valY) valY.textContent = `${y}%`;
             const preview = document.getElementById('insp-img-preview');
             if (preview) {
                 preview.style.objectPosition = `${x}% ${y}%`;
+                preview.style.objectViewBox = ovb || 'none';
                 preview.style.objectFit = 'cover';
+                preview.style.transform = 'none';
             }
             markDirty();
         });
@@ -1836,17 +1884,25 @@ window.initWeddingEditor = function (config) {
             if (!sel) return;
             const x = parseInt(e.target.value, 10);
             const sliderY = document.getElementById('insp-img-pos-y');
+            const sliderZ = document.getElementById('insp-img-zoom');
             const y = sliderY ? parseInt(sliderY.value, 10) : 50;
+            const z = sliderZ ? parseInt(sliderZ.value, 10) : 100;
+
+            const ovb = computeObjectViewBox(z, x, y);
             applyStyle(sel, {
                 'object-position': `${x}% ${y}%`,
+                'object-view-box': ovb,
                 'object-fit': 'cover',
+                transform: null,
             });
             const valX = document.getElementById('insp-img-pos-x-val');
             if (valX) valX.textContent = `${x}%`;
             const preview = document.getElementById('insp-img-preview');
             if (preview) {
                 preview.style.objectPosition = `${x}% ${y}%`;
+                preview.style.objectViewBox = ovb || 'none';
                 preview.style.objectFit = 'cover';
+                preview.style.transform = 'none';
             }
             markDirty();
         });
@@ -1854,14 +1910,29 @@ window.initWeddingEditor = function (config) {
         on('insp-img-zoom', 'input', (e) => {
             const sel = editor.getSelected();
             if (!sel) return;
-            const z = parseInt(e.target.value, 10);
+            const z = parseInt(e.target.value, 10) || 100;
             const valZ = document.getElementById('insp-img-zoom-val');
             if (valZ) valZ.textContent = `${z}%`;
-            const transform = z > 100 ? `scale(${(z / 100).toFixed(2)})` : null;
-            applyStyle(sel, { transform });
+
+            const sliderX = document.getElementById('insp-img-pos-x');
+            const sliderY = document.getElementById('insp-img-pos-y');
+            const x = sliderX ? parseInt(sliderX.value, 10) : 50;
+            const y = sliderY ? parseInt(sliderY.value, 10) : 50;
+
+            const ovb = computeObjectViewBox(z, x, y);
+            sel.addAttributes({ 'data-img-zoom': String(z) });
+            applyStyle(sel, {
+                'object-view-box': ovb,
+                'object-fit': 'cover',
+                transform: null, // HANYA perbesar isi foto di dalam frame, BUKAN container-nya!
+            });
+
             const preview = document.getElementById('insp-img-preview');
             if (preview) {
-                preview.style.transform = z > 100 ? `scale(${(z / 100).toFixed(2)})` : 'none';
+                preview.style.objectPosition = `${x}% ${y}%`;
+                preview.style.objectViewBox = ovb || 'none';
+                preview.style.objectFit = 'cover';
+                preview.style.transform = 'none';
             }
             markDirty();
         });
